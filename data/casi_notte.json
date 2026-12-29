@@ -228,14 +228,14 @@
   "battute": [
    {"id": "dove", "op": "Dove siete? Via, numero, comune.", "r": "Piazza Vittorio Veneto centonovanta, Omegna. Fuori è tutto pulito, tranne lui.", "da": ["indirizzo"]},
    {"id": "dolore", "op": "Ha male al petto? Suda? Respira a fatica?", "r": "Si tiene il petto. Suda, con meno quattro. Dice che è la cena.", "da": ["valutato"]},
-   {"id": "fermo", "op": "Pala per terra. Seduto, fermo, niente più sforzi. Lo copra.", "r": "Ho dovuto strappargliela di mano. La pala. Con quello che è costata, dice.", "se": ["valutato"], "da": ["fermo"]},
+   {"id": "fermo", "op": "Pala per terra. Seduto, fermo, niente più sforzi. Lo copra.", "r": "Ho dovuto strappargliela di mano. La pala. Con quello che è costata, dice.", "se": ["valutato"], "da": ["fermo"], "no": ["crollato"]},
    {"id": "respira", "op": "Risponde? Guardi il petto: si alza?", "r": "Non risponde! Fa un rantolo, poi niente... Bruno! BRUNO!", "se": ["crollato"], "da": ["non_respira"]},
    {"id": "rcp", "op": "Sulla schiena. Mani al centro del petto, braccia dritte: spinga forte, e segua il mio ritmo.", "r": "Nella neve? ...Nella neve. Uno, due, tre, quattro...", "se": ["non_respira"], "da": ["rcp"], "manovra": "rcp"},
    {"id": "dae", "op": "Urli ai vicini: serve un defibrillatore, e serve il cambio alle braccia.", "r": "AIUTO! ...Si accendono le luci. Arriva uno in mutande con le ciabatte!", "se": ["non_respira"], "da": ["dae_cercato"]},
    {"id": "vialetto", "op": "Se finisce il vialetto, poi passa anche dal mio?", "r": "Glielo chiedo... No, guardi, non è il momento, è proprio grigio.", "no": ["valutato", "crollato"], "sarcasmo": true},
-   {"id": "doccia", "op": "Lo porti dentro e gli faccia una doccia calda.", "r": "Pesa novanta chili! È caduto dalla sedia!", "no": ["non_respira"], "p": -1, "nota": "Dolore al petto, sudore, colore grigio: è il cuore. Fermo e coperto, non sotto la doccia."}
+   {"id": "doccia", "op": "Lo porti dentro e gli faccia una doccia calda.", "r": "Pesa novanta chili! È caduto dalla sedia!", "no": ["crollato"], "p": -1, "nota": "Dolore al petto, sudore, colore grigio: è il cuore. Fermo e coperto, non sotto la doccia."}
   ],
-  "soluzione": {"tipo": "Cardiaco", "codici": {"rosso": 1}, "mezzi": [["MSA", "AUTO"], ["MSB", "MSI", "MSA"]], "extra": 1, "tempi": [10, 22], "ipa": ["fermo", "rcp", "dae_cercato"], "vitali": ["rcp"], "chiave": ["indirizzo", "valutato", "non_respira"], "coscienza": "no", "respiro": "assente"},
+  "soluzione": {"tipo": "Cardiaco", "codici": {"rosso": 1}, "mezzi": [["MSA", "AUTO"], ["MSB", "MSI", "MSA"]], "extra": 1, "tempi": [10, 22], "ipa": ["rcp", "dae_cercato"], "vitali": ["rcp"], "chiave": ["indirizzo", "valutato", "non_respira"], "coscienza": "no", "respiro": "assente"},
   "esiti": {"bene": "Bruno è vivo. Il vicino in mutande ha dato il cambio per nove minuti ed è stato ricoverato pure lui, per i piedi.", "parziale": "Il cuore è ripartito tardi. Bruno è in rianimazione. Il vialetto è rimasto a metà.", "male": "Bruno non ce l'ha fatta. Il giorno dopo ha smesso di nevicare e si è sciolto tutto."},
   "impara": "Freddo, sforzo e settant'anni: la pala da neve è un test da sforzo senza cardiologo. Se crolla e non respira, si massaggia lì dov'è.",
   "commenti": ["Gianni: «Ogni inverno. La neve si scioglie da sola, i pensionati no.»"],

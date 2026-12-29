@@ -8,6 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Materiali, stanzaPerRiflessi, type Luci } from './materiali.ts';
 import { Rgb } from './rgb.ts';
 import { Esterno } from './esterno.ts';
+import type { Meteo } from '../gioco/notti.ts';
 import { componiSala } from './sala.ts';
 import { Regia } from './camera.ts';
 import { fasciaTazza, paginaCalendario } from './vela.ts';
@@ -145,6 +146,7 @@ export class Scena {
     const { min, max } = this.luci.stanza;
     stanzaPerRiflessi(min, max, this.luci.occhi);
     this.esterno = new Esterno(notte, giorno, pano, this.luci.scalaAmbiente, this.luci.occhi, this.luci.stanza);
+    this.esterno.meteo(this.tempo);
     const mat = new Materiali(this.luci, luce, texture, aniso);
     await mat.prepara();
     this.ambiente();
@@ -339,6 +341,9 @@ export class Scena {
   }
   lontano() { clearTimeout(this.ritorno); if (this.vicino) { this.vicino = false; this.regia.torna(); } }
 
+  /** Che tempo fa oltre le finestre. */
+  meteo(m: Meteo) { this.tempo = m; this.esterno?.meteo(m); }
+  private tempo: Meteo = 'pioggia';
   /** Dopo un incidente: ti volti verso i colleghi, e loro verso di te. */
   scandalo() { this.colleghi.scandalo(); const c = this.colleghi.centro(); if (c) this.regia.verso(c); }
 

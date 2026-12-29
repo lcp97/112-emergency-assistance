@@ -3,7 +3,7 @@ export class Audio112 {
   private c: AudioContext | null = null;
   private uscita!: GainNode;
   private squillo: ReturnType<typeof setInterval> | null = null;
-  private metro: ReturnType<typeof setInterval> | null = null;
+  private metro: ReturnType<typeof setTimeout> | null = null;
   private pioggia: GainNode | null = null;
   volume = 0.7;
   voce = true;
@@ -52,6 +52,7 @@ export class Audio112 {
     const h = c.createBiquadFilter(); h.type = 'bandpass'; h.frequency.value = 2600; h.Q.value = 0.5;
     this.pioggia = c.createGain(); this.pioggia.gain.value = 0.05;
     p.connect(h).connect(this.pioggia).connect(this.uscita); p.start();
+    this.meteo(this.cielo);
   }
 
   private nota(f: number, da: number, dur: number, vol: number, tipo: OscillatorType = 'sine') {
@@ -94,7 +95,7 @@ export class Audio112 {
   /** Interrompe i suoni lunghi quando si va via a metà. */
   ferma() { for (const s of this.lunghi) try { s.stop(); } catch { /* non ancora partito */ } this.lunghi.clear(); }
 
-  suona(n: 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip' | 'due' | 'lungo' | 'fischio' | 'sedia' | 'passo' | 'macchina' | 'getto' | 'scarico' | 'acqua' | 'ops' | 'russa' | 'sobbalzo') {
+  suona(n: 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip' | 'due' | 'lungo' | 'fischio' | 'sedia' | 'passo' | 'macchina' | 'getto' | 'scarico' | 'acqua' | 'ops' | 'russa' | 'sobbalzo' | 'spinta' | 'gracchia') {
     if (!this.c) return;
     if (n === 'clic') { this.fruscio(0.03, 0.25, 3000); this.nota(180, 0, 0.02, 0.12, 'square'); }
     else if (n === 'aggancia') { this.fruscio(0.06, 0.3, 1400); this.nota(420, 0.08, 0.07, 0.08); }
@@ -116,6 +117,8 @@ export class Audio112 {
     else if (n === 'acqua') this.flusso(2.2, 0.1, 2600, 2300, 0.6);
     else if (n === 'ops') { this.flusso(1.8, 0.10, 1300, 700, 1.6); [392, 370, 349, 262].forEach((f, i) => this.nota(f, 1.5 + i * 0.24, i === 3 ? 0.7 : 0.2, 0.1, 'triangle')); }
     else if (n === 'russa') { this.flusso(1.1, 0.13, 130, 210, 5); this.flusso(0.9, 0.05, 700, 500, 2, 1.5); }
+    else if (n === 'spinta') this.nota(150, 0, 0.09, 0.2);
+    else if (n === 'gracchia') { this.fruscio(0.22, 0.16, 1700); this.nota(990, 0.2, 0.06, 0.06, 'square'); this.nota(1320, 0.28, 0.08, 0.06, 'square'); }
     else if (n === 'sobbalzo') { this.fruscio(0.18, 0.3, 500); this.nota(620, 0.05, 0.08, 0.06); }
     else this.nota(980, 0, 0.14, 0.12);
   }
@@ -128,12 +131,27 @@ export class Audio112 {
     this.squillo = setInterval(giro, 1900);
   }
 
-  /** Battito guida per il massaggio cardiaco: 110 al minuto. */
-  metronomo(si: boolean) {
-    if (si === !!this.metro) return;
-    if (!si) { clearInterval(this.metro!); this.metro = null; return; }
-    this.metro = setInterval(() => this.nota(520, 0, 0.05, 0.1, 'triangle'), 60000 / 110);
+  /** Chi massaggia conta ad alta voce: si sente il suo ritmo, non quello giusto. 0 = silenzio. */
+  metronomo(bpm: number) {
+    this.bpm = bpm;
+    if (!bpm || this.metro) return;
+    const giro = () => {
+      if (!this.bpm) { this.metro = null; return; }
+      this.nota(this.bpm >= 100 && this.bpm <= 120 ? 540 : 400, 0, 0.05, 0.1, 'triangle');
+      this.metro = setTimeout(giro, 60000 / Math.max(40, this.bpm));
+    };
+    giro();
   }
+  private bpm = 0;
+
+  /** Pioggia sui vetri, silenzio ovattato della neve e della nebbia, botti in lontananza. */
+  meteo(m: string) {
+    this.cielo = m;
+    if (this.c && this.pioggia) this.pioggia.gain.setTargetAtTime(m === 'pioggia' ? 0.05 : m === 'neve' || m === 'nebbia' ? 0.006 : 0.002, this.c.currentTime, 0.4);
+  }
+  private cielo = 'pioggia';
+  /** Un botto lontano; `vicino` da 0 a 1. */
+  botto(vicino: number) { if (!this.c) return; this.fruscio(0.5 + vicino * 0.5, 0.05 + vicino * 0.16, 90 + Math.random() * 60); if (vicino > 0.5) this.fruscio(0.7, 0.02, 3200); }
 
   parla(testo: string, chi: string) {
     if (!this.voce || !this.voci.length || !chi) return;

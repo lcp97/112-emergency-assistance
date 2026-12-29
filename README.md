@@ -51,6 +51,16 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 Barre, soglie, testi e pause stanno in `data/bisogni.json`. Per aggiungere un bisogno si scrive una voce in `bisogni` e la pausa che lo soddisfa in `pause`: barra, avvisi, salvataggio e rapporto arrivano da soli. La scena della pausa, se serve, va in `src/mondo/pause.ts`; il punto della sala dove si svolge è in `luoghi`, dentro `blender/componi_sala.py`. Le regole sono in `src/gioco/bisogni.ts`, provate da `test/bisogni.test.ts`.
 
+## Notti, chiamate e umorismo
+
+- **Notti**: `data/notti.json`. Meteo, velocità dei mezzi, chiamate fisse e frase d'apertura. Una voce nuova compare da sola nel menu. L'intensità (tranquilla, normale, pesante) moltiplica le chiamate. Le regole sono in `src/gioco/notti.ts`.
+- **Chiamate**: `data/casi.json` e `data/casi_notte.json`. In una battuta: `sarcasmo` è la risposta cattiva (sveglia chi la dice, ma Marta può sentire), `manovra` avvia una manovra guidata, `chiude` fa riattaccare chi chiama. In un caso: `nascosta` vuol dire che sembra una scemenza e non lo è, `notti` lo limita a certe notti, `commenti` è quello che si dice in sala dopo, `radio` quello che racconta l'equipaggio.
+- **Manovre al telefono**: `data/manovre.json`. Ritmo del massaggio, colpi e spinte, pressione sulla ferita, spinte del parto.
+- **Radio con gli equipaggi**: `data/radio.json`. Le loro domande, le tue risposte e gli effetti su tempi e umore.
+- **Voci della sala** e richiami di Marta: `data/voci_sala.json`. **Titoli della pagella**: `data/titoli.json`.
+
+Per provare tutto: `npm test`. Per una notte sola: `node test/notte.test.ts capodanno`.
+
 ## Cambiare la mappa
 
 Città, ospedali, mezzi e vie usate stanno in `data/osm/scelte.json`. Le richieste a OpenStreetMap sono in `strumenti/osm/*.ql` e si fanno una volta sola, salvando le risposte in una cartella fuori dalla repo; poi:

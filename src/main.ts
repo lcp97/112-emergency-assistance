@@ -1,9 +1,11 @@
 import './ui/stile.css';
 import datiCasi from '../data/casi.json';
+import datiNotte from '../data/casi_notte.json';
 import datiCitta from '../data/citta.json';
 import datiProt from '../data/protocolli.json';
 import datiGuida from '../data/guida.json';
 import type { Caso, Citta, Stato } from './gioco/tipi.ts';
+import { NOTTI, componi, notte, prepara, type Intensita } from './gioco/notti.ts';
 import { Turno, VERSIONE } from './gioco/turno.ts';
 import { Audio112 } from './audio.ts';
 import { Faro } from './ui/faro.ts';
@@ -13,8 +15,8 @@ import { Scena, type Qualita } from './mondo/scena.ts';
 import { Schermi } from './mondo/schermi.ts';
 import { leggi, scrivi } from './salva.ts';
 
-const casi = datiCasi as unknown as Caso[], citta = datiCitta as unknown as Citta, prot = datiProt as Protocollo[];
-const opz: Opzioni = { qualita: 'auto', volume: 0.7, voce: true, sensibilita: 1, mouse: false, bisogni: true, ...leggi<Partial<Opzioni>>('opzioni', {}) };
+const casi = [...datiCasi, ...datiNotte] as unknown as Caso[], citta = datiCitta as unknown as Citta, prot = datiProt as Protocollo[];
+const opz: Opzioni = { qualita: 'auto', volume: 0.7, voce: true, sensibilita: 1, mouse: false, bisogni: true, quanto: 'normale', ...leggi<Partial<Opzioni>>('opzioni', {}) };
 
 /** Livello iniziale secondo il dispositivo; poi si adatta ai fotogrammi misurati. */
 function qualitaAuto(): Qualita {
@@ -25,10 +27,27 @@ const vista = document.getElementById('vista')!, ui = document.getElementById('u
 /** Il turno salvato, se è di questa versione: quelli più vecchi si scartano. */
 const riprendi = (): Stato | null => {
   const x = leggi<Stato | null>('turno', null);
-  return x?.versione === VERSIONE && x.chiamate?.length === casi.length && x.mezzi?.length === citta.mezzi.length && !x.finito && x.ora > 0 ? x : null;
+  return x?.versione === VERSIONE && x.chiamate?.every((c) => casi.some((k) => k.id === c.id)) && x.mezzi?.length === citta.mezzi.length && !x.finito && x.ora > 0 ? x : null;
 };
 const valido = riprendi();
-let turno = new Turno(casi, citta, valido);
+/** Rimette in piedi il turno salvato: stessa notte, stesse chiamate, stessi orari. */
+const daSalvato = (x: Stato | null) => {
+  if (!x) return new Turno(prepara(NOTTI[0], casi, componi(NOTTI[0], casi, 1)), citta);
+  const p = x.programma ?? (datiCasi as unknown as Caso[]).map((c) => ({ id: c.id, ora: c.ora }));
+  return new Turno(prepara(notte(x.notte), casi, p), citta, x);
+};
+/** Una notte nuova: prima le chiamate mai sentite, poi le altre. */
+function nuovaNotte(id: string, quanto: Intensita) {
+  const ultima = leggi('ultimaNotte', ''), libere = NOTTI.filter((n) => n.id !== ultima), n = NOTTI.find((x) => x.id === id) ?? libere[Math.floor(Math.random() * libere.length)];
+  const visti = leggi<Record<string, number>>('visti', {}), seme = Math.floor(Math.random() * 1e9), p = prova.programma ?? componi(n, casi, seme, visti, quanto);
+  for (const x of p) visti[x.id] = (visti[x.id] ?? 0) + 1;
+  scrivi('visti', visti); scrivi('ultimaNotte', n.id);
+  const t = new Turno(prepara(n, casi, p), citta, null, n.id);
+  t.s.seme = seme; t.s.intensita = quanto;
+  return t;
+}
+let turno = daSalvato(valido);
+export const prova: { velocita: number; programma?: { id: string; ora: string }[] } = { velocita: 1 }; // solo per i test automatici
 let guida: Guida | null = null;
 const salva = () => { if (!turno.guidata) scrivi('turno', turno.s); };
 const audio = new Audio112();
@@ -49,13 +68,13 @@ try { scena = new Scena(vista, opz.qualita === 'auto' ? qualitaAuto() : opz.qual
 const I = new Interfaccia(ui, {
   turno, scena, audio, faro, opz, prot, fatte: leggi<string[]>('fatte', []),
   azioni: {
-    nuovo: () => { finisciGuida(); turno = new Turno(casi, citta); scrivi('turno', null); entra(); },
-    continua: () => { if (turno.guidata) turno = new Turno(casi, citta, riprendi()); entra(); },
+    nuovo: (id, quanto) => { finisciGuida(); turno = nuovaNotte(id, quanto); scrivi('turno', null); entra(); I.apreNotte(); },
+    continua: () => { if (turno.guidata) turno = daSalvato(riprendi()); entra(); },
     guida: (capitolo) => {
       finisciGuida();
       guida = new Guida({ I, scena, faro, dati: datiGuida as unknown as DatiGuida, citta, capitolo, radice: ui,
         segna: (n) => { I.guidaCapitolo = n; scrivi('guida', n); if (n === datiGuida.capitoli.length - 1) { I.guidaFatta = true; scrivi('guidaFatta', true); I.guidaCapitolo = -1; scrivi('guida', -1); } },
-        fine: (che) => { finisciGuida(); if (che === 'notte') { I.guidaFatta = true; scrivi('guidaFatta', true); if (riprendi()) I.vai('menu'); else { turno = new Turno(casi, citta); entra(); } } else I.vai('menu'); scena.regia.torna(); } });
+        fine: (che) => { finisciGuida(); if (che === 'notte') { I.guidaFatta = true; scrivi('guidaFatta', true); if (riprendi()) I.vai('menu'); else { turno = nuovaNotte('qualunque', opz.quanto); entra(); I.apreNotte(); } } else I.vai('menu'); scena.regia.torna(); } });
       turno = guida.turno; I.guida = guida; entra(); guida.avvia();
     },
     salva,
@@ -78,6 +97,8 @@ function finisciGuida() {
 
 function entra() {
   I.cambiaTurno(turno);
+  scena.meteo(turno.guidata ? 'pioggia' : turno.notte.meteo);
+  audio.meteo(turno.guidata ? 'pioggia' : turno.notte.meteo);
   scena.regia.imb = 0;
   scena.regia.bec = -0.2;
   I.vai('sala');
@@ -125,7 +146,7 @@ document.addEventListener('dblclick', (e) => e.preventDefault());
 const STATI = ['', '', '', ''];
 let prima = 0, prossimaUi = 0, prossimoSalvo = 0;
 const misura = { n: 0, da: 0, fps: 60 };
-export const prova = { velocita: 1 }; // solo per i test automatici
+
 
 function giro(ms: number) {
   requestAnimationFrame(giro);
@@ -138,10 +159,10 @@ function giro(ms: number) {
     for (let i = 0; i < 4; i++) STATI[i] = turno.linea(i + 1)?.stato ?? '';
     if (I.posto === 'pc') { faro.passo(dt); faro.disegna(); }
     audio.suoneria(STATI.includes('squilla'));
-    const a = turno.attiva;
-    audio.metronomo(!!a && 'rcp' in a.flag && !('arrivati' in a.flag));
+    const m = turno.manovra;
+    audio.metronomo(m && m.bpm ? m.bpm : 0);
     if (adesso > prossimoSalvo) { prossimoSalvo = adesso + 4; salva(); }
-  } else { audio.suoneria(false); audio.metronomo(false); }
+  } else { audio.suoneria(false); audio.metronomo(0); }
   if (adesso > prossimaUi) { prossimaUi = adesso + 0.12; I.disegna(); }
   I.anima(adesso, inGioco ? dt : 0);
   guida?.aggiorna(adesso);
@@ -175,6 +196,8 @@ I.disegna(true);
 void document.fonts?.load('700 20px "B612"').catch(() => {});
 void document.fonts?.load('700 20px "B612 Mono"').catch(() => {});
 scena.carica(schermi.tele, (f) => I.progresso(f)).then(() => {
+  scena.meteo(turno.notte.meteo);
+  scena.esterno.scoppio = (v) => { if (I.posto === 'sala' || I.posto === 'banco') audio.botto(v); };
   scena.cuffieVisibili(false); // l'operatore le indossa
   scena.regia.sensibilita = opz.sensibilita;
   scena.regia.movimentoRidotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
