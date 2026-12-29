@@ -17,7 +17,7 @@ const SCENE: Record<string, (a: Attrezzi) => Passo[]> = {
     return [
       { tocco: 'Metti la cialda' },
       { sec: 1.5, inizio: () => audio.suona('clic'), durante: (k) => {
-        muovi('caffe_Leva', fra(k, 0, 0.25) - fra(k, 0.72, 1), (o, q) => { o.rotation.x -= q * 1.1; });
+        muovi('caffe_Leva', fra(k, 0, 0.25) - fra(k, 0.72, 1), (o, q) => { o.rotation.x += q * 1.1; });
         muovi('caffe_Cialda', k, (o, q) => {
           const t = new THREE.Vector3((bocca.min.x + bocca.max.x) / 2, bocca.max.y + 0.012, (bocca.min.z + bocca.max.z) / 2), su = fra(q, 0.1, 0.62);
           o.position.lerp(t, su);

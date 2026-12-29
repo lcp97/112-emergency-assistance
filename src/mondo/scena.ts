@@ -205,6 +205,7 @@ export class Scena {
       m.updateMatrix();
     });
     this.scena.add(gltf.scene, this.esterno.gruppo, this.rgb.riflesso);
+    for (const n of ['caffe_Getto', 'caffe_Liquido', 'bagno_Acqua']) { const o = this.nodi.get(n); if (o) { this.aCasa(o).v = false; o.visible = false; } } // compaiono solo quando servono
     this.etichette();
     this.bersagli();
     this.persona = new Protagonista(this.luci.sedia, this.luci.occhi);
