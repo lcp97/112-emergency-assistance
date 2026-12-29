@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node test/geografia.test.ts && node test/regole.test.ts && node test/notte.test.ts"
+    "test": "node test/sala.test.ts && node test/geografia.test.ts && node test/regole.test.ts && node test/notte.test.ts"
   },
   "dependencies": {
     "@fontsource/b612": "6.0.0",
