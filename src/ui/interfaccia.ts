@@ -39,6 +39,7 @@ export class Interfaccia {
   private tuttiCampi = '';
   private targhe: Targa[] = [];
   private vistaMezzi = '';
+  private tuttiMezzi = false;
   passa = false;
   cuffie = true;
   private el: Record<string, HTMLElement> = {};
@@ -155,6 +156,7 @@ export class Interfaccia {
   }
   /** Avvicina la telecamera allo schermo e poi apre l'interfaccia a pieno schermo. */
   apri(s: NomeSchermo) {
+    if (this.scena.vicino) this.scena.lontano();
     if (this.scena.regia.vista === 'schermo') return;
     this.audio.suona('clic');
     const p: [Posto, Scheda?] = s === 'portatile' ? ['pc'] : ['banco', s === 'mappa' || s === 'videowall' ? 'mappa' : s === 'protocolli' ? 'protocolli' : 'scheda'];
@@ -197,6 +199,7 @@ export class Interfaccia {
     }
   }
 
+  private sorsi = 0; private fischi = 0; private barche = 0; private pagine = 0;
   /** Oggetti toccati nella sala. */
   tocco(b: Bersaglio | null) {
     if (!b || this.guida?.toccaSala(b)) return;
@@ -212,7 +215,10 @@ export class Interfaccia {
       this.audio.suona('clic');
     } else if (b.tipo === 'lampada') { this.audio.suona('clic'); this.scena.accendi(!this.scena.accesa); }
     else if (b.tipo === 'cuffie') { this.cuffie = !this.cuffie; this.scena.cuffieVisibili(!this.cuffie); if (!this.cuffie) this.audio.zitto(); this.audio.suona('clic'); this.avvisa(this.cuffie ? 'Cuffie indossate: senti le voci.' : 'Cuffie appoggiate: leggi soltanto.'); }
-    else if (b.tipo === 'tazza') { this.audio.suona('sorso'); this.avvisa(['Il caffè è ancora caldo.', 'Il caffè è tiepido.', 'Il caffè è freddo. Lo bevi lo stesso.'][Math.min(2, Math.floor(t.s.ora / 7200))]); }
+    else if (b.tipo === 'tazza') { this.audio.suona('sorso'); this.avvisa(this.sorsi++ % 2 ? 'Bandiere sulla tazza: pennello 1, Primo Ripetitore, pennello 2. Si legge 112.' : ['Il caffè è ancora caldo.', 'Il caffè è tiepido.', 'Il caffè è freddo. Lo bevi lo stesso.'][Math.min(2, Math.floor(t.s.ora / 7200))]); }
+    else if (b.tipo === 'fischietto') { this.audio.suona('fischio'); this.avvisa(['Un fischio, una bandiera, una sola decisione. Poi si torna al telefono.', 'Mure a sinistra dà acqua a mure a dritta. Stanotte però dai la precedenza a chi chiama.', 'Il comitato di regata ti sente. Anche il collega là in fondo.'][this.fischi++ % 3]); }
+    else if (b.tipo === 'barca') { this.audio.suona('clic'); this.avvisa(['In porto, stanotte: fuori piove e tu sei di turno.', 'Sopravvento si tiene discosto da sottovento. Il davanzale non fa ricorso.', 'Una vela così passa anche davanti al faro, sul portatile.'][this.barche++ % 3]); }
+    else if (b.tipo === 'calendario') { this.audio.suona('clic'); this.scena.avvicina(); this.avvisa(['Il 27 è cerchiato: Regata del Cambio Turno, ad Arona.', 'Intelligenza a riva: regata differita. Il turno di notte, mai.'][this.pagine++ % 2]); }
     this.disegna(true);
   }
 
@@ -267,6 +273,7 @@ export class Interfaccia {
     this.allinea();
     if (b.closest('.colonna') && !this.largo) this.telefonoAmpio = false;
     if (a === 'linea') this.linea(+v);
+    else if (a === 'tutti-mezzi') this.tuttiMezzi = true;
     else if (a === 'scelta') { if (this.scheda === 'mappa') this.telefonoAmpio = false; t.scegli(v); this.impara('scelta'); }
     else if (a === 'salta') { t.salta(); this.audio.zitto(); }
     else if (a === 'attesa') t.attesa();
@@ -308,6 +315,8 @@ export class Interfaccia {
     else if (a === 'mouse') { this.opz.mouse = !this.opz.mouse; this.salvaOpz(); }
     else if (a === 'faro') { if (this.faro.stato === 'pausa') this.faro.riprendi(); else this.faro.nuovo(); }
     else if (a === 'tromba') this.faro.suona();
+    else if (a === 'richiamo') this.faro.regata.richiamo();
+    else if (a === 'faro-torna') this.faro.torna();
     this.allinea();
     this.premuto = false;
     this.disegna(true);
@@ -346,7 +355,7 @@ export class Interfaccia {
     const z = this.el.campo;
     let giu = false;
     const punta = (ev: PointerEvent) => { const r = this.faro.tela.getBoundingClientRect(); this.faro.punta((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); };
-    z.addEventListener('pointerdown', (ev) => { if ((ev.target as HTMLElement).closest('button')) return; giu = true; punta(ev); });
+    z.addEventListener('pointerdown', (ev) => { if ((ev.target as HTMLElement).closest('button')) return; giu = true; punta(ev); const r = this.faro.tela.getBoundingClientRect(); this.faro.tocca((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); this.disegna(true); });
     z.addEventListener('pointermove', (ev) => { if (giu || ev.pointerType === 'mouse') punta(ev); });
     addEventListener('pointerup', () => { giu = false; });
     addEventListener('pointercancel', () => { giu = false; });
@@ -394,8 +403,8 @@ export class Interfaccia {
     if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
     if (!this.vm.mossa || Math.abs(this.vm.w - w) + Math.abs(this.vm.h - h) > 40) {
       const cor = this.corrente(), d = cor && (this.turno.destinazione(cor) ?? (cor.stato === 'attiva' ? this.turno.caso(cor.id).pos : null));
-      let v = inquadra(w, h);
-      if (d) { const m = Math.max(210, 0); v = inquadra(w, h, d[0] - m, d[1] - m * 0.75, d[0] + m, d[1] + m * 0.75); }
+      let v = inquadra(w, h, this.turno.citta.vista);
+      if (d) { const m = 110; v = inquadra(w, h, [d[0] - m, d[1] - m * 0.75, d[0] + m, d[1] + m * 0.75]); }
       Object.assign(this.vm, v, { w, h, mossa: false });
     }
     const g = c.getContext('2d')!;
@@ -438,8 +447,12 @@ export class Interfaccia {
       this.metti('pcBarra', barra(true));
       const s = this.faro.stato;
       this.el.comandi.className = 'comandi' + (s === 'gioco' ? ' lato' : '');
-      this.metti('comandi', s === 'gioco' ? `<button class="tasto" data-a="tromba" ${this.faro.tromba > 0 ? 'disabled' : ''}>Sirena${this.faro.tromba > 0 ? ' ' + Math.ceil(this.faro.tromba) : ''}</button>`
-        : `<button class="tasto primo" data-a="faro">${{ titolo: 'Accendi il faro', pausa: 'Riprendi', fine: 'Un\'altra notte' }[s]}</button>`);
+      const reg = this.faro.modo === 'regata';
+      this.faro.segreta = !this.guida;
+      if (this.guida && reg) this.faro.torna();
+      this.metti('comandi', reg && s === 'gioco' ? `<button class="tasto" data-a="richiamo" ${this.faro.regata.aperta ? '' : 'disabled'}>Richiamo generale</button>`
+        : s === 'gioco' ? `<button class="tasto" data-a="tromba" ${this.faro.tromba > 0 ? 'disabled' : ''}>Sirena${this.faro.tromba > 0 ? ' ' + Math.ceil(this.faro.tromba) : ''}</button>`
+        : `<button class="tasto primo" data-a="faro">${{ titolo: 'Accendi il faro', pausa: 'Riprendi', fine: reg ? 'Un\'altra regata' : 'Un\'altra notte' }[s]}</button>${reg ? '<button class="tasto" data-a="faro-torna">Torna al faro</button>' : ''}`);
     }
   }
 
@@ -572,7 +585,7 @@ export class Interfaccia {
   private elencoMezzi(c: Chiamata | null) {
     const t = this.turno, tipo = t.citta.tipi_mezzo;
     const vista = [c?.id, this.cerca, c?.mezzi.length].join(); // cambiato evento o scelta: l'elenco riparte dall'alto
-    if (vista !== this.vistaMezzi) { this.vistaMezzi = vista; this.el.mezzi.scrollTop = 0; }
+    if (vista !== this.vistaMezzi) { this.vistaMezzi = vista; this.tuttiMezzi = false; this.el.mezzi.scrollTop = 0; }
     if (!c) {
       this.metti('mezzi', t.s.mezzi.map((m) => `<div class="mezzo qui"><strong>${m.id}</strong><span>${tipo[m.tipo].nome}, ${this.statoMezzo(m)}</span></div>`).join(''));
       this.metti('invio', '<p>I mezzi si inviano quando c\'è un evento aperto.</p>');
@@ -582,11 +595,13 @@ export class Interfaccia {
     else {
       const righe = t.s.mezzi.filter((m) => m.evento !== c.id).map((m) => ({ m, no: t.puoPartire(m, c, true), min: t.stima(m, c) }))
         .sort((a, b) => Number(!!a.no) - Number(!!b.no) || Number(!!a.m.evento) - Number(!!b.m.evento) || (a.min ?? 99) - (b.min ?? 99) || a.m.id.localeCompare(b.m.id));
+      const primi = righe.filter((x, i) => i < 5 || this.tuttiMezzi || this.mezzi.has(x.m.id)); // in ordine di arrivo
       const liberi = righe.some((x) => !x.no && !x.m.evento);
       this.metti('mezzi', (!this.fatte.has('invio') && !this.guida ? '<p class="guida-invio">Scegli posizione e codice, tocca un mezzo, poi premi Invia.</p>' : '') + this.assegnati(c)
         + (liberi ? '' : '<p class="guida-invio">Nessun mezzo libero: aspetta un rientro, o sposta un mezzo da un altro evento.</p>')
-        + righe.map(({ m, no, min }) => `<button class="mezzo ${this.mezzi.has(m.id) ? 'si' : ''}" data-a="mezzo" data-v="${m.id}" aria-pressed="${this.mezzi.has(m.id)}" ${no ? 'disabled' : ''}>
-      <i class="q"></i><strong>${m.id}</strong><span>${tipo[m.tipo].nome}${m.stato !== 'libero' ? ', ' + this.statoMezzo(m) : no ? ', ' + no : ''}</span><em>${!no && min !== null ? Math.max(1, Math.round(min)) + ' min' : ''}</em></button>`).join(''));
+        + primi.map(({ m, no, min }) => `<button class="mezzo ${this.mezzi.has(m.id) ? 'si' : ''}" data-a="mezzo" data-v="${m.id}" aria-pressed="${this.mezzi.has(m.id)}" ${no ? 'disabled' : ''}>
+      <i class="q"></i><strong>${m.id}</strong><span>${tipo[m.tipo].nome}${m.stato !== 'libero' ? ', ' + this.statoMezzo(m) : no ? ', ' + no : ''}</span><em>${!no && min !== null ? Math.max(1, Math.round(min)) + ' min' : ''}</em></button>`).join('')
+        + (primi.length < righe.length ? `<button class="tasto altri" data-a="tutti-mezzi">Mostra altri ${righe.length - primi.length}</button>` : ''));
     }
     // Posizione e codice restano accanto a Invia e si cambiano lì.
     const s = c.scheda, i = s.indirizzo, dove = i === null ? 'manca' : i < 0 ? 'del telefono' : t.caso(c.id).indirizzi[i].t;
@@ -632,7 +647,7 @@ export class Interfaccia {
         const n = this.ripresa ? `<button class="tasto primo" data-a="continua">Riprendi il turno, ${orario(this.oraSalvata)}</button><button class="tasto" data-a="nuovo">Nuovo turno</button>` : `<button class="tasto ${primoTurno ? 'primo' : ''}" data-a="nuovo">Inizia il turno</button>`;
         return `${primoTurno ? '' : '<p class="nota">Prima volta? La Notte guidata ti mostra le cose base in sei minuti, con una collega accanto.</p>'}<div class="azioni">${primoTurno ? n + g : g + n}<button class="tasto" data-a="opzioni">Opzioni</button></div>`;
       })();
-    this.metti('menu', `<div><h1>112<small>Turno di notte</small></h1><p class="nota">Dalle 22 alle 6 rispondi tu. Ascolta, trova il posto, manda i mezzi giusti, resta in linea.</p>${az}<p class="nota">È un gioco, non formazione sanitaria. In un'emergenza vera chiama il 112.</p></div>`);
+    this.metti('menu', `<div><h1>112<small>Turno di notte</small></h1><p class="nota">Dalle 22 alle 6 rispondi tu. Ascolta, trova il posto, manda i mezzi giusti, resta in linea.</p>${az}<p class="nota">È un gioco, non formazione sanitaria. In un'emergenza vera chiama il 112.</p><p class="nota">Mappa: © collaboratori di OpenStreetMap, licenza ODbL.</p></div>`);
   }
 
   private pannelloOpzioni() {
@@ -659,12 +674,12 @@ export class Interfaccia {
           : 'Troppe persone sono rimaste senza risposta. Si riparte dal riascolto, con calma, una telefonata alla volta.';
     this.metti('rapporto', `<div class="foglio"><header><h2>Rapporto di fine turno</h2><button class="tasto primo" data-a="nuovo">Nuovo turno</button></header>
       <div class="somma"><div><strong>${p}</strong><span>su 100</span></div><div><strong>${ris.length}/${cs.length}</strong><span>risposte</span></div><div><strong>${med} s</strong><span>attesa media</span></div><div><strong>${n('bene')} · ${n('parziale')} · ${n('male')}</strong><span>bene, in parte, male</span></div>${this.faro.record ? `<div><strong>${this.faro.record}</strong><span>record Guardafaro</span></div>` : ''}</div>
-      <p class="voto">${voto}</p>
+      <p class="voto">${voto}</p>${p >= 95 ? '<p class="giuria">Comunicato del comitato delle proteste: nessuna protesta, nessuna penalità. La classifica della notte è confermata.</p>' : ''}
       ${cs.map((c) => { const k = t.caso(c.id), x = c.esito; if (!x) return ''; return `<details class="caso"><summary><span class="punto esito-${x.livello}"></span><time>${k.ora}</time><span>${c.n ? `<b>Evento ${c.n}</b> ` : ''}${e(k.titolo)}</span><span class="p">${x.punti}</span></summary>
         <div class="corpo-caso"><p>${e(x.testo)}</p>
         <p class="nota">Risposta ${min(x.risposta)}${k.genere === 'soccorso' ? `, invio ${min(x.invio)}, arrivo ${min(x.arrivo)}` : ''}</p>
         ${c.mezzi.length || c.scheda.codice ? `<p class="nota">${[c.scheda.codice && `Codice ${c.scheda.codice}`, c.mezzi.length && `mezzi: ${c.mezzi.join(', ')}`].filter(Boolean).join(', ')}</p>` : ''}<table>${x.voci.map((v) => `<tr><td>${v.nome}</td><td>${v.punti}/${v.max}</td><td>${e(v.nota)}</td></tr>`).join('')}</table>
         ${x.errori.map((q) => `<p>${e(q)}</p>`).join('')}<p class="impara">${e(k.impara)}</p></div></details>`; }).join('')}
-      <p class="nota" style="padding:18px 0">Casi, persone e luoghi sono inventati. È un gioco, non formazione sanitaria.</p></div>`);
+      <p class="nota" style="padding:18px 0">Casi, persone, numeri di telefono e posizione dei mezzi sono inventati. Vie e città sono vere: dati © collaboratori di OpenStreetMap, licenza ODbL. È un gioco, non formazione sanitaria.</p></div>`);
   }
 }

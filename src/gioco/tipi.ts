@@ -1,6 +1,7 @@
 export type Punto = [number, number];
 export type Codice = 'bianco' | 'verde' | 'giallo' | 'rosso';
 export type TipoMezzo = 'MSB' | 'MSI' | 'MSA' | 'AUTO' | 'ELI';
+export type Cura = 'ps' | 'cuore' | 'ictus' | 'trauma' | 'parto';
 export type Ente = 'FFO' | 'VVF' | 'GM';
 
 export interface Battuta { id: string; op: string; r: string; se?: string[]; no?: string[]; da?: string[]; p?: number; nota?: string }
@@ -11,13 +12,15 @@ export interface Soluzione {
 }
 export interface Caso {
   id: string; titolo: string; ora: string; genere: 'soccorso' | 'impropria' | 'ente'; voce: string; chiamante: string; numero: string;
-  rete: string; pos: Punto; raggio: number; pazienza: number; max_attesa: number; elisuperficie?: boolean;
+  rete: string; pos: Punto; raggio: number; pazienza: number; max_attesa: number; elisuperficie?: boolean; /** reparto che serve al paziente più grave */ cura?: Cura;
   indirizzi: { t: string; ok?: boolean; pos?: Punto }[]; apertura: string; battute: Battuta[]; eventi?: EventoCaso[]; arrivo?: string;
   trasporti?: number; soluzione: Soluzione; esiti: { bene: string; parziale: string; male: string }; impara: string;
 }
+/** Geografia vera, costruita da strumenti/geografia.py. 1 unità = 100 metri. */
 export interface Citta {
-  nome: string; nodi: Record<string, Punto>; strade: [string, string, number][]; comuni: { nome: string; pos: Punto; raggio: number }[];
-  fiume: Punto[]; ospedali: { nome: string; sigla: string; nodo: string }[]; mezzi: { id: string; tipo: TipoMezzo; nodo: string }[];
+  nome: string; /** x0, y0, x1, y1 */ vista: [number, number, number, number]; nodi: Record<string, Punto>; luoghi: Record<string, Punto>; strade: [string, string, number][];
+  comuni: { nome: string; pos: Punto; raggio: number }[]; laghi: Punto[][]; fiumi: Punto[][]; scritte: [string, number, number, string][];
+  ospedali: { nome: string; breve: string; nodo: string; cure: Cura[] }[]; mezzi: { id: string; tipo: TipoMezzo; nodo: string }[];
   tipi_mezzo: Record<TipoMezzo, { nome: string; sigla: string; equip: string }>;
 }
 

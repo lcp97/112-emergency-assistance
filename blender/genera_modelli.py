@@ -28,6 +28,7 @@ COLORI = {  # colori medi: servono al calcolo dei rimbalzi di luce
     "luce_soffitto": (1, 1, 1), "ceramica": (0.7, 0.68, 0.62), "caffe": (0.05, 0.02, 0.01),
     "foglia": (0.05, 0.13, 0.045), "porta": (0.3, 0.32, 0.34), "pelle_umana": (0.55, 0.36, 0.27), "capelli": (0.03, 0.02, 0.015),
     "divisa": (0.03, 0.06, 0.14), "alta_vis": (0.9, 0.35, 0.02), "alluminio": (0.6, 0.6, 0.62),
+    "bandiere": (0.7, 0.68, 0.62), "pagina": (0.7, 0.7, 0.68), "vela": (0.75, 0.74, 0.7), "scafo": (0.45, 0.05, 0.05), "fischietto": (0.9, 0.35, 0.02),
     "scocca": (0.03, 0.031, 0.035), "rgb": (0.02, 0.02, 0.02), "legenda": (0.02, 0.02, 0.02),
 }
 
@@ -602,6 +603,107 @@ def tazza():
     liscia(o, 50)
     man = tubo("manico", [(0.038, 0, 0.078), (0.066, 0, 0.074), (0.068, 0, 0.036), (0.039, 0, 0.026)], 0.0052, "ceramica")
     unisci("Tazza", [o, man, cil("caffe", 0.0375, 0.001, (0, 0, 0.078), "caffe", smusso=0)])
+    # fascia stampata: gira attorno alla tazza e lascia libero il manico; il disegno lo fa il gioco (src/mondo/vela.ts)
+    r, z0, z1, da, a, k = 0.04135, 0.026, 0.068, math.radians(24), math.radians(336), 56
+    me = bpy.data.meshes.new("fascia")
+    vs = [(r * math.cos(t), r * math.sin(t), z) for i in range(k + 1) for t in [da + (a - da) * i / k] for z in (z0, z1)]
+    me.from_pydata(vs, [], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(k)])
+    uv = me.uv_layers.new(name="UVMap")
+    for f in me.polygons:
+        for li in f.loop_indices:
+            v = me.loops[li].vertex_index
+            uv.data[li].uv = (v // 2 / k, v % 2)
+    b = collega(me, "Bandiere", "bandiere")
+    b["uv_ok"] = 1
+    liscia(b, 60)
+
+
+def fischietto():
+    """Fischietto da ufficiale di regata, senza pallina, con il cordino arrotolato."""
+    z = 0.0105
+    p = [cil("camera", 0.0125, 0.017, (0, 0, z + 0.002), "fischietto", rot=(math.radians(90), 0, 0), smusso=0.0015),
+         box("becco", (0.034, 0.017, 0.0095), (0.0195, 0, z + 0.0085), "fischietto", 0.0018),
+         box("taglio", (0.006, 0.0125, 0.0016), (0.0125, 0, z + 0.0134), "plastica_nera", 0),
+         box("bocca", (0.0012, 0.0115, 0.0045), (0.0366, 0, z + 0.0085), "plastica_nera", 0),
+         tubo("anello", [(-0.0125 - 0.005 * (1 - math.cos(t)), 0.005 * math.sin(t), z + 0.004) for t in [i * math.tau / 8 for i in range(8)]], 0.0007, "metallo", True)]
+    giri = [(-0.021, 0.001, 0.010), (-0.034, 0.012, 0.0022)]
+    for i in range(30):
+        t = 0.7 + i * 0.52
+        r = 0.030 + 0.0045 * math.sin(i * 1.7)
+        giri.append((-0.045 + r * math.cos(t), 0.032 + r * 0.8 * math.sin(t), 0.0017 + 0.0016 * (i // 12) + 0.0006 * (i % 2)))
+    p.append(tubo("cordino", giri, 0.0015, "divisa", ris=4))
+    unisci("Fischietto", p)
+
+
+def barca():
+    """Modellino di barca a vela sul davanzale: scafo, coperta, randa e fiocco gonfi dalla stessa parte, supporto di legno."""
+    lungo, n, m = 0.34, 20, 10
+    vs, fs = [], []
+    for i in range(n + 1):  # sezioni da poppa a prua (+Y)
+        t = i / n
+        y, larg = (t - 0.5) * lungo, 0.043 * (0.62 + 1.15 * t - 0.2 * t * t) * (1 - t ** 3.2) + 0.0004
+        ponte, chiglia = 0.082 + 0.010 * (2 * t - 0.9) ** 2, 0.050 + 0.032 * t ** 4 + 0.010 * (1 - t) ** 3
+        for j in range(m + 1):
+            a = math.pi * j / m
+            vs.append((-larg * math.cos(a), y, ponte - (ponte - chiglia) * math.sin(a) ** 0.8))
+    for i in range(n):
+        for j in range(m):
+            q = i * (m + 1) + j
+            fs.append((q, q + 1, q + m + 2, q + m + 1))
+    fs.append(tuple(range(m, -1, -1)))
+    me = bpy.data.meshes.new("scafo")
+    me.from_pydata(vs, [], fs)
+    scafo = collega(me, "scafo", "scafo")
+    liscia(scafo, 50)
+    me = bpy.data.meshes.new("coperta")
+    cv = [vs[i * (m + 1) + j] for i in range(n + 1) for j in (0, m)]
+    me.from_pydata([(x, y, z - 0.002) for x, y, z in cv], [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)])
+    p = [scafo, collega(me, "coperta", "rovere")]
+
+    def tela(nome, a, b, c, pancia):  # triangolo a (mura), b (scotta), c (penna) con la curva del vento
+        k, v, f = 12, [], []
+        a, b, c = Vector(a), Vector(b), Vector(c)
+        for i in range(k + 1):
+            for j in range(k + 1):
+                u, w = i / k, j / k
+                q = (a.lerp(b, u)).lerp(c, w)
+                v.append(q + Vector((pancia * math.sin(math.pi * u ** 0.8) * (1 - w) ** 0.7 * (0.35 + w), 0, 0)))
+        for i in range(k):
+            for j in range(k):
+                q = i * (k + 1) + j
+                f.append((q, q + k + 1, q + k + 2, q + 1))
+        me = bpy.data.meshes.new(nome)
+        me.from_pydata(v, [], f)
+        o = collega(me, nome, "vela")
+        s = o.modifiers.new("s", "SOLIDIFY")
+        s.thickness = 0.0012
+        o = applica(o)
+        liscia(o, 70)
+        return o
+    p += [cil("albero", 0.0028, 0.36, (0, 0.035, 0.265), "alluminio", smusso=0), cil("boma", 0.0022, 0.135, (0.012, -0.032, 0.118), "alluminio", rot=(math.radians(90), 0, math.radians(-10)), smusso=0),
+          tela("randa", (0.002, 0.030, 0.124), (0.024, -0.096, 0.122), (0.001, 0.030, 0.438), 0.034),
+          tela("fiocco", (0.0, 0.158, 0.098), (0.020, 0.045, 0.106), (0.0, 0.042, 0.375), 0.030),
+          box("deriva", (0.004, 0.055, 0.034), (0, 0.005, 0.037), "scafo", 0.0015), box("timone", (0.003, 0.018, 0.045), (0, -0.166, 0.062), "rovere", 0.001),
+          box("base", (0.075, 0.15, 0.012), (0, 0.005, 0.006), "rovere", 0.003)]
+    for y in (-0.045, 0.055):
+        p.append(box("sella", (0.050, 0.008, 0.046), (0, y, 0.034), "rovere", 0.002))
+    unisci("Barca", p)
+
+
+def calendario():
+    """Calendario da muro 36 x 52 cm; la pagina la disegna il gioco."""
+    p = [box("fogli", (0.36, 0.006, 0.52), (0, 0.004, 0), "pagina", 0.001), box("dorso", (0.362, 0.010, 0.018), (0, 0.003, 0.257), "metallo_nero", 0.002), cil("chiodo", 0.004, 0.012, (0, 0.0, 0.272), "metallo", rot=(math.radians(90), 0, 0), smusso=0.001)]
+    unisci("Calendario", p)
+    # suddiviso perché la luce sta nei vertici
+    k, w, h = 8, 0.35, 0.49
+    me = bpy.data.meshes.new("pagina")
+    me.from_pydata([((i / k - 0.5) * w, -0.0002, (j / k - 0.5) * h - 0.008) for j in range(k + 1) for i in range(k + 1)], [],
+                   [(j * (k + 1) + i, j * (k + 1) + i + 1, (j + 1) * (k + 1) + i + 1, (j + 1) * (k + 1) + i) for j in range(k) for i in range(k)])
+    uv = me.uv_layers.new(name="UVMap")
+    for li, l in enumerate(me.loops):
+        uv.data[li].uv = (l.vertex_index % (k + 1) / k, l.vertex_index // (k + 1) / k)
+    b = collega(me, "Pagina", "pagina")
+    b["uv_ok"] = 1
 
 
 def sedia():
@@ -798,7 +900,7 @@ def pianta():
     unisci("Pianta", p + [o])
 
 
-TUTTI = [pianta, sala, scrivania, monitor, portatile, centralino, telefono, cuffie, tastiera, mouse, lampada, tazza, sedia, persona]
+TUTTI = [pianta, sala, scrivania, monitor, portatile, centralino, telefono, cuffie, tastiera, mouse, lampada, tazza, fischietto, barca, calendario, sedia, persona]
 
 
 def main():

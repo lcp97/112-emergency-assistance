@@ -31,12 +31,40 @@ Il gioco li unisce per raccontare una telefonata dall'inizio alla fine. Colori, 
 4. [Italian Resuscitation Council, istruzioni pre-arrivo](https://www.ircouncil.it/wp-content/uploads/2023/06/L116-21_DocumentoIRCsuIPA.pdf).
 5. [Italian Resuscitation Council, primo soccorso, linee guida 2025](https://www.ircouncil.it/wp-content/uploads/2026/03/PrimoSoccorso__Palmisano.pdf).
 
+## Il territorio: Piemonte orientale
+
+Province di Novara, Vercelli, Biella e Verbano-Cusio-Ossola, il territorio della centrale 118 di Novara [6]. Fuori Torino, in Piemonte, le chiamate al 112 arrivano prima alla CUR di Saluzzo [7]: anche qui il gioco unisce due posti in uno.
+
+**Vero:**
+
+- **Città, laghi, fiumi e strade**: coordinate di OpenStreetMap, scaricate una volta e salvate in `data/`. Il gioco non fa richieste a nessuno.
+- **Vie**: tutte quelle dei casi, anche quelle sbagliate da scartare, esistono nel comune scritto. `test/geografia.test.ts` controlla nome, comune e punto sulla mappa contro `data/osm/vie.json`.
+- **Ospedali con pronto soccorso**: Novara, Borgomanero, Vercelli, Borgosesia, Biella (Ponderano), Verbania, Domodossola [8], [9], [10]. Arona e Omegna restano fuori perché non ho trovato una conferma ufficiale del pronto soccorso.
+- **Punti nascita**: quello di Borgosesia è chiuso; nel Verbano-Cusio-Ossola il gioco usa solo Verbania.
+- **Base dell'elisoccorso a Borgosesia**, attiva nel 2025 [6].
+
+**Inventato o semplificato:**
+
+- **Posizione, numero e sigle dei mezzi**: 21 mezzi distribuiti tra le città per far funzionare il gioco. Non sono le postazioni vere.
+- **Numeri civici**: scelti oltre l'ultimo civico presente in OpenStreetMap, dove ce ne sono. Per Via Monte Nero (Novara), Via Mottarone (Omegna) e Via San Rocco (Gattinara) OpenStreetMap non ha civici: non posso escludere che il numero esista.
+- **La trattoria di Arona**, le persone, i numeri di telefono (tutti con 555) e gli eventi.
+- **Elisoccorso di notte da Borgosesia**: il volo notturno l'ho trovato confermato solo per la base di Torino. Nel gioco vola, ed è una semplificazione.
+- **Scelta dell'ospedale**: conta la distanza e una tabella essenziale (infarto, ictus, trauma, parto). Che traumi gravi e ictus vadano a Novara è dedotto dal suo ruolo di centro principale; per l'ictus è incluso anche Biella, che ha una Stroke Unit. Orari e disponibilità reali non sono considerati.
+
+Il gioco non giudica ospedali, enti o servizi reali e non usa i loro marchi.
+
+6. Regione Piemonte, [118, quasi 500mila interventi nel 2025](https://www.regione.piemonte.it/web/temi/sanita/118-quasi-500mila-interventi-piemonte-nel-2025), e DGR 02249/2011 sulle centrali operative.
+7. Regione Piemonte, [Numero unico 112](https://www.regione.piemonte.it/web/node/14134).
+8. Regione Piemonte, sezione [Organizzazione e strutture sanitarie](https://www.regione.piemonte.it/web/temi/sanita/organizzazione-strutture-sanitarie/strutture-ospedaliere).
+9. ASL Novara, [Presidio ospedaliero di Borgomanero](https://www.asl.novara.it/it/distretti/presidio-ospedaliero-borgomanero).
+10. Avviso regionale ASL Biella del 29 gennaio 2024 (Stroke Unit) e tempi d'attesa dei pronto soccorso pubblicati dall'ASL Vercelli.
+
 ## Cosa è una scelta del gioco, senza una fonte letta
 
 - **Chiamata muta**: non ho trovato una procedura ufficiale pubblica. Le domande a cui rispondere con un colpo o un tasto sono un'invenzione verosimile.
 - **Parto, convulsioni e intossicazione da alcol**: seguono la pratica comune di primo soccorso, ma non un documento preciso.
-- **Tempi e distanze**: calcolati sulla mappa inventata. L'orologio corre veloce tra una chiamata e l'altra, rallenta quando si parla e quando un evento aperto aspetta una decisione.
-- **Trasporto**: ogni paziente viene portato da un solo mezzo, il più attrezzato tra quelli sul posto; gli altri rientrano. L'automedica non trasporta e aspetta l'ambulanza. Mamma e neonato viaggiano insieme. La destinazione è sempre l'ospedale principale.
+- **Tempi e distanze**: calcolati sulle strade principali della mappa vera, con velocità medie semplificate (30 o 24 km/h entro 4 km, 54 o 43 fuori, 220 in volo). L'orologio corre veloce tra una chiamata e l'altra, rallenta quando si parla e quando un evento aperto aspetta una decisione.
+- **Trasporto**: ogni paziente viene portato da un solo mezzo, il più attrezzato tra quelli sul posto; gli altri rientrano. L'automedica non trasporta e aspetta l'ambulanza. Mamma e neonato viaggiano insieme. La destinazione è l'ospedale adatto più vicino, vedi sotto.
 - **Codice in viaggio**: cambiando codice cambia subito la velocità. Nel punteggio codice e posizione contano per come sono stati durante il viaggio, non dopo l'arrivo.
 - **Richiamo e spostamento dei mezzi**: si può richiamare o dirottare un mezzo non ancora arrivato. Chi decide davvero, e quando, è da chiedere ad Alessandro.
 - **Richiamare chi ha chiamato**: possibile finché l'evento è aperto.
@@ -48,5 +76,6 @@ Il gioco li unisce per raccontare una telefonata dall'inizio alla fine. Colori, 
 - Come si apre davvero una telefonata nella sua centrale, parola per parola?
 - Che cosa fate quando nessuno parla?
 - Quando dirottate un'ambulanza già partita, e chi lo decide?
+- Quali mezzi e quali ospedali nel gioco non tornano, per chi conosce la zona?
 - Che cosa manca sulla scrivania, e che cosa non c'è mai?
 - Quale errore nel gioco lo fa ridere, e quale lo fa arrabbiare?

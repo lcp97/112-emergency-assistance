@@ -4,9 +4,10 @@ import { avvia, pagina, servi } from './browser.mjs';
 const [dist, out, disp, motore = 'chrome', telaio = ''] = process.argv.slice(2);
 const s = await servi(dist, telaio ? 'allow-scripts' : undefined), b = await avvia(motore), t0 = Date.now(), problemi = new Set(), visti = new Set();
 let { p, f, errori, fuori } = await pagina(b, s.url, disp, !!telaio);
+const attesa = process.env.LENTO ? 25000 : 4000; // su una macchina lenta anche il robot ci mette di più
 const tocco = disp !== 'pc', nome = `${disp}${motore === 'webkit' ? '-webkit' : ''}`, pausa = (ms) => p.waitForTimeout(ms);
 const tocca = (x, y) => (tocco ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
-const premi = (x) => { const l = f.locator(x).filter({ visible: true }).first(); return tocco ? l.tap({ timeout: 4000 }) : l.click({ timeout: 4000 }); };
+const premi = (x) => { const l = f.locator(x).filter({ visible: true }).first(); return tocco ? l.tap({ timeout: attesa }) : l.click({ timeout: attesa }); };
 const foto = (n) => p.screenshot({ path: `${out}/${nome}-g${n}.png` });
 const stato = () => f.evaluate(() => {
   const g = window.__112, G = g.guida; if (!G) return null;
@@ -17,7 +18,7 @@ const stato = () => f.evaluate(() => {
 await foto('00-menu');
 await premi('[data-a=guida]'); await pausa(700);
 let sbagliati = 0, ricaricato = false, fermoDa = Date.now(), ultimo = '';
-while (Date.now() - t0 < 280000) {
+while (Date.now() - t0 < (process.env.LENTO ? 560000 : 280000)) {
   const q = await stato();
   if (!q) { problemi.add('la guida è sparita'); break; }
   if (q.posto === 'rapporto') break;
@@ -51,12 +52,12 @@ while (Date.now() - t0 < 280000) {
 }
 await pausa(500); await foto('90-rapporto');
 if ((await stato())?.posto !== 'rapporto') problemi.add('non arriva al rapporto');
-else { await premi('#rapporto [data-a=guida-notte]'); await pausa(900); const r = await f.evaluate(() => [window.__112.I.posto, !!window.__112.guida, window.__112.turno.s.chiamate.length]); if (r[0] !== 'sala' || r[1] || r[2] !== 14) problemi.add('la notte vera non parte: ' + r); await foto('91-notte'); }
+else { await premi('#rapporto [data-a=guida-notte]'); await pausa(900); const r = await f.evaluate(() => [window.__112.I.posto, !!window.__112.guida, window.__112.turno.s.chiamate.length]); if (r[0] !== 'sala' || r[1] || r[2] !== 15) problemi.add('la notte vera non parte: ' + r); await foto('91-notte'); }
 // menu dopo la guida, poi salto a metà
 await premi('[data-a=opzioni]'); await premi('[data-a=menu]'); await pausa(500); if (!/primo/.test(await f.locator('#menu [data-a=continua], #menu [data-a=nuovo]').first().getAttribute('class'))) problemi.add('a guida finita il turno vero deve essere il pulsante principale'); await foto('92-menu');
 await premi('#menu [data-a=guida]'); await pausa(600); await premi('[data-a=guida-salta]'); await pausa(200); await foto('93-salta'); await premi('[data-a=guida-capitolo]'); await pausa(700);
 const j = await stato(); if (j?.cap !== 1) problemi.add('salto del capitolo: ' + j?.cap); await premi('[data-a=guida-salta]'); await premi('[data-a=guida-menu]'); await pausa(400); if (await f.evaluate(() => window.__112.I.posto) !== 'menu') problemi.add('uscita dalla guida');
 if (disp === 'verticale') { await p.emulateMedia({ reducedMotion: 'reduce' }); const m = await f.evaluate(() => { const x = document.createElement('div'); x.className = 'faretto forte'; document.querySelector('#ui').append(x); const n = getComputedStyle(x).animationName; x.remove(); return n; }); if (m !== 'none') problemi.add('movimento ridotto ignorato: ' + m); }
 if (fuori.length) problemi.add('richieste esterne: ' + fuori);
-console.log(`== guida ${nome}${telaio ? ' in iframe' : ''}: ${Math.round((Date.now() - t0) / 1000)} s, ${visti.size} passi, ${sbagliati} tocchi sbagliati`); console.log('problemi:', [...problemi].join('\n  ') || 'nessuno'); console.log('console:', [...new Set(errori)].filter((x) => !/404/.test(x)).join('\n  ') || 'pulita');
+console.log(`== guida ${nome}${telaio ? ' in iframe' : ''}${process.env.LENTO ? ' LENTA' : ''}: ${Math.round((Date.now() - t0) / 1000)} s, ${visti.size} passi, ${sbagliati} tocchi sbagliati`); console.log('problemi:', [...problemi].join('\n  ') || 'nessuno'); console.log('console:', [...new Set(errori)].filter((x) => !/404/.test(x)).join('\n  ') || 'pulita');
 await b.close(); s.chiudi();

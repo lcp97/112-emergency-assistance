@@ -36,8 +36,9 @@ audio.volume = opz.volume;
 audio.voce = opz.voce;
 const faro = new Faro(), schermi = new Schermi();
 faro.record = leggi('faro', 0);
+faro.recordRegata = leggi('regata', 0);
 faro.suono = (n) => audio.suona(n);
-faro.fineGioco = () => { scrivi('faro', faro.record); };
+faro.fineGioco = () => { scrivi('faro', faro.record); if (faro.recordRegata) scrivi('regata', faro.recordRegata); };
 schermi.gioco = faro.tela;
 
 let scena: Scena;
@@ -109,6 +110,7 @@ const lascia = (e: PointerEvent) => {
   if (mosso <= 7) {
     const bloccato = document.pointerLockElement === vista, r = vista.getBoundingClientRect();
     const b = bloccato ? scena.tocca(r.left + r.width / 2, r.top + r.height / 2) : scena.tocca(e.clientX, e.clientY);
+    if (scena.vicino) { scena.lontano(); return; }
     if (b) { if (bloccato && b.tipo === 'schermo') document.exitPointerLock(); I.tocco(b); } else if (opz.mouse && e.pointerType === 'mouse' && !bloccato) blocca();
   } else I.disegna(true);
 };

@@ -1,252 +1,2094 @@
 [
-{"id":"farmacia","titolo":"Farmacia di turno","ora":"22:06","genere":"impropria","voce":"donna","chiamante":"Signora Loredana","numero":"339 555 0141","rete":"mobile","pos":[455,452],"raggio":60,"pazienza":150,"max_attesa":240,
- "indirizzi":[{"t":"Via dei Lanaioli 8, Valdoro","ok":true}],
- "apertura":"Buonasera, scusi se disturbo. Mi sa dire qual è la farmacia di turno stanotte?",
- "battute":[
-  {"id":"verifica","op":"Prima mi dica: qualcuno sta male in questo momento?","r":"No no, sto bene. È che ho finito il collirio e domattina parto presto.","da":["verificato"]},
-  {"id":"numero","op":"Per i turni guardi il sito della sua ASL o il cartello di qualsiasi farmacia.","r":"Ah, il cartello! Ce n'è una qui sotto. Che sciocca, non ci avevo pensato.","da":["indicato"]},
-  {"id":"saluto","op":"Il 112 serve per le emergenze: la devo lasciare libera. Buona serata.","r":"Ha ragione, mi scusi. Buon lavoro!","se":["verificato"],"da":["congedo"]},
-  {"id":"brusco","op":"Signora, questo è il 112. Non è l'elenco telefonico.","r":"Oh... mi scusi. Non volevo... buonanotte.","p":-1,"nota":"Fermo sì, sgarbato no: una persona trattata male potrebbe esitare a chiamare quando serve davvero.","da":["congedo"]}
- ],
- "soluzione":{"tipo":"Non emergenza","chiave":["verificato","indicato"]},
- "esiti":{"bene":"La signora Loredana ha trovato la farmacia sotto casa. Linea libera in meno di un minuto.","parziale":"La telefonata si è chiusa, ma la linea è rimasta occupata più del necessario o la scheda è incompleta.","male":"Una richiesta di informazioni è stata trattata come un'emergenza, o chiusa male."},
- "impara":"Il disciplinare del 112 prevede che, senza emergenza, l'operatore indichi il numero giusto, classifichi il contatto e chiuda."},
-
-{"id":"caduta","titolo":"Caduta in casa","ora":"22:31","genere":"soccorso","voce":"anziana","chiamante":"Ines Brandolin","numero":"0999 555 218","rete":"fisso","pos":[560,452],"raggio":15,"pazienza":180,"max_attesa":240,
- "indirizzi":[{"t":"Via del Glicine 14, Valdoro","ok":true},{"t":"Via del Glicine 14, Ponte Ranieri","pos":[745,655]}],
- "apertura":"Pronto... sono caduta. Ero sullo sgabello e sono andata giù. Non riesco ad alzarmi.",
- "battute":[
-  {"id":"dove","op":"Sono qui con lei, signora. Mi dice via, numero e paese?","r":"Via del Glicine, quattordici. Secondo piano, Brandolin sul campanello. A Valdoro, vicino alla stazione.","da":["indirizzo"]},
-  {"id":"male","op":"Dove sente dolore? Riesce a muovere la gamba?","r":"L'anca, la destra. Se provo a muoverla vedo le stelle. E il piede mi sembra girato in fuori.","da":["dolore"]},
-  {"id":"testa","op":"Ha battuto la testa? Prende farmaci per fluidificare il sangue?","r":"No, la testa no, sono caduta seduta. Prendo solo la pastiglia della pressione.","da":["testa"]},
-  {"id":"respiro","op":"Respira bene? Le gira la testa, si sente svenire?","r":"Respiro, respiro. Ho solo un gran male e un po' di freddo, sul pavimento.","da":["vitali_ok"]},
-  {"id":"ferma","op":"Non provi ad alzarsi. Resti ferma, nella posizione che le fa meno male.","r":"Va bene. Non mi muovo. Però fate presto, che mi vergogno anche un po'.","se":["dolore"],"da":["ferma"]},
-  {"id":"porta","op":"Ha una coperta a portata di mano? E chi può aprirci la porta?","r":"Tiro giù quella del divano. Le chiavi le ha la Teresa del primo piano, la chiamo col cellulare.","se":["indirizzo"],"da":["accesso"]},
-  {"id":"alzati","op":"Provi ad alzarsi piano, appoggiandosi alla sedia.","r":"Ahi! No, no... mamma mia che male. È peggio di prima!","no":["ferma"],"p":-1,"nota":"Con una sospetta frattura d'anca non si fa alzare nessuno: il movimento aumenta dolore e danno."}
- ],
- "eventi":[{"dopo":["ferma"],"sec":240,"r":"Senta... lei resta un attimo? Da soli, di notte, il pavimento è lungo.","da":["compagnia"]}],
- "arrivo":"Ecco, sento la Teresa che apre... ci sono i ragazzi dell'ambulanza. Grazie, sa? Grazie.",
- "soluzione":{"tipo":"Trauma","codici":{"verde":1,"giallo":0.7},"mezzi":[["MSB","MSI"]],"tempi":[22,40],"ipa":["ferma","accesso"],"chiave":["indirizzo","dolore","testa","vitali_ok"],"coscienza":"si","respiro":"normale"},
- "esiti":{"bene":"Frattura del femore confermata. La signora Ines è arrivata in ospedale calda, ferma e tranquilla: intervento domattina.","parziale":"Ines è in ospedale con una frattura del femore. Ha aspettato a terra più del necessario.","male":"Ines è rimasta a lungo sul pavimento, da sola. È arrivata in ospedale fredda e molto sofferente."},
- "impara":"Non tutto è un codice rosso: un mezzo di base basta, e lascia liberi quelli avanzati per dopo."},
-
-{"id":"torace","titolo":"Dolore al petto","ora":"23:04","genere":"soccorso","voce":"uomo","chiamante":"Renato Quaglia","numero":"347 555 0190","rete":"mobile","pos":[742,612],"raggio":35,"pazienza":150,"max_attesa":120,
- "indirizzi":[{"t":"Via Mulino Vecchio 3, Ponte Ranieri","ok":true},{"t":"Via Mulino Vecchio 3, Castelfosco","pos":[270,672]},{"t":"Vicolo del Mulino 3, Valdoro","pos":[462,408]}],
- "apertura":"Sì, buonasera... io credo di aver digerito male, ma mia moglie insiste. Ho un peso qui sul petto.",
- "battute":[
-  {"id":"dove","op":"Ha fatto bene a chiamare. Mi dice l'indirizzo esatto e il comune?","r":"Via Mulino Vecchio, tre. Ponte Ranieri, la casa col cancello verde.","da":["indirizzo"]},
-  {"id":"quando","op":"Da quanto è iniziato? Il dolore si sposta da qualche parte?","r":"Sarà... quaranta minuti. Va al braccio sinistro e un po' alla mandibola. Come una morsa.","da":["esordio"]},
-  {"id":"sintomi","op":"È sudato? Ha nausea, le manca il fiato?","r":"Sudato fradicio. E un po' di fiato corto sì, se cammino.","da":["sintomi"]},
-  {"id":"storia","op":"Ha problemi di cuore? È allergico a qualche farmaco, all'aspirina?","r":"Pressione alta e colesterolo. Allergie nessuna, l'aspirina la prendo per il mal di testa.","da":["anamnesi"]},
-  {"id":"fermo","op":"Si sieda e non faccia più nessuno sforzo. Non salga in macchina.","r":"Stavo giusto per farmi portare io... va bene. Mi siedo.","da":["riposo"]},
-  {"id":"aspirina","op":"Dato che non è allergico, mastichi un'aspirina. Masticare, non solo inghiottire.","r":"Mia moglie la sta prendendo. ...Fatto. Che schifo.","se":["anamnesi"],"da":["aspirina"]},
-  {"id":"moglie","op":"Sua moglie apra cancello e porta, accenda le luci fuori e stia vicino a lei.","r":"Sta andando. Franca, il cancello! ...Dice che ha acceso tutto.","se":["indirizzo"],"da":["accesso"]},
-  {"id":"auto","op":"Se se la sente, si faccia accompagnare in pronto soccorso, fate prima.","r":"Vede? Lo dicevo io. Franca, prendi le chiavi!","no":["riposo"],"p":-1,"nota":"Con un sospetto infarto non si va in ospedale in auto: se il cuore si ferma per strada non c'è un defibrillatore."},
-  {"id":"minimizza","op":"Potrebbe essere davvero solo digestione. Aspetti una mezz'ora.","r":"Eh, è quello che dico anch'io... però sudo, sudo tanto.","p":-1,"nota":"Peso al petto da 40 minuti, irradiato, con sudorazione: è un infarto finché non si dimostra il contrario."}
- ],
- "eventi":[{"dopo":["indirizzo"],"sec":330,"r":"Senta... adesso è più forte. Mi formicola la mano. Mi sta venendo paura.","da":["peggiora"]}],
- "arrivo":"Vedo i lampeggianti dal vetro. Sono qui. Franca, sono arrivati.",
- "soluzione":{"tipo":"Cardiaco","codici":{"rosso":1,"giallo":0.8},"mezzi":[["MSA","AUTO"]],"extra":1,"tempi":[13,24],"ipa":["riposo","aspirina","accesso"],"chiave":["indirizzo","esordio","sintomi","anamnesi"],"coscienza":"si","respiro":"alterato"},
- "esiti":{"bene":"Infarto riconosciuto sul posto con l'elettrocardiogramma. Coronaria riaperta al San Luca: Renato è in terapia intensiva, sveglio, e chiede scusa a Franca.","parziale":"Infarto confermato. Renato è stato trattato, ma una parte del muscolo cardiaco è rimasta senza sangue troppo a lungo.","male":"Il cuore di Renato si è fermato prima che un'équipe avanzata fosse con lui. È in rianimazione, in condizioni gravissime."},
- "impara":"Chi ha un infarto spesso minimizza. Le domande su durata, irradiazione e sudore valgono più del tono di voce."},
-
-{"id":"arresto","titolo":"Non si sveglia","ora":"23:48","genere":"soccorso","voce":"donna","chiamante":"Carla Mestrini","numero":"340 555 0177","rete":"mobile","pos":[448,398],"raggio":25,"pazienza":120,"max_attesa":45,
- "indirizzi":[{"t":"Corso Tintori 27, Valdoro","ok":true},{"t":"Piazza Tintori 27, Borgo Sant'Alvise","pos":[748,338]}],
- "apertura":"Aiuto! Mio marito è caduto in cucina, non si sveglia! Fate presto, vi prego!",
- "battute":[
-  {"id":"dove","op":"Signora, la aiuto io. Mi dica subito: via, numero, comune.","r":"Corso Tintori ventisette! Valdoro! Quarto piano, Mestrini!","da":["indirizzo"]},
-  {"id":"sveglio","op":"Sia vicina a lui. Se lo chiama forte e lo scuote, risponde?","r":"Paolo! PAOLO! ...No! Non risponde, ha gli occhi mezzi aperti!","da":["incosciente"]},
-  {"id":"respira","op":"Testa indietro, orecchio alla bocca: il petto si alza? Respira normale?","r":"Fa... fa come dei rantoli. Uno ogni tanto. Il petto non si alza!","se":["incosciente"],"da":["non_respira"]},
-  {"id":"terra","op":"Non sta respirando davvero. Lo metta sulla schiena, sul pavimento.","r":"È già per terra... ecco, l'ho girato. È a pancia in su.","se":["non_respira"],"da":["supino"]},
-  {"id":"rcp","op":"Mani al centro del petto, braccia dritte. Spinga forte e veloce: conti con me!","r":"Così? Uno, due, tre, quattro... Oddio. Uno, due, tre, quattro...","se":["non_respira"],"da":["rcp"]},
-  {"id":"dae","op":"C'è qualcun altro in casa? Mandi qualcuno a prendere un defibrillatore.","r":"Mio figlio! Luca! ...In farmacia, qui sotto, c'è quello appeso fuori! Sta correndo giù!","se":["incosciente"],"da":["dae_cercato"]},
-  {"id":"ritmo","op":"Sta andando benissimo. Ancora: forte, veloce, lasci risalire il petto. Non si fermi.","r":"Non ce la faccio... no, no, ce la faccio. Uno, due, tre...","se":["rcp"],"da":["ritmo"]},
-  {"id":"piastre","op":"Accendete il defibrillatore. Petto nudo, piastre come nei disegni, poi seguite la voce.","r":"Parla! Dice... dice di non toccarlo. Ha dato la scossa! Dice di ricominciare a spingere!","se":["dae_qui"],"da":["dae_usato"]},
-  {"id":"attesa_m","op":"Aspetti, magari si riprende da solo. Gli bagni il viso.","r":"Gli sto bagnando la faccia ma non succede niente! Non succede niente!","se":["incosciente"],"no":["rcp"],"p":-1,"nota":"Non risponde e non respira normalmente: è un arresto cardiaco. Ogni minuto senza massaggio riduce le probabilità di sopravvivenza."},
-  {"id":"fianco","op":"Se rantola, respira: lo metta sul fianco e aspetti.","r":"Sul fianco... ma sta diventando grigio!","se":["non_respira"],"no":["rcp"],"p":-1,"nota":"Il respiro agonico, rantoli rari, non è respiro. È il tranello più comune nell'arresto cardiaco."}
- ],
- "eventi":[{"dopo":["dae_cercato"],"sec":100,"r":"È tornato! Luca ha il defibrillatore! Che cosa facciamo?","da":["dae_qui"]},
-           {"dopo":["rcp"],"no":["ritmo"],"sec":75,"r":"Sono stanca... mi fanno male le braccia. Serve davvero?"}],
- "arrivo":"Sono qui! Sono entrati, stanno facendo loro. Dicono che... dicono che ho fatto bene. Oddio.",
- "soluzione":{"tipo":"Cardiaco","codici":{"rosso":1},"mezzi":[["MSA","AUTO"],["MSB","MSI","MSA"]],"extra":1,"tempi":[9,16],"ipa":["supino","rcp","dae_cercato","dae_usato"],"vitali":["rcp"],"chiave":["indirizzo","incosciente","non_respira","ritmo"],"coscienza":"no","respiro":"assente"},
- "esiti":{"bene":"Il cuore di Paolo è ripartito prima di arrivare in ospedale. Carla ha massaggiato per tutto il tempo: è grazie a quelle mani, e alla voce che le guidava, se domani potrà raccontarglielo.","parziale":"Il cuore di Paolo è ripartito, ma dopo molti minuti. È in terapia intensiva: i prossimi giorni diranno come sta il cervello.","male":"I soccorritori hanno provato a lungo. Paolo non ce l'ha fatta."},
- "impara":"Due domande bastano: risponde? Respira normalmente? Se due no, si comincia il massaggio al telefono, senza aspettare i mezzi."},
-
-{"id":"scherzo","titolo":"Pizza al 112","ora":"23:50","genere":"impropria","voce":"ragazzo","chiamante":"Voce giovane, risate in sottofondo","numero":"351 555 0122","rete":"mobile","pos":[520,505],"raggio":45,"pazienza":110,"max_attesa":70,
- "indirizzi":[],
- "apertura":"Pronto? Sì, vorrei ordinare due margherite e una diavola. (risate)",
- "battute":[
-  {"id":"verifica","op":"Questo è il 112. C'è qualcuno che ha bisogno di aiuto e non può dirlo?","r":"Eh? No, no... stiamo scherzando. Siamo in piazza, stiamo bene.","da":["verificato"]},
-  {"id":"serio","op":"Il numero è registrato, e adesso c'è chi aspetta questa linea per una cosa seria. Chiudete.","r":"...Cavolo. Scusi. Scusi davvero, chiudiamo.","da":["congedo"]},
-  {"id":"urla","op":"Siete dei delinquenti! Vi mando la polizia a casa!","r":"Uuuh, che paura! Ragazzi, sentite questo! (risate)","p":-1,"nota":"Arrabbiarsi allunga la telefonata. Verifica che non ci sia un'emergenza, classifica, chiudi."}
- ],
- "soluzione":{"tipo":"Non emergenza","chiave":["verificato","congedo"]},
- "esiti":{"bene":"Scherzo classificato e chiuso in pochi secondi, senza rubare tempo a chi stava male.","parziale":"Lo scherzo è stato chiuso, ma con una verifica incompleta: a volte chi ordina una pizza sta chiedendo aiuto.","male":"Lo scherzo ha tenuto occupata la centrale in un momento critico."},
- "impara":"Una domanda da sì o no va sempre fatta: «ordinare una pizza» può essere l'unico modo di chiedere aiuto."},
-
-{"id":"soffoca","titolo":"Cena del personale","ora":"00:37","genere":"soccorso","voce":"ragazza","chiamante":"Giada, cameriera","numero":"328 555 0163","rete":"mobile","pos":[772,362],"raggio":20,"pazienza":110,"max_attesa":30,
- "indirizzi":[{"t":"Trattoria Al Vecchio Faro, Lungofiume 2, Borgo Sant'Alvise","ok":true},{"t":"Bar Il Faro, Via Lungofiume 20, Ponte Ranieri","pos":[705,650]}],
- "apertura":"Il cuoco si sta strozzando! Stavamo mangiando, si tiene la gola, è tutto rosso!",
- "battute":[
-  {"id":"tosse","op":"Tossisce? Riesce a parlare o a far passare aria?","r":"No! Prima tossiva, adesso non esce più niente! Fa solo un fischio!","da":["ostruzione"]},
-  {"id":"dove","op":"Dove siete? Nome del locale, via e comune.","r":"Al Vecchio Faro, Lungofiume due, a Borgo Sant'Alvise!","da":["indirizzo"]},
-  {"id":"colpi","op":"Piegalo in avanti: cinque colpi forti tra le scapole, col palmo della mano.","r":"Uno! Due! Tre! Quattro! Cinque! ...Niente! Non esce niente!","se":["ostruzione"],"da":["colpi"]},
-  {"id":"heimlich","op":"Mettiti dietro, pugno sopra l'ombelico: cinque spinte verso di te e verso l'alto.","r":"Ok... uno... due... tre... HA SPUTATO! È uscito! Respira! Oddio, respira!","se":["colpi"],"da":["compressioni","libero"]},
-  {"id":"dopo","op":"Bravissima. Fallo sedere, niente cibo né acqua. Come respira adesso?","r":"Tossisce, ha la voce roca, ma parla. Dice che gli fa male la pancia.","se":["libero"],"da":["rivalutato"]},
-  {"id":"visita","op":"Va visitato comunque: le spinte sulla pancia possono fare danni. Aspettate l'ambulanza.","r":"Lui dice di no... Mario, siediti! Va bene, aspettiamo.","se":["libero"],"da":["visita"]},
-  {"id":"acqua","op":"Dagli da bere, così scende.","r":"Gli è uscita tutta dal naso! Sta diventando blu!","no":["libero"],"p":-1,"nota":"Con le vie aeree chiuse l'acqua non passa e peggiora l'ostruzione."},
-  {"id":"dita","op":"Infila le dita in gola e prova a tirarlo fuori.","r":"Mi ha morso! Non lo vedo, credo sia andato più giù!","no":["libero"],"p":-1,"nota":"Mai cercare alla cieca con le dita: si spinge il cibo più in fondo."}
- ],
- "eventi":[{"dopo":["ostruzione"],"no":["libero"],"sec":130,"r":"Sta cadendo! Non mi risponde più! Che faccio?!","da":["svenuto"]}],
- "arrivo":"Sono arrivati. Mario fa lo spiritoso, dice che da domani solo minestrina.",
- "soluzione":{"tipo":"Respiratorio","codici":{"rosso":1,"giallo":0.7},"mezzi":[["MSI","MSA","AUTO"]],"extra":1,"tempi":[9,18],"ipa":["colpi","compressioni","visita"],"vitali":["compressioni"],"chiave":["ostruzione","indirizzo","rivalutato"],"coscienza":"si","respiro":"alterato"},
- "esiti":{"bene":"Mario respira da solo e in pronto soccorso escludono lesioni. Giada non aveva mai fatto quella manovra in vita sua.","parziale":"Mario sta bene, ma è rimasto senza aria più del dovuto o senza un controllo adeguato. Resta in osservazione.","male":"L'aria non è passata per troppo tempo. Mario è in rianimazione."},
- "impara":"Se tossisce si lascia tossire. Se non passa aria: cinque colpi alla schiena, cinque compressioni addominali, alternati."},
-
-{"id":"muta","titolo":"Nessuna voce","ora":"01:18","genere":"ente","voce":"","chiamante":"Sconosciuto","numero":"333 555 0109","rete":"mobile","pos":[618,572],"raggio":25,"pazienza":120,"max_attesa":25,
- "indirizzi":[],
- "apertura":"(Nessuno parla. Un respiro corto, vicinissimo al microfono.)",
- "battute":[
-  {"id":"ascolta","op":"(Resta in ascolto, in silenzio.)","r":"(In fondo, una voce d'uomo che urla. Qualcosa si rompe. Il respiro si ferma, poi riprende.)","da":["ascolto"]},
-  {"id":"tasto","op":"La sento. Se non può parlare, prema un tasto qualsiasi.","r":"(Bip.)","da":["contatto"]},
-  {"id":"pericolo","op":"Prema una volta per sì, due per no. È in pericolo adesso?","r":"(Bip.)","se":["contatto"],"da":["pericolo"]},
-  {"id":"ferita","op":"È ferita? Una volta sì, due no.","r":"(Bip... bip.)","se":["pericolo"],"da":["ferita_no"]},
-  {"id":"posto","op":"Vedo la sua posizione nella zona industriale di Valdoro, via dell'Artigianato. È lì?","r":"(Bip.)","se":["contatto"],"da":["indirizzo","posizione"]},
-  {"id":"rassicura","op":"Sta arrivando aiuto. Non riattacchi, tenga il telefono nascosto. Io resto qui.","r":"(Il respiro rallenta. Un singhiozzo trattenuto.)","se":["pericolo"],"da":["rassicurata"]},
-  {"id":"parli","op":"Pronto? Parli più forte, non la sento!","r":"(Un sussulto. Rumore di stoffa. La voce d'uomo: «Con chi sei al telefono?»)","p":-1,"nota":"Una voce alta dal telefono può tradire chi sta chiamando di nascosto."},
-  {"id":"scherzo","op":"Se è uno scherzo, guardi che la denuncio.","r":"(Il respiro si spezza. Poi più niente.)","p":-1,"nota":"Una chiamata muta non è per forza uno scherzo. Prima si ascolta, poi si fanno domande da sì o no."}
- ],
- "eventi":[{"dopo":["rassicurata"],"sec":100,"r":"(Passi. Una porta sbatte. Poi, piano, una donna: «È uscito in cortile... sono chiusa in bagno.»)","da":["parla"]}],
- "indirizzi_ascolto":true,
- "soluzione":{"tipo":"Violenza / sicurezza","ente":"FFO","chiave":["ascolto","contatto","pericolo","posizione","rassicurata"]},
- "esiti":{"bene":"La pattuglia ha trovato la donna chiusa in bagno, spaventata ma illesa. L'uomo è stato fermato. Un centro antiviolenza la accompagna da stanotte.","parziale":"La pattuglia è arrivata e la donna è al sicuro, ma ha dovuto cercare la casa o è partita tardi.","male":"La linea è caduta senza che nessuno fosse avvisato. Qualche ora dopo i vicini hanno chiamato di nuovo."},
- "impara":"Silenzio non vuol dire scherzo. Ascoltare, chiedere con i tasti, usare la posizione e passare scheda e voce alle forze dell'ordine."},
-
-{"id":"incidente","titolo":"Provinciale 14","ora":"01:56","genere":"soccorso","voce":"uomo","chiamante":"Dario, automobilista di passaggio","numero":"346 555 0184","rete":"mobile","pos":[322,628],"trasporti":2,"raggio":180,"pazienza":120,"max_attesa":60,"elisuperficie":true,
- "indirizzi":[{"t":"SP 14 km 9, tra Valdoro e Castelfosco (oleificio)","ok":true},{"t":"SP 14 km 19, oltre Castelfosco","pos":[196,612]}],
- "apertura":"C'è stato un incidente, una macchina contro un platano! Io passavo di qua, è tutto distrutto!",
- "battute":[
-  {"id":"sicuro","op":"Lei è al sicuro? Quattro frecce, giubbino, e si metta fuori dalla strada.","r":"Sì... ok, ho messo le frecce. Ora il triangolo. Sono sul bordo.","da":["scena_sicura"]},
-  {"id":"dove","op":"Mi aiuti a trovarla: che strada, che chilometro, cosa vede intorno?","r":"La provinciale quattordici, da Valdoro verso Castelfosco. C'è un cartello: chilometro nove. E un oleificio, spento.","da":["indirizzo"]},
-  {"id":"quanti","op":"Quante persone? Sono dentro l'auto? Parlano?","r":"Due ragazzi. Lei è fuori, seduta sull'erba, piange. Lui è alla guida, le gambe sono sotto il cruscotto, è incastrato!","da":["feriti"]},
-  {"id":"lui","op":"Il ragazzo alla guida: risponde? Come respira?","r":"Mi guarda ma dice cose senza senso. Respira veloce. E perde sangue dalla coscia, tanto, a getti!","se":["feriti"],"da":["grave"]},
-  {"id":"premi","op":"Prenda una stoffa e prema fortissimo sulla coscia. Non molli mai, neanche per guardare.","r":"La mia felpa... ok. Sto premendo. Mi scivola... no, ecco. Sta rallentando.","se":["grave"],"da":["emorragia"]},
-  {"id":"collo","op":"Non lo tiri fuori. Gli dica di tenere ferma la testa.","r":"Va bene, non lo muovo. Ehi, stai fermo, guarda avanti, sto qui.","se":["feriti"],"da":["non_muovere"]},
-  {"id":"lei","op":"La ragazza: resti seduta e ferma. La copra con qualcosa.","r":"Le do la mia giacca. Dice che le fa male il polso, per il resto sembra a posto.","se":["feriti"],"da":["seconda"]},
-  {"id":"fumo","op":"Vede fumo, fiamme, sente odore di benzina?","r":"No, niente fumo. Il motore è spento. Solo l'acqua del radiatore.","da":["rischi"]},
-  {"id":"estrai","op":"Provi a tirarlo fuori prima che prenda fuoco.","r":"Urla! Non viene, ha le gambe bloccate! Il sangue è aumentato!","se":["feriti"],"no":["non_muovere"],"p":-1,"nota":"Un incastrato si muove solo per un pericolo immediato, come il fuoco. Per estrarlo servono i vigili del fuoco."}
- ],
- "eventi":[{"dopo":["grave"],"no":["emorragia"],"sec":120,"r":"Sta diventando bianco! C'è sangue dappertutto, non so cosa fare!"}],
- "arrivo":"Vedo le luci blu, sono tanti. Ecco, mi danno il cambio. Ho le mani... va bene. Va bene.",
- "soluzione":{"tipo":"Incidente stradale","codici":{"rosso":1},"mezzi":[["MSA","AUTO","ELI"],["MSB","MSI","MSA"]],"extra":1,"enti":["VVF","FFO"],"tempi":[13,24],"ipa":["scena_sicura","emorragia","non_muovere"],"vitali":["emorragia"],"chiave":["indirizzo","feriti","grave","rischi"],"coscienza":"si","respiro":"alterato","persone":2},
- "esiti":{"bene":"I vigili del fuoco lo hanno liberato in dodici minuti, mentre l'équipe lo stabilizzava. È in sala operatoria: vivo. La felpa di Dario non si salverà.","parziale":"Il ragazzo è vivo, ma ha perso molto sangue: qualcosa è arrivato tardi, o mancava. La ragazza ha un polso rotto.","male":"Il ragazzo è morto dissanguato prima dell'estrazione. La ragazza è in stato di shock."},
- "impara":"In un incidente servono più centrali insieme: sanitari, vigili del fuoco per chi è incastrato, forze dell'ordine per la strada."},
-
-{"id":"ictus","titolo":"Parla strano","ora":"02:44","genere":"soccorso","voce":"uomo","chiamante":"Stefano Orlandelli","numero":"335 555 0156","rete":"mobile","pos":[318,348],"raggio":60,"pazienza":140,"max_attesa":90,
- "indirizzi":[{"t":"Strada delle Vigne 41, Valdoro (loc. Tre Pozzi)","ok":true},{"t":"Strada delle Vigne 41, Montelupara","pos":[858,182]}],
- "apertura":"Buonasera, è mia madre. Si è alzata per andare in bagno e adesso parla strano, non la capisco.",
- "battute":[
-  {"id":"dove","op":"Dove vi trovate? Indirizzo completo, e come arriviamo.","r":"Strada delle Vigne quarantuno, a Tre Pozzi, sotto Valdoro. È una casa isolata, dopo il pozzo a destra.","da":["indirizzo"]},
-  {"id":"faccia","op":"Le chieda di sorridere. La bocca è uguale dai due lati?","r":"Mamma, sorridi... No. Il lato destro è giù. Le cola un po' di saliva.","da":["faccia"]},
-  {"id":"braccia","op":"Le faccia alzare le due braccia. Una scende?","r":"Il destro non lo alza proprio. Cade.","da":["braccia"]},
-  {"id":"ora","op":"È importante: a che ora l'avete vista stare bene l'ultima volta?","r":"Abbiamo guardato un film. È andata a letto alle undici e mezza, parlava benissimo.","da":["esordio"]},
-  {"id":"farmaci","op":"Prende anticoagulanti? Ha il diabete? Prepari la lista dei farmaci.","r":"Ha la fibrillazione, prende... aspetti, c'è la scatola. La metto in una busta con tutto.","da":["farmaci"]},
-  {"id":"digiuno","op":"Non le dia niente: né acqua, né cibo, né medicine. Potrebbe non riuscire a deglutire.","r":"Le stavo portando un bicchiere d'acqua... ok, lo lascio lì.","da":["digiuno"]},
-  {"id":"posizione","op":"Sdraiata, testa un po' sollevata. Se vomita, sul fianco. Accenda le luci fuori.","r":"L'ho messa giù con due cuscini. Accendo il faro del cortile.","da":["posizione"]},
-  {"id":"dorma","op":"A quell'età può essere confusione da sonno. La rimetta a letto e chiami il medico domattina.","r":"Ma... non muove il braccio. È sicuro?","p":-1,"nota":"Bocca storta, braccio che cade e parola alterata sono segni di ictus. Il tempo perso è cervello perso."},
-  {"id":"aspirina","op":"Le dia un'aspirina, aiuta la circolazione.","r":"Ha tossito tutto, non riesce a mandarla giù!","no":["digiuno"],"p":-1,"nota":"Nell'ictus niente farmaci per bocca: potrebbe essere un'emorragia, e chi non deglutisce può soffocare."}
- ],
- "arrivo":"Li vedo sulla stradina. Mamma, sono arrivati. Sì. Ti portano al San Luca, vengo anch'io.",
- "soluzione":{"tipo":"Neurologico","codici":{"rosso":1,"giallo":1},"mezzi":[["MSI","MSA","MSB"]],"extra":1,"tempi":[15,27],"ipa":["digiuno","posizione"],"chiave":["indirizzo","faccia","braccia","esordio","farmaci"],"coscienza":"si","respiro":"normale"},
- "esiti":{"bene":"Stroke unit avvisata in anticipo, con l'ora esatta. La signora ha ricominciato a muovere le dita prima dell'alba.","parziale":"Ictus confermato. È arrivata in tempo per alcune cure, non per tutte.","male":"È arrivata fuori tempo massimo per riaprire l'arteria. La signora resterà paralizzata dal lato destro."},
- "impara":"Faccia, braccia, parola, tempo. L'ora dell'ultima volta che stava bene decide quali cure sono possibili."},
-
-{"id":"convulsioni","titolo":"Trema tutto","ora":"03:21","genere":"soccorso","voce":"donna","chiamante":"Amira, mamma di Sami, 2 anni","numero":"389 555 0135","rete":"mobile","pos":[508,452],"raggio":20,"pazienza":120,"max_attesa":40,
- "indirizzi":[{"t":"Via Ponticello 6, Valdoro","ok":true},{"t":"Via Ponticelli 6, Castelfosco","pos":[240,640]}],
- "apertura":"Mio figlio trema tutto! Ha gli occhi girati! Ha due anni, vi prego!",
- "battute":[
-  {"id":"dove","op":"Sono con lei. L'indirizzo: via, numero, comune.","r":"Via Ponticello sei, Valdoro! Piano terra!","da":["indirizzo"]},
-  {"id":"sicuro","op":"Lo appoggi a terra su qualcosa di morbido. Tolga tutto quello che può colpire.","r":"È sul tappeto... ho spostato il tavolino. Trema ancora!","da":["protetto"]},
-  {"id":"bocca","op":"Non lo tenga fermo e non gli metta niente in bocca. Guardi l'orologio con me.","r":"Niente in bocca. Ok. Sono... le tre e ventitré. Ti prego Sami.","da":["niente_bocca"]},
-  {"id":"febbre","op":"Ha la febbre? È già successo? È caduto o ha preso qualcosa?","r":"Trentanove e mezzo stasera. Mai successo. No, dormiva.","da":["febbre"]},
-  {"id":"respira","op":"Adesso guardi il petto: respira? Che colore ha?","r":"Sì, respira, fa rumore. Le labbra erano un po' viola, ora sono rosa.","se":["finita"],"da":["respiro_ok"]},
-  {"id":"fianco","op":"Lo metta sul fianco, con la bocca verso il basso. Lo scopra un po'.","r":"È sul fianco. Ha aperto gli occhi... mi ha guardato. Piange! Piange!","se":["finita"],"da":["pls"]},
-  {"id":"cucchiaio","op":"Gli metta un cucchiaio tra i denti, così non si morde la lingua.","r":"Non ci riesco, ha i denti serrati! Gli esce un po' di sangue!","no":["niente_bocca"],"p":-1,"nota":"Mai mettere oggetti in bocca durante una convulsione: si rompono denti e si può soffocare."},
-  {"id":"bagno","op":"Lo metta subito nell'acqua fredda per abbassare la febbre.","r":"In bagno? Mentre trema così? Ho paura che mi scivoli!","no":["pls"],"p":-1,"nota":"Un bimbo in convulsione non va immerso: rischia di annegare e di farsi male."}
- ],
- "eventi":[{"dopo":["indirizzo"],"sec":110,"r":"Si è fermato! Non trema più... è molle, non si muove! È morto?!","da":["finita"]}],
- "arrivo":"Hanno suonato. Sami è in braccio a me, scotta ma è sveglio. Grazie. Grazie.",
- "soluzione":{"tipo":"Neurologico","codici":{"giallo":1,"rosso":1},"mezzi":[["MSI","MSA","AUTO"]],"extra":1,"tempi":[11,20],"ipa":["protetto","niente_bocca","pls"],"chiave":["indirizzo","febbre","respiro_ok"],"coscienza":"no","respiro":"alterato"},
- "esiti":{"bene":"Convulsione febbrile, durata meno di tre minuti. Sami è in pediatria e ha già preteso il suo orsacchiotto.","parziale":"Sami sta bene. La mamma ha passato minuti lunghissimi, con istruzioni incomplete.","male":"Sami è arrivato in ospedale dopo una lunga attesa, con un'inalazione da vomito. È ricoverato."},
- "impara":"La convulsione fa paura e di solito finisce da sola. Si protegge, si cronometra, si mette sul fianco."},
-
-{"id":"alcol","titolo":"Ha bevuto troppo","ora":"03:23","genere":"soccorso","voce":"ragazzo","chiamante":"Nico, 17 anni","numero":"366 555 0148","rete":"mobile","pos":[205,196],"raggio":90,"pazienza":170,"max_attesa":150,
- "indirizzi":[{"t":"Campo sportivo, Via del Colle, Rocca Ventosa","ok":true},{"t":"Campo sportivo, Via Colle Basso, Borgo Sant'Alvise","pos":[785,372]}],
- "apertura":"Ehm... ciao. Un mio amico ha bevuto. Tanto. Non è che poi lo dite ai genitori?",
- "battute":[
-  {"id":"fiducia","op":"Hai fatto la cosa giusta a chiamare. Adesso pensiamo a lui. Dove siete?","r":"Al campo sportivo di Rocca Ventosa. Via del Colle, dietro gli spogliatoi.","da":["indirizzo","fiducia"]},
-  {"id":"risponde","op":"Se lo scuoti forte, risponde? Come respira?","r":"Fa un verso e basta. Respira, piano, tipo russa. Ha vomitato prima.","da":["valutato"]},
-  {"id":"cosa","op":"Cosa ha preso, e quanto? Solo alcol? Non sono qui per sgridarvi.","r":"Vodka. Quasi mezza bottiglia, per scommessa. Altro no, giuro.","da":["sostanze"]},
-  {"id":"fianco","op":"Mettilo sul fianco, ginocchio piegato e bocca verso il basso. Non lasciarlo mai.","r":"Fatto... ha vomitato ancora, ma è uscito tutto fuori.","se":["valutato"],"da":["pls"]},
-  {"id":"freddo","op":"Coprilo, a terra perde calore. Giubbotti sopra e sotto.","r":"Ok, ragazzi, date le giacche! È gelato, in effetti.","da":["coperto"]},
-  {"id":"cancello","op":"Mandate uno al cancello con la torcia del telefono accesa.","r":"Va Tommi. Il cancello è aperto, l'abbiamo... trovato aperto.","se":["indirizzo"],"da":["accesso"]},
-  {"id":"dormire","op":"Lascialo dormire, domani gli passa.","r":"Ah. Ok. Quindi noi possiamo andare?","no":["pls"],"p":-1,"nota":"Chi è incosciente per l'alcol può soffocare nel vomito o smettere di respirare. Mai solo, mai sulla schiena."},
-  {"id":"caffe","op":"Provate con un caffè e facendolo camminare.","r":"Non sta in piedi, è caduto di faccia!","no":["pls"],"p":-1,"nota":"Caffè e camminate non smaltiscono l'alcol, e fanno cadere."}
- ],
- "arrivo":"Arrivano! Tommi li ha fatti entrare. Lui... ok, lo caricano. Grazie che non hai urlato.",
- "soluzione":{"tipo":"Intossicazione","codici":{"giallo":1,"rosso":0.7,"verde":0.3},"mezzi":[["MSB","MSI","MSA"]],"extra":1,"tempi":[17,30],"ipa":["pls","coperto"],"chiave":["indirizzo","valutato","sostanze","fiducia"],"coscienza":"no","respiro":"alterato"},
- "esiti":{"bene":"Intossicazione da alcol e temperatura bassa: una notte in osservazione, e domani torna a casa. I genitori erano solo contenti di trovarlo vivo.","parziale":"Il ragazzo si riprenderà. È arrivato freddo, dopo un'attesa troppo lunga.","male":"Il ragazzo ha inalato il vomito mentre era solo. È intubato."},
- "impara":"Prima la fiducia: se un ragazzo teme la punizione, riattacca. Poi fianco, coperta e mai lasciarlo solo."},
-
-{"id":"anafilassi","titolo":"Un biscotto","ora":"04:12","genere":"soccorso","voce":"ragazza","chiamante":"Marta, coinquilina","numero":"320 555 0171","rete":"mobile","pos":[572,404],"raggio":25,"pazienza":110,"max_attesa":35,
- "indirizzi":[{"t":"Viale degli Studi 90, Valdoro","ok":true},{"t":"Via degli Studi 9, Valdoro","pos":[392,462]}],
- "apertura":"La mia coinquilina ha mangiato un biscotto e si sta gonfiando tutta! È allergica alle nocciole!",
- "battute":[
-  {"id":"dove","op":"Indirizzo preciso: via o viale, numero, citofono.","r":"Viale degli Studi novanta! Viale, non via! Interno sette!","da":["indirizzo"]},
-  {"id":"respiro","op":"Come respira? Riesce a parlare?","r":"Fischia, ha la voce roca. Ha le labbra enormi e macchie dappertutto!","da":["grave"]},
-  {"id":"penna","op":"Ha un autoiniettore di adrenalina? Cercalo: borsa, comodino, cucina.","r":"Sì! Sì, la penna! È nella borsa, ce l'ho in mano!","da":["penna"]},
-  {"id":"usa","op":"Togli il tappo, premi forte sul lato della coscia, anche sui jeans. Tieni qualche secondo.","r":"Clic. ...Fatto. Uno, due, tre... Trema. Però dice che va un po' meglio.","se":["penna"],"da":["adrenalina"]},
-  {"id":"seduta","op":"Falla stare seduta, se così respira meglio. Se si sente svenire, giù con le gambe alzate.","r":"È seduta contro il letto. Le tengo la mano.","da":["posizione"]},
-  {"id":"seconda","op":"Segna l'ora. Hai una seconda penna? Se peggiora potrebbe servire.","r":"Quattro e quattordici. Sì, ce n'è un'altra nella scatola. La tengo pronta.","se":["adrenalina"],"da":["seconda"]},
-  {"id":"antist","op":"Dalle un antistaminico e vediamo tra mezz'ora.","r":"L'ha preso subito, ma non sta funzionando! Respira peggio!","no":["adrenalina"],"p":-1,"nota":"Nell'anafilassi l'antistaminico è troppo lento. Il farmaco salvavita è l'adrenalina."},
-  {"id":"cammina","op":"Portala alla finestra a camminare un po'.","r":"Si è alzata e le sono andate via le gambe!","no":["posizione"],"p":-1,"nota":"Alzarsi in piedi durante un'anafilassi può far crollare la pressione."}
- ],
- "eventi":[{"dopo":["grave"],"no":["adrenalina"],"sec":120,"r":"Non riesce più a parlare! Fa di no con la testa, si tiene la gola!"}],
- "arrivo":"Sono entrati. Dicono che la penna ha fatto la differenza. Butto via quei biscotti.",
- "soluzione":{"tipo":"Respiratorio","codici":{"rosso":1},"mezzi":[["MSA","AUTO"]],"extra":1,"tempi":[9,17],"ipa":["adrenalina","posizione","seconda"],"vitali":["adrenalina"],"chiave":["indirizzo","grave","penna"],"coscienza":"si","respiro":"alterato"},
- "esiti":{"bene":"Adrenalina in tempo, poi l'équipe ha fatto il resto. Una notte in osservazione e un nuovo cartello sulla dispensa.","parziale":"La ragazza è fuori pericolo, dopo una crisi più lunga del necessario.","male":"La gola si è chiusa prima dell'arrivo di un medico. È in rianimazione."},
- "impara":"Adrenalina subito, con l'autoiniettore del paziente. Tutto il resto viene dopo."},
-
-{"id":"ettore","titolo":"Il signor Ettore","ora":"04:49","genere":"impropria","voce":"anziano","chiamante":"Ettore Vallis, 84 anni","numero":"0999 555 340","rete":"fisso","pos":[838,188],"raggio":15,"pazienza":190,"max_attesa":240,
- "indirizzi":[{"t":"Via della Pieve 2, Montelupara","ok":true}],
- "apertura":"Buonanotte. Non è un'emergenza, eh. È che... non riesco a dormire. Che ore sono, lì?",
- "battute":[
-  {"id":"sta","op":"Quasi le cinque anche qui, signor Ettore. Lei come sta? Dolori, affanno, è caduto?","r":"No, no. Il cuore va, le gambe pure. È la casa che è troppo zitta, da quando non c'è più l'Adele.","da":["verificato"]},
-  {"id":"ascolto","op":"Mi dispiace per l'Adele. Le notti sono lunghe. Ha qualcuno che la viene a trovare?","r":"Mia nipote, la domenica. È brava. Domani... anzi oggi è domenica! Ma guarda.","se":["verificato"],"da":["ascolto"]},
-  {"id":"numero","op":"Se di notte non si sente bene ma non è urgente, c'è il 116117: la guardia medica.","r":"Uno uno sei, uno uno sette. Me lo scrivo grande, vicino al telefono.","da":["indicato"]},
-  {"id":"saluto","op":"Adesso devo lasciare libera la linea. Si faccia una camomilla, che tra poco viene chiaro.","r":"Ha ragione. Buon lavoro, giovane. E grazie della compagnia.","se":["verificato"],"da":["congedo"]},
-  {"id":"freddo","op":"Non è un'emergenza. Chiudo.","r":"...Sì. Certo. Mi scusi.","p":-1,"nota":"Si può chiudere in un minuto anche con gentilezza. E una persona sola va prima ascoltata: a volte dietro c'è un malessere."}
- ],
- "soluzione":{"tipo":"Non emergenza","chiave":["verificato","ascolto","indicato"]},
- "esiti":{"bene":"Il signor Ettore ha scritto il 116117 su un foglio grande. La luce della cucina è rimasta accesa ancora un po', poi si è spenta.","parziale":"Ettore ha riattaccato. Non aveva un'emergenza, ma nemmeno il numero giusto per la prossima volta.","male":"Ettore ha riattaccato chiedendo scusa. Forse, la prossima volta che starà male davvero, non chiamerà."},
- "impara":"Una chiamata impropria non è una chiamata inutile: si verifica, si orienta, si saluta."},
-
-{"id":"parto","titolo":"Non aspetta","ora":"05:17","genere":"soccorso","voce":"uomo","chiamante":"Giorgio, futuro papà","numero":"349 555 0128","rete":"mobile","pos":[268,642],"raggio":25,"pazienza":120,"max_attesa":40,
- "indirizzi":[{"t":"Via San Rocco 11, Castelfosco","ok":true},{"t":"Via San Rocco 11, Rocca Ventosa","pos":[176,164]}],
- "apertura":"Mia moglie sta partorendo! Dovevamo partire tra poco, ma dice che sta uscendo adesso!",
- "battute":[
-  {"id":"dove","op":"Giorgio, respiri anche lei. Indirizzo e comune?","r":"Via San Rocco undici, Castelfosco. La porta è aperta, c'è la valigia sulle scale!","da":["indirizzo"]},
-  {"id":"settimane","op":"Di quante settimane è? È il primo? Problemi in gravidanza?","r":"Trentanove. È la seconda. Tutto bene finora, la prima è nata in due ore.","da":["gravidanza"]},
-  {"id":"testa","op":"Sente di dover spingere? Guardi: si vede la testa?","r":"Spinge, non riesce a non spingere! Sì... sì! Vedo i capelli!","da":["imminente"]},
-  {"id":"prepara","op":"Allora nasce lì, e va bene. Sdraiata, asciugamani puliti sotto, e altri asciutti pronti.","r":"Asciugamani... ho tutti quelli del bagno. Elena, sono qui, sono qui.","se":["imminente"],"da":["preparato"]},
-  {"id":"accompagna","op":"Appoggi le mani e accompagni la testa. Non tiri mai. Lei soffi, spinte piccole.","r":"È uscita la testa... le spalle... È FUORI! È fuori! È... è viola!","se":["imminente"],"da":["nato"]},
-  {"id":"asciuga","op":"La asciughi forte, strofini la schiena. Sulla pancia della mamma, coperte tutte e due.","r":"Strofino... dai, piccola... (un pianto, forte) PIANGE! La sente? Piange!","se":["nato"],"da":["piange"]},
-  {"id":"cordone","op":"Il cordone non si taglia, ci pensano loro. Mi dica se Elena perde molto sangue.","r":"Un po', non tanto. Il cordone lo lascio stare. Hanno già lo stesso naso.","se":["nato"],"da":["cordone"]},
-  {"id":"tira","op":"Prenda la testa e tiri, così finisce prima.","r":"Urla! Elena urla, che ho fatto?!","se":["imminente"],"no":["nato"],"p":-1,"nota":"Mai tirare: si possono ferire il bambino e la mamma. Si accompagna e basta."},
-  {"id":"trattieni","op":"Le dica di chiudere le gambe e resistere fino all'ospedale.","r":"Dice... non posso ripeterle quello che dice.","no":["nato"],"p":-1,"nota":"Un parto in corso non si può e non si deve fermare."}
- ],
- "arrivo":"Sono qui, sono sulle scale! Venite, venite, è una femmina! Come si chiama lei, al telefono? ...No, così, per sapere.",
- "soluzione":{"tipo":"Ostetrico","codici":{"rosso":1,"giallo":0.7},"mezzi":[["MSA","AUTO","MSI"],["MSB","MSI","MSA"]],"extra":1,"tempi":[14,26],"ipa":["preparato","nato","piange","cordone"],"vitali":["piange"],"chiave":["indirizzo","gravidanza","imminente"],"coscienza":"si","respiro":"normale","persone":2},
- "esiti":{"bene":"Tre chili e due, alle 5 e qualcosa del mattino. Mamma e figlia stanno bene. Il papà un po' meno, ma si riprenderà.","parziale":"Mamma e bambina stanno bene, con qualche spavento di troppo: la piccola era fredda.","male":"La bambina è in terapia intensiva neonatale per il freddo e la mancanza di ossigeno."},
- "impara":"Quando la testa si vede si nasce lì. Accompagnare, asciugare, scaldare, non tagliare."}
+ {
+  "id": "farmacia",
+  "titolo": "Farmacia di turno",
+  "ora": "22:06",
+  "genere": "impropria",
+  "voce": "donna",
+  "chiamante": "Signora Loredana",
+  "numero": "339 555 0141",
+  "rete": "mobile",
+  "pos": [
+   638.53,
+   894.93
+  ],
+  "raggio": 60,
+  "pazienza": 150,
+  "max_attesa": 240,
+  "indirizzi": [
+   {
+    "t": "Piazza Antonio Gramsci, Novara",
+    "ok": true
+   }
+  ],
+  "apertura": "Buonasera, scusi se disturbo. Mi sa dire qual è la farmacia di turno stanotte?",
+  "battute": [
+   {
+    "id": "verifica",
+    "op": "Prima mi dica: qualcuno sta male in questo momento?",
+    "r": "No no, sto bene. È che ho finito il collirio e domattina parto presto.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "numero",
+    "op": "Per i turni guardi il sito della sua ASL o il cartello di qualsiasi farmacia.",
+    "r": "Ah, il cartello! Ce n'è una qui sotto. Che sciocca, non ci avevo pensato.",
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "saluto",
+    "op": "Il 112 serve per le emergenze: la devo lasciare libera. Buona serata.",
+    "r": "Ha ragione, mi scusi. Buon lavoro!",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "brusco",
+    "op": "Signora, questo è il 112. Non è l'elenco telefonico.",
+    "r": "Oh... mi scusi. Non volevo... buonanotte.",
+    "p": -1,
+    "nota": "Fermo sì, sgarbato no: una persona trattata male potrebbe esitare a chiamare quando serve davvero.",
+    "da": [
+     "congedo"
+    ]
+   }
+  ],
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "La signora Loredana ha trovato la farmacia sotto casa. Linea libera in meno di un minuto.",
+   "parziale": "La telefonata si è chiusa, ma la linea è rimasta occupata più del necessario o la scheda è incompleta.",
+   "male": "Una richiesta di informazioni è stata trattata come un'emergenza, o chiusa male."
+  },
+  "impara": "Il disciplinare del 112 prevede che, senza emergenza, l'operatore indichi il numero giusto, classifichi il contatto e chiuda."
+ },
+ {
+  "id": "caduta",
+  "titolo": "Caduta in casa",
+  "ora": "22:31",
+  "genere": "soccorso",
+  "voce": "anziana",
+  "chiamante": "Ines Brandolin",
+  "numero": "0321 555 218",
+  "rete": "fisso",
+  "pos": [
+   637.74,
+   904.34
+  ],
+  "raggio": 15,
+  "pazienza": 180,
+  "max_attesa": 240,
+  "indirizzi": [
+   {
+    "t": "Via Monte Nero 94, Novara",
+    "ok": true
+   },
+   {
+    "t": "Via Monte Nero 94, Trecate",
+    "pos": [
+     721.96,
+     906.51
+    ]
+   }
+  ],
+  "apertura": "Pronto... sono caduta. Ero sullo sgabello e sono andata giù. Non riesco ad alzarmi.",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Sono qui con lei, signora. Mi dice via, numero e paese?",
+    "r": "Via Monte Nero, novantaquattro. Secondo piano, Brandolin sul campanello. A Novara.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "male",
+    "op": "Dove sente dolore? Riesce a muovere la gamba?",
+    "r": "L'anca, la destra. Se provo a muoverla vedo le stelle. E il piede mi sembra girato in fuori.",
+    "da": [
+     "dolore"
+    ]
+   },
+   {
+    "id": "testa",
+    "op": "Ha battuto la testa? Prende farmaci per fluidificare il sangue?",
+    "r": "No, la testa no, sono caduta seduta. Prendo solo la pastiglia della pressione.",
+    "da": [
+     "testa"
+    ]
+   },
+   {
+    "id": "respiro",
+    "op": "Respira bene? Le gira la testa, si sente svenire?",
+    "r": "Respiro, respiro. Ho solo un gran male e un po' di freddo, sul pavimento.",
+    "da": [
+     "vitali_ok"
+    ]
+   },
+   {
+    "id": "ferma",
+    "op": "Non provi ad alzarsi. Resti ferma, nella posizione che le fa meno male.",
+    "r": "Va bene. Non mi muovo. Però fate presto, che mi vergogno anche un po'.",
+    "se": [
+     "dolore"
+    ],
+    "da": [
+     "ferma"
+    ]
+   },
+   {
+    "id": "porta",
+    "op": "Ha una coperta a portata di mano? E chi può aprirci la porta?",
+    "r": "Tiro giù quella del divano. Le chiavi le ha la Teresa del primo piano, la chiamo col cellulare.",
+    "se": [
+     "indirizzo"
+    ],
+    "da": [
+     "accesso"
+    ]
+   },
+   {
+    "id": "alzati",
+    "op": "Provi ad alzarsi piano, appoggiandosi alla sedia.",
+    "r": "Ahi! No, no... mamma mia che male. È peggio di prima!",
+    "no": [
+     "ferma"
+    ],
+    "p": -1,
+    "nota": "Con una sospetta frattura d'anca non si fa alzare nessuno: il movimento aumenta dolore e danno."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "ferma"
+    ],
+    "sec": 240,
+    "r": "Senta... lei resta un attimo? Da soli, di notte, il pavimento è lungo.",
+    "da": [
+     "compagnia"
+    ]
+   }
+  ],
+  "arrivo": "Ecco, sento la Teresa che apre... ci sono i ragazzi dell'ambulanza. Grazie, sa? Grazie.",
+  "soluzione": {
+   "tipo": "Trauma",
+   "codici": {
+    "verde": 1,
+    "giallo": 0.7
+   },
+   "mezzi": [
+    [
+     "MSB",
+     "MSI"
+    ]
+   ],
+   "tempi": [
+    15,
+    30
+   ],
+   "ipa": [
+    "ferma",
+    "accesso"
+   ],
+   "chiave": [
+    "indirizzo",
+    "dolore",
+    "testa",
+    "vitali_ok"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Frattura del femore confermata. La signora Ines è arrivata in ospedale calda, ferma e tranquilla: intervento domattina.",
+   "parziale": "Ines è in ospedale con una frattura del femore. Ha aspettato a terra più del necessario.",
+   "male": "Ines è rimasta a lungo sul pavimento, da sola. È arrivata in ospedale fredda e molto sofferente."
+  },
+  "impara": "Non tutto è un codice rosso: un mezzo di base basta, e lascia liberi quelli avanzati per dopo."
+ },
+ {
+  "id": "torace",
+  "titolo": "Dolore al petto",
+  "ora": "23:04",
+  "genere": "soccorso",
+  "voce": "uomo",
+  "chiamante": "Renato Quaglia",
+  "numero": "347 555 0190",
+  "rete": "mobile",
+  "pos": [
+   517.01,
+   612.88
+  ],
+  "raggio": 35,
+  "pazienza": 150,
+  "max_attesa": 120,
+  "indirizzi": [
+   {
+    "t": "Via San Giovanni 94, Borgomanero",
+    "ok": true
+   },
+   {
+    "t": "Via San Giovanni 94, Oleggio",
+    "pos": [
+     653.97,
+     730.99
+    ]
+   },
+   {
+    "t": "Via San Giovanni 94, Novara",
+    "pos": [
+     627.01,
+     896.12
+    ]
+   }
+  ],
+  "apertura": "Sì, buonasera... io credo di aver digerito male, ma mia moglie insiste. Ho un peso qui sul petto.",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Ha fatto bene a chiamare. Mi dice l'indirizzo esatto e il comune?",
+    "r": "Via San Giovanni, novantaquattro. Borgomanero, la casa col cancello verde.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "quando",
+    "op": "Da quanto è iniziato? Il dolore si sposta da qualche parte?",
+    "r": "Sarà... quaranta minuti. Va al braccio sinistro e un po' alla mandibola. Come una morsa.",
+    "da": [
+     "esordio"
+    ]
+   },
+   {
+    "id": "sintomi",
+    "op": "È sudato? Ha nausea, le manca il fiato?",
+    "r": "Sudato fradicio. E un po' di fiato corto sì, se cammino.",
+    "da": [
+     "sintomi"
+    ]
+   },
+   {
+    "id": "storia",
+    "op": "Ha problemi di cuore? È allergico a qualche farmaco, all'aspirina?",
+    "r": "Pressione alta e colesterolo. Allergie nessuna, l'aspirina la prendo per il mal di testa.",
+    "da": [
+     "anamnesi"
+    ]
+   },
+   {
+    "id": "fermo",
+    "op": "Si sieda e non faccia più nessuno sforzo. Non salga in macchina.",
+    "r": "Stavo giusto per farmi portare io... va bene. Mi siedo.",
+    "da": [
+     "riposo"
+    ]
+   },
+   {
+    "id": "aspirina",
+    "op": "Dato che non è allergico, mastichi un'aspirina. Masticare, non solo inghiottire.",
+    "r": "Mia moglie la sta prendendo. ...Fatto. Che schifo.",
+    "se": [
+     "anamnesi"
+    ],
+    "da": [
+     "aspirina"
+    ]
+   },
+   {
+    "id": "moglie",
+    "op": "Sua moglie apra cancello e porta, accenda le luci fuori e stia vicino a lei.",
+    "r": "Sta andando. Franca, il cancello! ...Dice che ha acceso tutto.",
+    "se": [
+     "indirizzo"
+    ],
+    "da": [
+     "accesso"
+    ]
+   },
+   {
+    "id": "auto",
+    "op": "Se se la sente, si faccia accompagnare in pronto soccorso, fate prima.",
+    "r": "Vede? Lo dicevo io. Franca, prendi le chiavi!",
+    "no": [
+     "riposo"
+    ],
+    "p": -1,
+    "nota": "Con un sospetto infarto non si va in ospedale in auto: se il cuore si ferma per strada non c'è un defibrillatore."
+   },
+   {
+    "id": "minimizza",
+    "op": "Potrebbe essere davvero solo digestione. Aspetti una mezz'ora.",
+    "r": "Eh, è quello che dico anch'io... però sudo, sudo tanto.",
+    "p": -1,
+    "nota": "Peso al petto da 40 minuti, irradiato, con sudorazione: è un infarto finché non si dimostra il contrario."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "indirizzo"
+    ],
+    "sec": 330,
+    "r": "Senta... adesso è più forte. Mi formicola la mano. Mi sta venendo paura.",
+    "da": [
+     "peggiora"
+    ]
+   }
+  ],
+  "arrivo": "Vedo i lampeggianti dal vetro. Sono qui. Franca, sono arrivati.",
+  "soluzione": {
+   "tipo": "Cardiaco",
+   "codici": {
+    "rosso": 1,
+    "giallo": 0.8
+   },
+   "mezzi": [
+    [
+     "MSA",
+     "AUTO"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    9,
+    20
+   ],
+   "ipa": [
+    "riposo",
+    "aspirina",
+    "accesso"
+   ],
+   "chiave": [
+    "indirizzo",
+    "esordio",
+    "sintomi",
+    "anamnesi"
+   ],
+   "coscienza": "si",
+   "respiro": "alterato"
+  },
+  "esiti": {
+   "bene": "Infarto riconosciuto sul posto con l'elettrocardiogramma. Coronaria riaperta a Novara: Renato è in terapia intensiva, sveglio, e chiede scusa a Franca.",
+   "parziale": "Infarto confermato. Renato è stato trattato, ma una parte del muscolo cardiaco è rimasta senza sangue troppo a lungo.",
+   "male": "Il cuore di Renato si è fermato prima che un'équipe avanzata fosse con lui. È in rianimazione, in condizioni gravissime."
+  },
+  "impara": "Chi ha un infarto spesso minimizza. Le domande su durata, irradiazione e sudore valgono più del tono di voce.",
+  "cura": "cuore"
+ },
+ {
+  "id": "arresto",
+  "titolo": "Non si sveglia",
+  "ora": "23:48",
+  "genere": "soccorso",
+  "voce": "donna",
+  "chiamante": "Carla Mestrini",
+  "numero": "340 555 0177",
+  "rete": "mobile",
+  "pos": [
+   637.17,
+   885.92
+  ],
+  "raggio": 25,
+  "pazienza": 120,
+  "max_attesa": 45,
+  "indirizzi": [
+   {
+    "t": "Corso Risorgimento 527, Novara",
+    "ok": true
+   },
+   {
+    "t": "Via Risorgimento 527, Galliate",
+    "pos": [
+     700.73,
+     852.45
+    ]
+   }
+  ],
+  "apertura": "Aiuto! Mio marito è caduto in cucina, non si sveglia! Fate presto, vi prego!",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Signora, la aiuto io. Mi dica subito: via, numero, comune.",
+    "r": "Corso Risorgimento cinquecentoventisette! Novara! Quarto piano, Mestrini!",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "sveglio",
+    "op": "Sia vicina a lui. Se lo chiama forte e lo scuote, risponde?",
+    "r": "Paolo! PAOLO! ...No! Non risponde, ha gli occhi mezzi aperti!",
+    "da": [
+     "incosciente"
+    ]
+   },
+   {
+    "id": "respira",
+    "op": "Testa indietro, orecchio alla bocca: il petto si alza? Respira normale?",
+    "r": "Fa... fa come dei rantoli. Uno ogni tanto. Il petto non si alza!",
+    "se": [
+     "incosciente"
+    ],
+    "da": [
+     "non_respira"
+    ]
+   },
+   {
+    "id": "terra",
+    "op": "Non sta respirando davvero. Lo metta sulla schiena, sul pavimento.",
+    "r": "È già per terra... ecco, l'ho girato. È a pancia in su.",
+    "se": [
+     "non_respira"
+    ],
+    "da": [
+     "supino"
+    ]
+   },
+   {
+    "id": "rcp",
+    "op": "Mani al centro del petto, braccia dritte. Spinga forte e veloce: conti con me!",
+    "r": "Così? Uno, due, tre, quattro... Oddio. Uno, due, tre, quattro...",
+    "se": [
+     "non_respira"
+    ],
+    "da": [
+     "rcp"
+    ]
+   },
+   {
+    "id": "dae",
+    "op": "C'è qualcun altro in casa? Mandi qualcuno a prendere un defibrillatore.",
+    "r": "Mio figlio! Luca! ...In farmacia, qui sotto, c'è quello appeso fuori! Sta correndo giù!",
+    "se": [
+     "incosciente"
+    ],
+    "da": [
+     "dae_cercato"
+    ]
+   },
+   {
+    "id": "ritmo",
+    "op": "Sta andando benissimo. Ancora: forte, veloce, lasci risalire il petto. Non si fermi.",
+    "r": "Non ce la faccio... no, no, ce la faccio. Uno, due, tre...",
+    "se": [
+     "rcp"
+    ],
+    "da": [
+     "ritmo"
+    ]
+   },
+   {
+    "id": "piastre",
+    "op": "Accendete il defibrillatore. Petto nudo, piastre come nei disegni, poi seguite la voce.",
+    "r": "Parla! Dice... dice di non toccarlo. Ha dato la scossa! Dice di ricominciare a spingere!",
+    "se": [
+     "dae_qui"
+    ],
+    "da": [
+     "dae_usato"
+    ]
+   },
+   {
+    "id": "attesa_m",
+    "op": "Aspetti, magari si riprende da solo. Gli bagni il viso.",
+    "r": "Gli sto bagnando la faccia ma non succede niente! Non succede niente!",
+    "se": [
+     "incosciente"
+    ],
+    "no": [
+     "rcp"
+    ],
+    "p": -1,
+    "nota": "Non risponde e non respira normalmente: è un arresto cardiaco. Ogni minuto senza massaggio riduce le probabilità di sopravvivenza."
+   },
+   {
+    "id": "fianco",
+    "op": "Se rantola, respira: lo metta sul fianco e aspetti.",
+    "r": "Sul fianco... ma sta diventando grigio!",
+    "se": [
+     "non_respira"
+    ],
+    "no": [
+     "rcp"
+    ],
+    "p": -1,
+    "nota": "Il respiro agonico, rantoli rari, non è respiro. È il tranello più comune nell'arresto cardiaco."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "dae_cercato"
+    ],
+    "sec": 100,
+    "r": "È tornato! Luca ha il defibrillatore! Che cosa facciamo?",
+    "da": [
+     "dae_qui"
+    ]
+   },
+   {
+    "dopo": [
+     "rcp"
+    ],
+    "no": [
+     "ritmo"
+    ],
+    "sec": 75,
+    "r": "Sono stanca... mi fanno male le braccia. Serve davvero?"
+   }
+  ],
+  "arrivo": "Sono qui! Sono entrati, stanno facendo loro. Dicono che... dicono che ho fatto bene. Oddio.",
+  "soluzione": {
+   "tipo": "Cardiaco",
+   "codici": {
+    "rosso": 1
+   },
+   "mezzi": [
+    [
+     "MSA",
+     "AUTO"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    8,
+    16
+   ],
+   "ipa": [
+    "supino",
+    "rcp",
+    "dae_cercato",
+    "dae_usato"
+   ],
+   "vitali": [
+    "rcp"
+   ],
+   "chiave": [
+    "indirizzo",
+    "incosciente",
+    "non_respira",
+    "ritmo"
+   ],
+   "coscienza": "no",
+   "respiro": "assente"
+  },
+  "esiti": {
+   "bene": "Il cuore di Paolo è ripartito prima di arrivare in ospedale. Carla ha massaggiato per tutto il tempo: è grazie a quelle mani, e alla voce che le guidava, se domani potrà raccontarglielo.",
+   "parziale": "Il cuore di Paolo è ripartito, ma dopo molti minuti. È in terapia intensiva: i prossimi giorni diranno come sta il cervello.",
+   "male": "I soccorritori hanno provato a lungo. Paolo non ce l'ha fatta."
+  },
+  "impara": "Due domande bastano: risponde? Respira normalmente? Se due no, si comincia il massaggio al telefono, senza aspettare i mezzi.",
+  "cura": "cuore"
+ },
+ {
+  "id": "scherzo",
+  "titolo": "Pizza al 112",
+  "ora": "23:50",
+  "genere": "impropria",
+  "voce": "ragazzo",
+  "chiamante": "Voce giovane, risate in sottofondo",
+  "numero": "351 555 0122",
+  "rete": "mobile",
+  "pos": [
+   650.22,
+   725.41
+  ],
+  "raggio": 45,
+  "pazienza": 110,
+  "max_attesa": 70,
+  "indirizzi": [],
+  "apertura": "Pronto? Sì, vorrei ordinare due margherite e una diavola. (risate)",
+  "battute": [
+   {
+    "id": "verifica",
+    "op": "Questo è il 112. C'è qualcuno che ha bisogno di aiuto e non può dirlo?",
+    "r": "Eh? No, no... stiamo scherzando. Siamo in piazza, stiamo bene.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "serio",
+    "op": "Il numero è registrato, e adesso c'è chi aspetta questa linea per una cosa seria. Chiudete.",
+    "r": "...Cavolo. Scusi. Scusi davvero, chiudiamo.",
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "urla",
+    "op": "Siete dei delinquenti! Vi mando la polizia a casa!",
+    "r": "Uuuh, che paura! Ragazzi, sentite questo! (risate)",
+    "p": -1,
+    "nota": "Arrabbiarsi allunga la telefonata. Verifica che non ci sia un'emergenza, classifica, chiudi."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "congedo"
+   ]
+  },
+  "esiti": {
+   "bene": "Scherzo classificato e chiuso in pochi secondi, senza rubare tempo a chi stava male.",
+   "parziale": "Lo scherzo è stato chiuso, ma con una verifica incompleta: a volte chi ordina una pizza sta chiedendo aiuto.",
+   "male": "Lo scherzo ha tenuto occupata la centrale in un momento critico."
+  },
+  "impara": "Una domanda da sì o no va sempre fatta: «ordinare una pizza» può essere l'unico modo di chiedere aiuto."
+ },
+ {
+  "id": "soffoca",
+  "titolo": "Cena del personale",
+  "ora": "00:37",
+  "genere": "soccorso",
+  "voce": "ragazza",
+  "chiamante": "Giada, cameriera",
+  "numero": "328 555 0163",
+  "rete": "mobile",
+  "pos": [
+   592.0,
+   543.65
+  ],
+  "raggio": 20,
+  "pazienza": 110,
+  "max_attesa": 30,
+  "indirizzi": [
+   {
+    "t": "Trattoria Al Vecchio Molo, Corso Guglielmo Marconi 117, Arona",
+    "ok": true
+   },
+   {
+    "t": "Corso Guglielmo Marconi 117, Vercelli",
+    "pos": [
+     486.93,
+     1023.09
+    ]
+   }
+  ],
+  "apertura": "Il cuoco si sta strozzando! Stavamo mangiando, si tiene la gola, è tutto rosso!",
+  "battute": [
+   {
+    "id": "tosse",
+    "op": "Tossisce? Riesce a parlare o a far passare aria?",
+    "r": "No! Prima tossiva, adesso non esce più niente! Fa solo un fischio!",
+    "da": [
+     "ostruzione"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Dove siete? Nome del locale, via e comune.",
+    "r": "Al Vecchio Molo, corso Marconi centodiciassette, ad Arona!",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "colpi",
+    "op": "Piegalo in avanti: cinque colpi forti tra le scapole, col palmo della mano.",
+    "r": "Uno! Due! Tre! Quattro! Cinque! ...Niente! Non esce niente!",
+    "se": [
+     "ostruzione"
+    ],
+    "da": [
+     "colpi"
+    ]
+   },
+   {
+    "id": "heimlich",
+    "op": "Mettiti dietro, pugno sopra l'ombelico: cinque spinte verso di te e verso l'alto.",
+    "r": "Ok... uno... due... tre... HA SPUTATO! È uscito! Respira! Oddio, respira!",
+    "se": [
+     "colpi"
+    ],
+    "da": [
+     "compressioni",
+     "libero"
+    ]
+   },
+   {
+    "id": "dopo",
+    "op": "Bravissima. Fallo sedere, niente cibo né acqua. Come respira adesso?",
+    "r": "Tossisce, ha la voce roca, ma parla. Dice che gli fa male la pancia.",
+    "se": [
+     "libero"
+    ],
+    "da": [
+     "rivalutato"
+    ]
+   },
+   {
+    "id": "visita",
+    "op": "Va visitato comunque: le spinte sulla pancia possono fare danni. Aspettate l'ambulanza.",
+    "r": "Lui dice di no... Mario, siediti! Va bene, aspettiamo.",
+    "se": [
+     "libero"
+    ],
+    "da": [
+     "visita"
+    ]
+   },
+   {
+    "id": "acqua",
+    "op": "Dagli da bere, così scende.",
+    "r": "Gli è uscita tutta dal naso! Sta diventando blu!",
+    "no": [
+     "libero"
+    ],
+    "p": -1,
+    "nota": "Con le vie aeree chiuse l'acqua non passa e peggiora l'ostruzione."
+   },
+   {
+    "id": "dita",
+    "op": "Infila le dita in gola e prova a tirarlo fuori.",
+    "r": "Mi ha morso! Non lo vedo, credo sia andato più giù!",
+    "no": [
+     "libero"
+    ],
+    "p": -1,
+    "nota": "Mai cercare alla cieca con le dita: si spinge il cibo più in fondo."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "ostruzione"
+    ],
+    "no": [
+     "libero"
+    ],
+    "sec": 130,
+    "r": "Sta cadendo! Non mi risponde più! Che faccio?!",
+    "da": [
+     "svenuto"
+    ]
+   }
+  ],
+  "arrivo": "Sono arrivati. Mario fa lo spiritoso, dice che da domani solo minestrina.",
+  "soluzione": {
+   "tipo": "Respiratorio",
+   "codici": {
+    "rosso": 1,
+    "giallo": 0.7
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA",
+     "AUTO"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    8,
+    18
+   ],
+   "ipa": [
+    "colpi",
+    "compressioni",
+    "visita"
+   ],
+   "vitali": [
+    "compressioni"
+   ],
+   "chiave": [
+    "ostruzione",
+    "indirizzo",
+    "rivalutato"
+   ],
+   "coscienza": "si",
+   "respiro": "alterato"
+  },
+  "esiti": {
+   "bene": "Mario respira da solo e in pronto soccorso escludono lesioni. Giada non aveva mai fatto quella manovra in vita sua.",
+   "parziale": "Mario sta bene, ma è rimasto senza aria più del dovuto o senza un controllo adeguato. Resta in osservazione.",
+   "male": "L'aria non è passata per troppo tempo. Mario è in rianimazione."
+  },
+  "impara": "Se tossisce si lascia tossire. Se non passa aria: cinque colpi alla schiena, cinque compressioni addominali, alternati."
+ },
+ {
+  "id": "regata",
+  "titolo": "Precedenza in acqua",
+  "ora": "00:58",
+  "genere": "impropria",
+  "voce": "uomo",
+  "chiamante": "Uno skipper, dal lungolago",
+  "numero": "335 555 0129",
+  "rete": "mobile",
+  "pos": [
+   591.28,
+   547.31
+  ],
+  "raggio": 60,
+  "pazienza": 160,
+  "max_attesa": 240,
+  "indirizzi": [
+   {
+    "t": "Lungolago Caduti di Nassirya, Arona",
+    "ok": true
+   }
+  ],
+  "apertura": "Buonasera, sono ad Arona, sul lungolago. In regata io ero mure a dritta, lui mure a sinistra. Chi doveva dare acqua? Ne discutiamo da cinque ore.",
+  "battute": [
+   {
+    "id": "verifica",
+    "op": "Prima mi dica: qualcuno è ferito, o è ancora in acqua?",
+    "r": "No, no. Siamo tutti a terra, asciutti e offesi.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "comitato",
+    "op": "Per questo c'è il comitato delle proteste. Il 112 è per le emergenze.",
+    "r": "Il comitato è andato a dormire. Beato lui.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "regola",
+    "op": "Detto tra noi: regola 10. Chi è mure a sinistra sta discosto. E ora libero la linea.",
+    "r": "Regola dieci! Hai sentito? ...Ha posato il bicchiere. Buon vento!",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo",
+     "indicato"
+    ]
+   },
+   {
+    "id": "costiera",
+    "op": "Vi mando subito una motovedetta.",
+    "r": "Ma siamo al bar!",
+    "p": -1,
+    "nota": "Nessuno è in pericolo: un mezzo mandato qui manca a chi ne ha bisogno. Si verifica, si indica chi può rispondere, si chiude."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "La questione è tornata a chi può deciderla. Pare che il giro di ammazzacaffè lo abbia offerto quello mure a sinistra.",
+   "parziale": "La telefonata si è chiusa, ma la verifica o la scheda erano incomplete.",
+   "male": "Una lite da bar è stata trattata come un'emergenza, o chiusa male."
+  },
+  "impara": "Anche la domanda più strana si risolve in tre mosse: verificare che nessuno stia male, indicare a chi rivolgersi, chiudere."
+ },
+ {
+  "id": "muta",
+  "titolo": "Nessuna voce",
+  "ora": "01:18",
+  "genere": "ente",
+  "voce": "",
+  "chiamante": "Sconosciuto",
+  "numero": "333 555 0109",
+  "rete": "mobile",
+  "pos": [
+   726.26,
+   908.97
+  ],
+  "raggio": 25,
+  "pazienza": 120,
+  "max_attesa": 25,
+  "indirizzi": [],
+  "apertura": "(Nessuno parla. Un respiro corto, vicinissimo al microfono.)",
+  "battute": [
+   {
+    "id": "ascolta",
+    "op": "(Resta in ascolto, in silenzio.)",
+    "r": "(In fondo, una voce d'uomo che urla. Qualcosa si rompe. Il respiro si ferma, poi riprende.)",
+    "da": [
+     "ascolto"
+    ]
+   },
+   {
+    "id": "tasto",
+    "op": "La sento. Se non può parlare, prema un tasto qualsiasi.",
+    "r": "(Bip.)",
+    "da": [
+     "contatto"
+    ]
+   },
+   {
+    "id": "pericolo",
+    "op": "Prema una volta per sì, due per no. È in pericolo adesso?",
+    "r": "(Bip.)",
+    "se": [
+     "contatto"
+    ],
+    "da": [
+     "pericolo"
+    ]
+   },
+   {
+    "id": "ferita",
+    "op": "È ferita? Una volta sì, due no.",
+    "r": "(Bip... bip.)",
+    "se": [
+     "pericolo"
+    ],
+    "da": [
+     "ferita_no"
+    ]
+   },
+   {
+    "id": "posto",
+    "op": "Vedo la sua posizione a Trecate, vicino a piazza Cavour. È lì?",
+    "r": "(Bip.)",
+    "se": [
+     "contatto"
+    ],
+    "da": [
+     "indirizzo",
+     "posizione"
+    ]
+   },
+   {
+    "id": "rassicura",
+    "op": "Sta arrivando aiuto. Non riattacchi, tenga il telefono nascosto. Io resto qui.",
+    "r": "(Il respiro rallenta. Un singhiozzo trattenuto.)",
+    "se": [
+     "pericolo"
+    ],
+    "da": [
+     "rassicurata"
+    ]
+   },
+   {
+    "id": "parli",
+    "op": "Pronto? Parli più forte, non la sento!",
+    "r": "(Un sussulto. Rumore di stoffa. La voce d'uomo: «Con chi sei al telefono?»)",
+    "p": -1,
+    "nota": "Una voce alta dal telefono può tradire chi sta chiamando di nascosto."
+   },
+   {
+    "id": "scherzo",
+    "op": "Se è uno scherzo, guardi che la denuncio.",
+    "r": "(Il respiro si spezza. Poi più niente.)",
+    "p": -1,
+    "nota": "Una chiamata muta non è per forza uno scherzo. Prima si ascolta, poi si fanno domande da sì o no."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "rassicurata"
+    ],
+    "sec": 100,
+    "r": "(Passi. Una porta sbatte. Poi, piano, una donna: «È uscito in cortile... sono chiusa in bagno.»)",
+    "da": [
+     "parla"
+    ]
+   }
+  ],
+  "indirizzi_ascolto": true,
+  "soluzione": {
+   "tipo": "Violenza / sicurezza",
+   "ente": "FFO",
+   "chiave": [
+    "ascolto",
+    "contatto",
+    "pericolo",
+    "posizione",
+    "rassicurata"
+   ]
+  },
+  "esiti": {
+   "bene": "La pattuglia ha trovato la donna chiusa in bagno, spaventata ma illesa. L'uomo è stato fermato. Un centro antiviolenza la accompagna da stanotte.",
+   "parziale": "La pattuglia è arrivata e la donna è al sicuro, ma ha dovuto cercare la casa o è partita tardi.",
+   "male": "La linea è caduta senza che nessuno fosse avvisato. Qualche ora dopo i vicini hanno chiamato di nuovo."
+  },
+  "impara": "Silenzio non vuol dire scherzo. Ascoltare, chiedere con i tasti, usare la posizione e passare scheda e voce alle forze dell'ordine."
+ },
+ {
+  "id": "incidente",
+  "titolo": "Provinciale 299",
+  "ora": "01:56",
+  "genere": "soccorso",
+  "voce": "uomo",
+  "chiamante": "Dario, automobilista di passaggio",
+  "numero": "346 555 0184",
+  "rete": "mobile",
+  "pos": [
+   357.22,
+   566.57
+  ],
+  "trasporti": 2,
+  "raggio": 180,
+  "pazienza": 120,
+  "max_attesa": 60,
+  "elisuperficie": true,
+  "indirizzi": [
+   {
+    "t": "SP 299 tra Borgosesia e Quarona",
+    "ok": true
+   },
+   {
+    "t": "SP 299 tra Gattinara e Romagnano Sesia",
+    "pos": [
+     454.43,
+     685.75
+    ]
+   }
+  ],
+  "apertura": "C'è stato un incidente, una macchina contro un platano! Io passavo di qua, è tutto distrutto!",
+  "battute": [
+   {
+    "id": "sicuro",
+    "op": "Lei è al sicuro? Quattro frecce, giubbino, e si metta fuori dalla strada.",
+    "r": "Sì... ok, ho messo le frecce. Ora il triangolo. Sono sul bordo.",
+    "da": [
+     "scena_sicura"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Mi aiuti a trovarla: che strada, tra quali paesi, cosa vede intorno?",
+    "r": "La provinciale due nove nove, quella della Valsesia. Ho passato Borgosesia, andavo verso Quarona. Ci sono solo alberi e il guardrail.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "quanti",
+    "op": "Quante persone? Sono dentro l'auto? Parlano?",
+    "r": "Due ragazzi. Lei è fuori, seduta sull'erba, piange. Lui è alla guida, le gambe sono sotto il cruscotto, è incastrato!",
+    "da": [
+     "feriti"
+    ]
+   },
+   {
+    "id": "lui",
+    "op": "Il ragazzo alla guida: risponde? Come respira?",
+    "r": "Mi guarda ma dice cose senza senso. Respira veloce. E perde sangue dalla coscia, tanto, a getti!",
+    "se": [
+     "feriti"
+    ],
+    "da": [
+     "grave"
+    ]
+   },
+   {
+    "id": "premi",
+    "op": "Prenda una stoffa e prema fortissimo sulla coscia. Non molli mai, neanche per guardare.",
+    "r": "La mia felpa... ok. Sto premendo. Mi scivola... no, ecco. Sta rallentando.",
+    "se": [
+     "grave"
+    ],
+    "da": [
+     "emorragia"
+    ]
+   },
+   {
+    "id": "collo",
+    "op": "Non lo tiri fuori. Gli dica di tenere ferma la testa.",
+    "r": "Va bene, non lo muovo. Ehi, stai fermo, guarda avanti, sto qui.",
+    "se": [
+     "feriti"
+    ],
+    "da": [
+     "non_muovere"
+    ]
+   },
+   {
+    "id": "lei",
+    "op": "La ragazza: resti seduta e ferma. La copra con qualcosa.",
+    "r": "Le do la mia giacca. Dice che le fa male il polso, per il resto sembra a posto.",
+    "se": [
+     "feriti"
+    ],
+    "da": [
+     "seconda"
+    ]
+   },
+   {
+    "id": "fumo",
+    "op": "Vede fumo, fiamme, sente odore di benzina?",
+    "r": "No, niente fumo. Il motore è spento. Solo l'acqua del radiatore.",
+    "da": [
+     "rischi"
+    ]
+   },
+   {
+    "id": "estrai",
+    "op": "Provi a tirarlo fuori prima che prenda fuoco.",
+    "r": "Urla! Non viene, ha le gambe bloccate! Il sangue è aumentato!",
+    "se": [
+     "feriti"
+    ],
+    "no": [
+     "non_muovere"
+    ],
+    "p": -1,
+    "nota": "Un incastrato si muove solo per un pericolo immediato, come il fuoco. Per estrarlo servono i vigili del fuoco."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "grave"
+    ],
+    "no": [
+     "emorragia"
+    ],
+    "sec": 120,
+    "r": "Sta diventando bianco! C'è sangue dappertutto, non so cosa fare!"
+   }
+  ],
+  "arrivo": "Vedo le luci blu, sono tanti. Ecco, mi danno il cambio. Ho le mani... va bene. Va bene.",
+  "soluzione": {
+   "tipo": "Incidente stradale",
+   "codici": {
+    "rosso": 1
+   },
+   "mezzi": [
+    [
+     "MSA",
+     "AUTO",
+     "ELI"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 1,
+   "enti": [
+    "VVF",
+    "FFO"
+   ],
+   "tempi": [
+    12,
+    24
+   ],
+   "ipa": [
+    "scena_sicura",
+    "emorragia",
+    "non_muovere"
+   ],
+   "vitali": [
+    "emorragia"
+   ],
+   "chiave": [
+    "indirizzo",
+    "feriti",
+    "grave",
+    "rischi"
+   ],
+   "coscienza": "si",
+   "respiro": "alterato",
+   "persone": 2
+  },
+  "esiti": {
+   "bene": "I vigili del fuoco lo hanno liberato in dodici minuti, mentre l'équipe lo stabilizzava. È in sala operatoria: vivo. La felpa di Dario non si salverà.",
+   "parziale": "Il ragazzo è vivo, ma ha perso molto sangue: qualcosa è arrivato tardi, o mancava. La ragazza ha un polso rotto.",
+   "male": "Il ragazzo è morto dissanguato prima dell'estrazione. La ragazza è in stato di shock."
+  },
+  "impara": "In un incidente servono più centrali insieme: sanitari, vigili del fuoco per chi è incastrato, forze dell'ordine per la strada.",
+  "cura": "trauma"
+ },
+ {
+  "id": "ictus",
+  "titolo": "Parla strano",
+  "ora": "02:44",
+  "genere": "soccorso",
+  "voce": "uomo",
+  "chiamante": "Stefano Orlandelli",
+  "numero": "335 555 0156",
+  "rete": "mobile",
+  "pos": [
+   303.98,
+   755.66
+  ],
+  "raggio": 60,
+  "pazienza": 140,
+  "max_attesa": 90,
+  "indirizzi": [
+   {
+    "t": "Via Quintino Sella 141, Cossato",
+    "ok": true
+   },
+   {
+    "t": "Via Quintino Sella 141, Biella",
+    "pos": [
+     193.67,
+     762.88
+    ]
+   }
+  ],
+  "apertura": "Buonasera, è mia madre. Si è alzata per andare in bagno e adesso parla strano, non la capisco.",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Dove vi trovate? Indirizzo completo, e come arriviamo.",
+    "r": "Via Quintino Sella centoquarantuno, a Cossato. È la casa in fondo al cortile, a destra.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "faccia",
+    "op": "Le chieda di sorridere. La bocca è uguale dai due lati?",
+    "r": "Mamma, sorridi... No. Il lato destro è giù. Le cola un po' di saliva.",
+    "da": [
+     "faccia"
+    ]
+   },
+   {
+    "id": "braccia",
+    "op": "Le faccia alzare le due braccia. Una scende?",
+    "r": "Il destro non lo alza proprio. Cade.",
+    "da": [
+     "braccia"
+    ]
+   },
+   {
+    "id": "ora",
+    "op": "È importante: a che ora l'avete vista stare bene l'ultima volta?",
+    "r": "Abbiamo guardato un film. È andata a letto alle undici e mezza, parlava benissimo.",
+    "da": [
+     "esordio"
+    ]
+   },
+   {
+    "id": "farmaci",
+    "op": "Prende anticoagulanti? Ha il diabete? Prepari la lista dei farmaci.",
+    "r": "Ha la fibrillazione, prende... aspetti, c'è la scatola. La metto in una busta con tutto.",
+    "da": [
+     "farmaci"
+    ]
+   },
+   {
+    "id": "digiuno",
+    "op": "Non le dia niente: né acqua, né cibo, né medicine. Potrebbe non riuscire a deglutire.",
+    "r": "Le stavo portando un bicchiere d'acqua... ok, lo lascio lì.",
+    "da": [
+     "digiuno"
+    ]
+   },
+   {
+    "id": "posizione",
+    "op": "Sdraiata, testa un po' sollevata. Se vomita, sul fianco. Accenda le luci fuori.",
+    "r": "L'ho messa giù con due cuscini. Accendo il faro del cortile.",
+    "da": [
+     "posizione"
+    ]
+   },
+   {
+    "id": "dorma",
+    "op": "A quell'età può essere confusione da sonno. La rimetta a letto e chiami il medico domattina.",
+    "r": "Ma... non muove il braccio. È sicuro?",
+    "p": -1,
+    "nota": "Bocca storta, braccio che cade e parola alterata sono segni di ictus. Il tempo perso è cervello perso."
+   },
+   {
+    "id": "aspirina",
+    "op": "Le dia un'aspirina, aiuta la circolazione.",
+    "r": "Ha tossito tutto, non riesce a mandarla giù!",
+    "no": [
+     "digiuno"
+    ],
+    "p": -1,
+    "nota": "Nell'ictus niente farmaci per bocca: potrebbe essere un'emorragia, e chi non deglutisce può soffocare."
+   }
+  ],
+  "arrivo": "Li vedo in cortile. Mamma, sono arrivati. Sì. Ti portano a Biella, vengo anch'io.",
+  "soluzione": {
+   "tipo": "Neurologico",
+   "codici": {
+    "rosso": 1,
+    "giallo": 1
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA",
+     "MSB"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    10,
+    24
+   ],
+   "ipa": [
+    "digiuno",
+    "posizione"
+   ],
+   "chiave": [
+    "indirizzo",
+    "faccia",
+    "braccia",
+    "esordio",
+    "farmaci"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Stroke unit avvisata in anticipo, con l'ora esatta. La signora ha ricominciato a muovere le dita prima dell'alba.",
+   "parziale": "Ictus confermato. È arrivata in tempo per alcune cure, non per tutte.",
+   "male": "È arrivata fuori tempo massimo per riaprire l'arteria. La signora resterà paralizzata dal lato destro."
+  },
+  "impara": "Faccia, braccia, parola, tempo. L'ora dell'ultima volta che stava bene decide quali cure sono possibili.",
+  "cura": "ictus"
+ },
+ {
+  "id": "convulsioni",
+  "titolo": "Trema tutto",
+  "ora": "03:21",
+  "genere": "soccorso",
+  "voce": "donna",
+  "chiamante": "Amira, mamma di Sami, 2 anni",
+  "numero": "389 555 0135",
+  "rete": "mobile",
+  "pos": [
+   478.4,
+   1025.42
+  ],
+  "raggio": 20,
+  "pazienza": 120,
+  "max_attesa": 40,
+  "indirizzi": [
+   {
+    "t": "Via Gaudenzio Ferrari 46, Vercelli",
+    "ok": true
+   },
+   {
+    "t": "Via Gaudenzio Ferrari 46, Novara",
+    "pos": [
+     637.31,
+     890.23
+    ]
+   }
+  ],
+  "apertura": "Mio figlio trema tutto! Ha gli occhi girati! Ha due anni, vi prego!",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Sono con lei. L'indirizzo: via, numero, comune.",
+    "r": "Via Gaudenzio Ferrari quarantasei, Vercelli! Piano terra!",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "sicuro",
+    "op": "Lo appoggi a terra su qualcosa di morbido. Tolga tutto quello che può colpire.",
+    "r": "È sul tappeto... ho spostato il tavolino. Trema ancora!",
+    "da": [
+     "protetto"
+    ]
+   },
+   {
+    "id": "bocca",
+    "op": "Non lo tenga fermo e non gli metta niente in bocca. Guardi l'orologio con me.",
+    "r": "Niente in bocca. Ok. Sono... le tre e ventitré. Ti prego Sami.",
+    "da": [
+     "niente_bocca"
+    ]
+   },
+   {
+    "id": "febbre",
+    "op": "Ha la febbre? È già successo? È caduto o ha preso qualcosa?",
+    "r": "Trentanove e mezzo stasera. Mai successo. No, dormiva.",
+    "da": [
+     "febbre"
+    ]
+   },
+   {
+    "id": "respira",
+    "op": "Adesso guardi il petto: respira? Che colore ha?",
+    "r": "Sì, respira, fa rumore. Le labbra erano un po' viola, ora sono rosa.",
+    "se": [
+     "finita"
+    ],
+    "da": [
+     "respiro_ok"
+    ]
+   },
+   {
+    "id": "fianco",
+    "op": "Lo metta sul fianco, con la bocca verso il basso. Lo scopra un po'.",
+    "r": "È sul fianco. Ha aperto gli occhi... mi ha guardato. Piange! Piange!",
+    "se": [
+     "finita"
+    ],
+    "da": [
+     "pls"
+    ]
+   },
+   {
+    "id": "cucchiaio",
+    "op": "Gli metta un cucchiaio tra i denti, così non si morde la lingua.",
+    "r": "Non ci riesco, ha i denti serrati! Gli esce un po' di sangue!",
+    "no": [
+     "niente_bocca"
+    ],
+    "p": -1,
+    "nota": "Mai mettere oggetti in bocca durante una convulsione: si rompono denti e si può soffocare."
+   },
+   {
+    "id": "bagno",
+    "op": "Lo metta subito nell'acqua fredda per abbassare la febbre.",
+    "r": "In bagno? Mentre trema così? Ho paura che mi scivoli!",
+    "no": [
+     "pls"
+    ],
+    "p": -1,
+    "nota": "Un bimbo in convulsione non va immerso: rischia di annegare e di farsi male."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "indirizzo"
+    ],
+    "sec": 110,
+    "r": "Si è fermato! Non trema più... è molle, non si muove! È morto?!",
+    "da": [
+     "finita"
+    ]
+   }
+  ],
+  "arrivo": "Hanno suonato. Sami è in braccio a me, scotta ma è sveglio. Grazie. Grazie.",
+  "soluzione": {
+   "tipo": "Neurologico",
+   "codici": {
+    "giallo": 1,
+    "rosso": 1
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA",
+     "AUTO"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    9,
+    20
+   ],
+   "ipa": [
+    "protetto",
+    "niente_bocca",
+    "pls"
+   ],
+   "chiave": [
+    "indirizzo",
+    "febbre",
+    "respiro_ok"
+   ],
+   "coscienza": "no",
+   "respiro": "alterato"
+  },
+  "esiti": {
+   "bene": "Convulsione febbrile, durata meno di tre minuti. Sami è in pediatria e ha già preteso il suo orsacchiotto.",
+   "parziale": "Sami sta bene. La mamma ha passato minuti lunghissimi, con istruzioni incomplete.",
+   "male": "Sami è arrivato in ospedale dopo una lunga attesa, con un'inalazione da vomito. È ricoverato."
+  },
+  "impara": "La convulsione fa paura e di solito finisce da sola. Si protegge, si cronometra, si mette sul fianco."
+ },
+ {
+  "id": "alcol",
+  "titolo": "Ha bevuto troppo",
+  "ora": "03:23",
+  "genere": "soccorso",
+  "voce": "ragazzo",
+  "chiamante": "Nico, 17 anni",
+  "numero": "366 555 0148",
+  "rete": "mobile",
+  "pos": [
+   381.93,
+   134.1
+  ],
+  "raggio": 90,
+  "pazienza": 170,
+  "max_attesa": 150,
+  "indirizzi": [
+   {
+    "t": "Piazzale dello sport, Domodossola",
+    "ok": true
+   },
+   {
+    "t": "Piazzale Stadio, Omegna",
+    "pos": [
+     468.68,
+     416.02
+    ]
+   }
+  ],
+  "apertura": "Ehm... ciao. Un mio amico ha bevuto. Tanto. Non è che poi lo dite ai genitori?",
+  "battute": [
+   {
+    "id": "fiducia",
+    "op": "Hai fatto la cosa giusta a chiamare. Adesso pensiamo a lui. Dove siete?",
+    "r": "A Domodossola, in piazzale dello sport. Dietro, dove non c'è luce.",
+    "da": [
+     "indirizzo",
+     "fiducia"
+    ]
+   },
+   {
+    "id": "risponde",
+    "op": "Se lo scuoti forte, risponde? Come respira?",
+    "r": "Fa un verso e basta. Respira, piano, tipo russa. Ha vomitato prima.",
+    "da": [
+     "valutato"
+    ]
+   },
+   {
+    "id": "cosa",
+    "op": "Cosa ha preso, e quanto? Solo alcol? Non sono qui per sgridarvi.",
+    "r": "Vodka. Quasi mezza bottiglia, per scommessa. Altro no, giuro.",
+    "da": [
+     "sostanze"
+    ]
+   },
+   {
+    "id": "fianco",
+    "op": "Mettilo sul fianco, ginocchio piegato e bocca verso il basso. Non lasciarlo mai.",
+    "r": "Fatto... ha vomitato ancora, ma è uscito tutto fuori.",
+    "se": [
+     "valutato"
+    ],
+    "da": [
+     "pls"
+    ]
+   },
+   {
+    "id": "freddo",
+    "op": "Coprilo, a terra perde calore. Giubbotti sopra e sotto.",
+    "r": "Ok, ragazzi, date le giacche! È gelato, in effetti.",
+    "da": [
+     "coperto"
+    ]
+   },
+   {
+    "id": "cancello",
+    "op": "Mandate uno al cancello con la torcia del telefono accesa.",
+    "r": "Va Tommi. Il cancello è aperto, l'abbiamo... trovato aperto.",
+    "se": [
+     "indirizzo"
+    ],
+    "da": [
+     "accesso"
+    ]
+   },
+   {
+    "id": "dormire",
+    "op": "Lascialo dormire, domani gli passa.",
+    "r": "Ah. Ok. Quindi noi possiamo andare?",
+    "no": [
+     "pls"
+    ],
+    "p": -1,
+    "nota": "Chi è incosciente per l'alcol può soffocare nel vomito o smettere di respirare. Mai solo, mai sulla schiena."
+   },
+   {
+    "id": "caffe",
+    "op": "Provate con un caffè e facendolo camminare.",
+    "r": "Non sta in piedi, è caduto di faccia!",
+    "no": [
+     "pls"
+    ],
+    "p": -1,
+    "nota": "Caffè e camminate non smaltiscono l'alcol, e fanno cadere."
+   }
+  ],
+  "arrivo": "Arrivano! Tommi li ha fatti entrare. Lui... ok, lo caricano. Grazie che non hai urlato.",
+  "soluzione": {
+   "tipo": "Intossicazione",
+   "codici": {
+    "giallo": 1,
+    "rosso": 0.7,
+    "verde": 0.3
+   },
+   "mezzi": [
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    12,
+    26
+   ],
+   "ipa": [
+    "pls",
+    "coperto"
+   ],
+   "chiave": [
+    "indirizzo",
+    "valutato",
+    "sostanze",
+    "fiducia"
+   ],
+   "coscienza": "no",
+   "respiro": "alterato"
+  },
+  "esiti": {
+   "bene": "Intossicazione da alcol e temperatura bassa: una notte in osservazione, e domani torna a casa. I genitori erano solo contenti di trovarlo vivo.",
+   "parziale": "Il ragazzo si riprenderà. È arrivato freddo, dopo un'attesa troppo lunga.",
+   "male": "Il ragazzo ha inalato il vomito mentre era solo. È intubato."
+  },
+  "impara": "Prima la fiducia: se un ragazzo teme la punizione, riattacca. Poi fianco, coperta e mai lasciarlo solo."
+ },
+ {
+  "id": "anafilassi",
+  "titolo": "Un biscotto",
+  "ora": "04:12",
+  "genere": "soccorso",
+  "voce": "ragazza",
+  "chiamante": "Marta, coinquilina",
+  "numero": "320 555 0171",
+  "rete": "mobile",
+  "pos": [
+   595.26,
+   358.34
+  ],
+  "raggio": 25,
+  "pazienza": 110,
+  "max_attesa": 35,
+  "indirizzi": [
+   {
+    "t": "Via Vittorio Veneto 190, Verbania",
+    "ok": true
+   },
+   {
+    "t": "Piazza Vittorio Veneto 190, Omegna",
+    "pos": [
+     474.0,
+     398.07
+    ]
+   },
+   {
+    "t": "Via Vittorio Veneto 190, Arona",
+    "pos": [
+     584.81,
+     549.26
+    ]
+   }
+  ],
+  "apertura": "La mia coinquilina ha mangiato un biscotto e si sta gonfiando tutta! È allergica alle nocciole!",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Indirizzo preciso: via o piazza, numero, comune, citofono.",
+    "r": "Via Vittorio Veneto centonovanta, a Verbania! Via, non piazza! Interno sette!",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "respiro",
+    "op": "Come respira? Riesce a parlare?",
+    "r": "Fischia, ha la voce roca. Ha le labbra enormi e macchie dappertutto!",
+    "da": [
+     "grave"
+    ]
+   },
+   {
+    "id": "penna",
+    "op": "Ha un autoiniettore di adrenalina? Cercalo: borsa, comodino, cucina.",
+    "r": "Sì! Sì, la penna! È nella borsa, ce l'ho in mano!",
+    "da": [
+     "penna"
+    ]
+   },
+   {
+    "id": "usa",
+    "op": "Togli il tappo, premi forte sul lato della coscia, anche sui jeans. Tieni qualche secondo.",
+    "r": "Clic. ...Fatto. Uno, due, tre... Trema. Però dice che va un po' meglio.",
+    "se": [
+     "penna"
+    ],
+    "da": [
+     "adrenalina"
+    ]
+   },
+   {
+    "id": "seduta",
+    "op": "Falla stare seduta, se così respira meglio. Se si sente svenire, giù con le gambe alzate.",
+    "r": "È seduta contro il letto. Le tengo la mano.",
+    "da": [
+     "posizione"
+    ]
+   },
+   {
+    "id": "seconda",
+    "op": "Segna l'ora. Hai una seconda penna? Se peggiora potrebbe servire.",
+    "r": "Quattro e quattordici. Sì, ce n'è un'altra nella scatola. La tengo pronta.",
+    "se": [
+     "adrenalina"
+    ],
+    "da": [
+     "seconda"
+    ]
+   },
+   {
+    "id": "antist",
+    "op": "Dalle un antistaminico e vediamo tra mezz'ora.",
+    "r": "L'ha preso subito, ma non sta funzionando! Respira peggio!",
+    "no": [
+     "adrenalina"
+    ],
+    "p": -1,
+    "nota": "Nell'anafilassi l'antistaminico è troppo lento. Il farmaco salvavita è l'adrenalina."
+   },
+   {
+    "id": "cammina",
+    "op": "Portala alla finestra a camminare un po'.",
+    "r": "Si è alzata e le sono andate via le gambe!",
+    "no": [
+     "posizione"
+    ],
+    "p": -1,
+    "nota": "Alzarsi in piedi durante un'anafilassi può far crollare la pressione."
+   }
+  ],
+  "eventi": [
+   {
+    "dopo": [
+     "grave"
+    ],
+    "no": [
+     "adrenalina"
+    ],
+    "sec": 120,
+    "r": "Non riesce più a parlare! Fa di no con la testa, si tiene la gola!"
+   }
+  ],
+  "arrivo": "Sono entrati. Dicono che la penna ha fatto la differenza. Butto via quei biscotti.",
+  "soluzione": {
+   "tipo": "Respiratorio",
+   "codici": {
+    "rosso": 1
+   },
+   "mezzi": [
+    [
+     "MSA",
+     "AUTO"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    8,
+    17
+   ],
+   "ipa": [
+    "adrenalina",
+    "posizione",
+    "seconda"
+   ],
+   "vitali": [
+    "adrenalina"
+   ],
+   "chiave": [
+    "indirizzo",
+    "grave",
+    "penna"
+   ],
+   "coscienza": "si",
+   "respiro": "alterato"
+  },
+  "esiti": {
+   "bene": "Adrenalina in tempo, poi l'équipe ha fatto il resto. Una notte in osservazione e un nuovo cartello sulla dispensa.",
+   "parziale": "La ragazza è fuori pericolo, dopo una crisi più lunga del necessario.",
+   "male": "La gola si è chiusa prima dell'arrivo di un medico. È in rianimazione."
+  },
+  "impara": "Adrenalina subito, con l'autoiniettore del paziente. Tutto il resto viene dopo."
+ },
+ {
+  "id": "ettore",
+  "titolo": "Il signor Ettore",
+  "ora": "04:49",
+  "genere": "impropria",
+  "voce": "anziano",
+  "chiamante": "Ettore Vallis, 84 anni",
+  "numero": "0323 555 340",
+  "rete": "fisso",
+  "pos": [
+   506.36,
+   411.68
+  ],
+  "raggio": 15,
+  "pazienza": 190,
+  "max_attesa": 240,
+  "indirizzi": [
+   {
+    "t": "Via Mottarone 202, Omegna",
+    "ok": true
+   }
+  ],
+  "apertura": "Buonanotte. Non è un'emergenza, eh. È che... non riesco a dormire. Che ore sono, lì?",
+  "battute": [
+   {
+    "id": "sta",
+    "op": "Quasi le cinque anche qui, signor Ettore. Lei come sta? Dolori, affanno, è caduto?",
+    "r": "No, no. Il cuore va, le gambe pure. È la casa che è troppo zitta, da quando non c'è più l'Adele.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "ascolto",
+    "op": "Mi dispiace per l'Adele. Le notti sono lunghe. Ha qualcuno che la viene a trovare?",
+    "r": "Mia nipote, la domenica. È brava. Domani... anzi oggi è domenica! Ma guarda.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "ascolto"
+    ]
+   },
+   {
+    "id": "numero",
+    "op": "Se di notte non si sente bene ma non è urgente, c'è il 116117: la guardia medica.",
+    "r": "Uno uno sei, uno uno sette. Me lo scrivo grande, vicino al telefono.",
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "saluto",
+    "op": "Adesso devo lasciare libera la linea. Si faccia una camomilla, che tra poco viene chiaro.",
+    "r": "Ha ragione. Buon lavoro, giovane. E grazie della compagnia.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "freddo",
+    "op": "Non è un'emergenza. Chiudo.",
+    "r": "...Sì. Certo. Mi scusi.",
+    "p": -1,
+    "nota": "Si può chiudere in un minuto anche con gentilezza. E una persona sola va prima ascoltata: a volte dietro c'è un malessere."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "ascolto",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Il signor Ettore ha scritto il 116117 su un foglio grande. La luce della cucina è rimasta accesa ancora un po', poi si è spenta.",
+   "parziale": "Ettore ha riattaccato. Non aveva un'emergenza, ma nemmeno il numero giusto per la prossima volta.",
+   "male": "Ettore ha riattaccato chiedendo scusa. Forse, la prossima volta che starà male davvero, non chiamerà."
+  },
+  "impara": "Una chiamata impropria non è una chiamata inutile: si verifica, si orienta, si saluta."
+ },
+ {
+  "id": "parto",
+  "titolo": "Non aspetta",
+  "ora": "05:17",
+  "genere": "soccorso",
+  "voce": "uomo",
+  "chiamante": "Giorgio, futuro papà",
+  "numero": "349 555 0128",
+  "rete": "mobile",
+  "pos": [
+   441.81,
+   703.28
+  ],
+  "raggio": 25,
+  "pazienza": 120,
+  "max_attesa": 40,
+  "indirizzi": [
+   {
+    "t": "Via San Rocco 111, Gattinara",
+    "ok": true
+   },
+   {
+    "t": "Via San Rocco 111, Borgosesia",
+    "pos": [
+     384.56,
+     598.15
+    ]
+   }
+  ],
+  "apertura": "Mia moglie sta partorendo! Dovevamo partire tra poco, ma dice che sta uscendo adesso!",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Giorgio, respiri anche lei. Indirizzo e comune?",
+    "r": "Via San Rocco centoundici, Gattinara. La porta è aperta, c'è la valigia sulle scale!",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "settimane",
+    "op": "Di quante settimane è? È il primo? Problemi in gravidanza?",
+    "r": "Trentanove. È la seconda. Tutto bene finora, la prima è nata in due ore.",
+    "da": [
+     "gravidanza"
+    ]
+   },
+   {
+    "id": "testa",
+    "op": "Sente di dover spingere? Guardi: si vede la testa?",
+    "r": "Spinge, non riesce a non spingere! Sì... sì! Vedo i capelli!",
+    "da": [
+     "imminente"
+    ]
+   },
+   {
+    "id": "prepara",
+    "op": "Allora nasce lì, e va bene. Sdraiata, asciugamani puliti sotto, e altri asciutti pronti.",
+    "r": "Asciugamani... ho tutti quelli del bagno. Elena, sono qui, sono qui.",
+    "se": [
+     "imminente"
+    ],
+    "da": [
+     "preparato"
+    ]
+   },
+   {
+    "id": "accompagna",
+    "op": "Appoggi le mani e accompagni la testa. Non tiri mai. Lei soffi, spinte piccole.",
+    "r": "È uscita la testa... le spalle... È FUORI! È fuori! È... è viola!",
+    "se": [
+     "imminente"
+    ],
+    "da": [
+     "nato"
+    ]
+   },
+   {
+    "id": "asciuga",
+    "op": "La asciughi forte, strofini la schiena. Sulla pancia della mamma, coperte tutte e due.",
+    "r": "Strofino... dai, piccola... (un pianto, forte) PIANGE! La sente? Piange!",
+    "se": [
+     "nato"
+    ],
+    "da": [
+     "piange"
+    ]
+   },
+   {
+    "id": "cordone",
+    "op": "Il cordone non si taglia, ci pensano loro. Mi dica se Elena perde molto sangue.",
+    "r": "Un po', non tanto. Il cordone lo lascio stare. Hanno già lo stesso naso.",
+    "se": [
+     "nato"
+    ],
+    "da": [
+     "cordone"
+    ]
+   },
+   {
+    "id": "tira",
+    "op": "Prenda la testa e tiri, così finisce prima.",
+    "r": "Urla! Elena urla, che ho fatto?!",
+    "se": [
+     "imminente"
+    ],
+    "no": [
+     "nato"
+    ],
+    "p": -1,
+    "nota": "Mai tirare: si possono ferire il bambino e la mamma. Si accompagna e basta."
+   },
+   {
+    "id": "trattieni",
+    "op": "Le dica di chiudere le gambe e resistere fino all'ospedale.",
+    "r": "Dice... non posso ripeterle quello che dice.",
+    "no": [
+     "nato"
+    ],
+    "p": -1,
+    "nota": "Un parto in corso non si può e non si deve fermare."
+   }
+  ],
+  "arrivo": "Sono qui, sono sulle scale! Venite, venite, è una femmina! Come si chiama lei, al telefono? ...No, così, per sapere.",
+  "soluzione": {
+   "tipo": "Ostetrico",
+   "codici": {
+    "rosso": 1,
+    "giallo": 0.7
+   },
+   "mezzi": [
+    [
+     "MSA",
+     "AUTO",
+     "MSI"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    10,
+    22
+   ],
+   "ipa": [
+    "preparato",
+    "nato",
+    "piange",
+    "cordone"
+   ],
+   "vitali": [
+    "piange"
+   ],
+   "chiave": [
+    "indirizzo",
+    "gravidanza",
+    "imminente"
+   ],
+   "coscienza": "si",
+   "respiro": "normale",
+   "persone": 2
+  },
+  "esiti": {
+   "bene": "Tre chili e due, alle 5 e qualcosa del mattino. Mamma e figlia stanno bene. Il papà un po' meno, ma si riprenderà.",
+   "parziale": "Mamma e bambina stanno bene, con qualche spavento di troppo: la piccola era fredda.",
+   "male": "La bambina è in terapia intensiva neonatale per il freddo e la mancanza di ossigeno."
+  },
+  "impara": "Quando la testa si vede si nasce lì. Accompagnare, asciugare, scaldare, non tagliare.",
+  "cura": "parto"
+ }
 ]

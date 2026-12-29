@@ -1,0 +1,38 @@
+{
+ "nota": "Scelte del gioco sopra i dati veri. Le postazioni dei mezzi sono inventate. Per aggiungere Alessandria o Asti: nuovi estratti, riquadro più grande, comuni, ospedali e mezzi qui.",
+ "nome": "Piemonte orientale", "riquadro": [831, 1111], "vista": [90, 30, 790, 1090],
+ "comuni": [["Novara", 26], ["Vercelli", 19], ["Biella", 19], ["Verbania", 16], ["Domodossola", 13], ["Omegna", 10], ["Borgomanero", 14], ["Arona", 11], ["Trecate", 12], ["Galliate", 11], ["Oleggio", 10], ["Borgosesia", 10], ["Gattinara", 9], ["Santhià", 9], ["Cossato", 12]],
+ "scritte": [["Lago Maggiore", 612, 430, "acqua"], ["Lago d'Orta", 440, 470, "acqua"], ["Sesia", 448, 850, "acqua"], ["Ticino", 735, 800, "acqua"], ["A4", 400, 878, "strada"], ["A26", 484, 790, "strada"]],
+ "ospedali": [
+  {"comune": "Novara", "nome": "Ospedale Maggiore della Carità", "breve": "Novara", "osm": ["way", 307562015], "cure": ["ps", "cuore", "ictus", "trauma"]},
+  {"comune": "Vercelli", "nome": "Ospedale Sant'Andrea", "breve": "Vercelli", "osm": ["way", 85774753], "cure": ["ps", "cuore"]},
+  {"comune": "Biella", "nome": "Ospedale degli Infermi", "breve": "Biella", "osm": ["way", 325947930], "cure": ["ps", "cuore", "ictus"]},
+  {"comune": "Borgomanero", "nome": "Ospedale SS. Trinità", "breve": "Borgomanero", "osm": ["way", 324153577], "cure": ["ps", "parto"]},
+  {"comune": "Borgosesia", "nome": "Ospedale SS. Pietro e Paolo", "breve": "Borgosesia", "osm": ["relation", 14568054], "cure": ["ps"]},
+  {"comune": "Verbania", "nome": "Ospedale Castelli", "breve": "Verbania", "osm": ["way", 79232907], "cure": ["ps", "parto"]},
+  {"comune": "Domodossola", "nome": "Ospedale San Biagio", "breve": "Domodossola", "osm": ["way", 233911861], "cure": ["ps", "cuore"]}
+ ],
+ "mezzi": [
+  {"id": "ALFA 1", "tipo": "MSA", "nodo": "h-Novara"}, {"id": "ALFA 2", "tipo": "MSA", "nodo": "h-Borgomanero"}, {"id": "ALFA 3", "tipo": "MSA", "nodo": "h-Vercelli"},
+  {"id": "ALFA 4", "tipo": "MSA", "nodo": "h-Biella"}, {"id": "ALFA 5", "tipo": "MSA", "nodo": "h-Verbania"},
+  {"id": "MIKE 1", "tipo": "AUTO", "nodo": "h-Novara"}, {"id": "MIKE 2", "tipo": "AUTO", "nodo": "h-Borgosesia"}, {"id": "MIKE 3", "tipo": "AUTO", "nodo": "h-Domodossola"},
+  {"id": "INDIA 1", "tipo": "MSI", "nodo": "c-Arona"}, {"id": "INDIA 2", "tipo": "MSI", "nodo": "c-Cossato"}, {"id": "INDIA 3", "tipo": "MSI", "nodo": "c-Gattinara"},
+  {"id": "BRAVO 1", "tipo": "MSB", "nodo": "c-Novara"}, {"id": "BRAVO 2", "tipo": "MSB", "nodo": "c-Borgomanero"}, {"id": "BRAVO 3", "tipo": "MSB", "nodo": "c-Borgosesia"},
+  {"id": "BRAVO 4", "tipo": "MSB", "nodo": "c-Vercelli"}, {"id": "BRAVO 5", "tipo": "MSB", "nodo": "c-Biella"}, {"id": "BRAVO 6", "tipo": "MSB", "nodo": "c-Domodossola"},
+  {"id": "BRAVO 7", "tipo": "MSB", "nodo": "c-Verbania"}, {"id": "BRAVO 8", "tipo": "MSB", "nodo": "c-Omegna"}, {"id": "BRAVO 9", "tipo": "MSB", "nodo": "c-Galliate"},
+  {"id": "ELI 1", "tipo": "ELI", "nodo": "h-Borgosesia"}
+ ],
+ "tipi_mezzo": {
+  "MSB": {"nome": "Ambulanza di base", "sigla": "MSB", "equip": "autista e soccorritori"},
+  "MSI": {"nome": "Ambulanza infermieristica", "sigla": "MSI", "equip": "con infermiere"},
+  "MSA": {"nome": "Ambulanza medicalizzata", "sigla": "MSA", "equip": "con medico e infermiere"},
+  "AUTO": {"nome": "Automedica, non trasporta", "sigla": "AUTOM.", "equip": "medico e infermiere, non trasporta"},
+  "ELI": {"nome": "Elisoccorso", "sigla": "ELI", "equip": "équipe avanzata, solo elisuperfici notturne"}
+ },
+ "vie": [["Novara", "Piazza Antonio Gramsci"], ["Novara", "Via Monte Nero"], ["Trecate", "Via Monte Nero"], ["Borgomanero", "Via San Giovanni"], ["Oleggio", "Via San Giovanni"], ["Novara", "Via San Giovanni"],
+  ["Novara", "Corso Risorgimento"], ["Galliate", "Via Risorgimento"], ["Arona", "Corso Guglielmo Marconi"], ["Vercelli", "Corso Guglielmo Marconi"], ["Cossato", "Via Quintino Sella"], ["Biella", "Via Quintino Sella"],
+  ["Vercelli", "Via Gaudenzio Ferrari"], ["Novara", "Via Gaudenzio Ferrari"], ["Domodossola", "Piazzale dello sport"], ["Omegna", "Piazzale Stadio"], ["Verbania", "Via Vittorio Veneto"], ["Omegna", "Piazza Vittorio Veneto"], ["Arona", "Via Vittorio Veneto"],
+  ["Omegna", "Via Mottarone"], ["Gattinara", "Via San Rocco"], ["Borgosesia", "Via San Rocco"], ["Novara", "Via Monte San Michele"], ["Galliate", "Via Monte San Michele"], ["Arona", "Via Milano"], ["Trecate", "Via Milano"], ["Arona", "Lungolago Caduti di Nassirya"],
+  ["Trecate", "Piazza Camillo Benso Conte di Cavour"], ["Oleggio", "Piazza Martiri della Libertà"]],
+ "tratti": [{"ref": ["SP299", "SS299"], "tra": ["Borgosesia", "Quarona"]}, {"ref": ["SP299", "SS299"], "tra": ["Gattinara", "Romagnano Sesia"]}]
+}

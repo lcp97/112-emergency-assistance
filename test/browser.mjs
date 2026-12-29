@@ -30,6 +30,8 @@ export async function avvia(motore = 'chrome') {
 export async function pagina(browser, url, disp, telaio = false) {
   const ctx = await browser.newContext({ ...DISPOSITIVI[disp], locale: 'it-IT' });
   const p = await ctx.newPage();
+  // LENTO=90: ogni fotogramma tiene occupato il processore 90 ms in più, come su un dispositivo vecchio. Vale per tutti i motori e per l'iframe.
+  if (process.env.LENTO) await p.addInitScript((ms) => { const vera = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => vera((t) => { const fine = performance.now() + ms; while (performance.now() < fine); f(t); }); }, +process.env.LENTO);
   const errori = [];
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errori.push(m.text().slice(0, 300)); });
   p.on('pageerror', (e) => errori.push('ECCEZIONE ' + e.message));
@@ -38,6 +40,6 @@ export async function pagina(browser, url, disp, telaio = false) {
   p.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) fuori.push(r.url()); });
   await p.goto(url + (telaio ? '/telaio.html' : '/sotto/cartella/index.html'));
   const f = telaio ? (await (await p.waitForSelector('iframe')).contentFrame()) : p.mainFrame();
-  await f.waitForFunction(() => window.__112?.I.caricato, null, { timeout: 30000 });
+  await f.waitForFunction(() => window.__112?.I.caricato, null, { timeout: 60000 });
   return { ctx, p, f, errori, fuori };
 }

@@ -74,7 +74,7 @@ export class Audio112 {
     s.connect(f).connect(g).connect(this.uscita); s.start();
   }
 
-  suona(n: 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip') {
+  suona(n: 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip' | 'due' | 'lungo' | 'fischio') {
     if (!this.c) return;
     if (n === 'clic') { this.fruscio(0.03, 0.25, 3000); this.nota(180, 0, 0.02, 0.12, 'square'); }
     else if (n === 'aggancia') { this.fruscio(0.06, 0.3, 1400); this.nota(420, 0.08, 0.07, 0.08); }
@@ -84,6 +84,9 @@ export class Audio112 {
     else if (n === 'preso') { this.nota(740, 0, 0.07, 0.08, 'triangle'); this.nota(1110, 0.07, 0.12, 0.08, 'triangle'); }
     else if (n === 'urto') this.fruscio(0.4, 0.35, 300);
     else if (n === 'tromba') { this.nota(98, 0, 1.1, 0.2, 'sawtooth'); this.nota(147, 0, 1.1, 0.08, 'sawtooth'); }
+    else if (n === 'due') { this.nota(980, 0, 0.14, 0.12); this.nota(980, 0.3, 0.14, 0.12); }
+    else if (n === 'lungo') this.nota(980, 0, 0.7, 0.12);
+    else if (n === 'fischio') { for (let i = 0; i < 9; i++) this.nota(i % 2 ? 3050 : 2880, i * 0.045, 0.05, 0.045); this.fruscio(0.4, 0.05, 3000); }
     else if (n === 'sorso') this.fruscio(0.25, 0.1, 900);
     else this.nota(980, 0, 0.14, 0.12);
   }

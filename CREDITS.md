@@ -17,6 +17,8 @@ Tutti di [Poly Haven](https://polyhaven.com), licenza [CC0](https://polyhaven.co
 | Raccoglitori | [binder_notebook](https://polyhaven.com/a/binder_notebook) |
 | Estintore | [korean_fire_extinguisher_01](https://polyhaven.com/a/korean_fire_extinguisher_01) |
 
+Mappa, vie e coordinate: **© collaboratori di [OpenStreetMap](https://www.openstreetmap.org/copyright)**, dati con licenza [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Sono opere derivate da quei dati, con la stessa licenza: `data/citta.json` (parte geografica) e `data/osm/`. Le richieste usate sono in `strumenti/osm/`, la trasformazione in `strumenti/geografia.py`.
+
 Caratteri: [B612 e B612 Mono](https://github.com/polarsys/b612), SIL Open Font License 1.1, disegnati per gli schermi degli aerei.
 
 Motore grafico: [three.js](https://threejs.org), licenza MIT.
@@ -26,8 +28,8 @@ Motore grafico: [three.js](https://threejs.org), licenza MIT.
 - Sala, scrivania, monitor, centralino, telefono, cuffie, tastiera, mouse, lampada, tazza, sedia, portatile da gaming (con alimentatore e mouse), pianta, persone: `blender/genera_modelli.py`.
 - Luci precalcolate: `blender/componi_sala.py`, con Blender 5.3.1.
 - Suoni: generati dal codice in `src/audio.ts`. Le voci sono quelle di sistema del dispositivo.
-- Casi, dialoghi, provincia di Valdoro, minigioco Guardafaro.
+- Casi, dialoghi, minigioco Guardafaro.
 
-Persone, luoghi, indirizzi e numeri di telefono sono inventati.
+Città e vie sono vere. Persone, eventi, numeri di telefono, locali e posizione dei mezzi sono inventati.
 
 Dedicato ad Alessandro e a chi di notte risponde al 112.

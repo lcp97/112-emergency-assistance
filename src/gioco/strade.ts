@@ -8,8 +8,11 @@ function proietta(p: Punto, a: Punto, b: Punto): Punto {
   return [a[0] + dx * t, a[1] + dy * t];
 }
 
+const VICINO = 30; // 3 km
+
 export class Strade {
   private vicini = new Map<string, [string, number][]>();
+  private alberi = new Map<string, { e: ReturnType<Strade['aggancia']>; costo: Map<string, number>; verso: Map<string, string> }>();
   citta: Citta;
   constructor(citta: Citta) {
     this.citta = citta;
@@ -31,27 +34,40 @@ export class Strade {
     return meglio;
   }
 
+  /** Distanze di tutti i nodi da un punto: le usano tutti i mezzi, quindi si calcolano una volta sola. */
+  private albero(a: Punto) {
+    const chiave = a[0].toFixed(1) + ',' + a[1].toFixed(1), pronto = this.alberi.get(chiave);
+    if (pronto) return pronto;
+    const N = this.citta.nodi, e = this.aggancia(a), costo = new Map<string, number>(), verso = new Map<string, string>(), visti = new Set<string>();
+    const coda: [number, string][] = [];
+    const metti = (c: number, n: string) => { let i = coda.length; coda.push([c, n]); while (i > 0) { const p = (i - 1) >> 1; if (coda[p][0] <= c) break; coda[i] = coda[p]; i = p; } coda[i] = [c, n]; };
+    const togli = () => {
+      const cima = coda[0], x = coda.pop()!;
+      if (coda.length) { let i = 0; for (;;) { let f = 2 * i + 1; if (f >= coda.length) break; if (f + 1 < coda.length && coda[f + 1][0] < coda[f][0]) f++; if (coda[f][0] >= x[0]) break; coda[i] = coda[f]; i = f; } coda[i] = x; }
+      return cima;
+    };
+    for (const n of [e.a, e.b]) { const c = dist(e.q, N[n]); if (c < (costo.get(n) ?? Infinity)) { costo.set(n, c); metti(c, n); } }
+    while (coda.length) {
+      const [c, n] = togli();
+      if (visti.has(n)) continue;
+      visti.add(n);
+      for (const [m, d] of this.vicini.get(n)!) if (c + d < (costo.get(m) ?? Infinity)) { costo.set(m, c + d); verso.set(m, n); metti(c + d, m); }
+    }
+    const x = { e, costo, verso };
+    if (this.alberi.size > 60) this.alberi.clear();
+    this.alberi.set(chiave, x);
+    return x;
+  }
+
   /** Percorso stradale tra due punti qualsiasi, come spezzata. */
   percorso(da: Punto, a: Punto): Punto[] {
-    const s = this.aggancia(da), e = this.aggancia(a);
+    const dritto = dist(da, a);
+    if (dritto < VICINO) return dritto < 0.01 ? [da, a] : [da, [a[0], da[1]], a]; // dentro una città: a isolati, le vie minori non sono nei dati
+    const N = this.citta.nodi, { e, costo, verso } = this.albero(a), s = this.aggancia(da);
     if ((s.a === e.a && s.b === e.b) || dist(s.q, e.q) < 1) return [da, s.q, e.q, a];
-    const N = this.citta.nodi;
-    const costo = new Map<string, number>(), prima = new Map<string, string>();
-    for (const n of [s.a, s.b]) costo.set(n, dist(s.q, N[n]));
-    const visti = new Set<string>();
-    for (;;) {
-      let n = '', c = Infinity;
-      for (const [k, v] of costo) if (!visti.has(k) && v < c) { n = k; c = v; }
-      if (!n) break;
-      visti.add(n);
-      for (const [m, d] of this.vicini.get(n)!) {
-        if (c + d < (costo.get(m) ?? Infinity)) { costo.set(m, c + d); prima.set(m, n); }
-      }
-    }
-    const fine = costo.get(e.a)! + dist(N[e.a], e.q) < costo.get(e.b)! + dist(N[e.b], e.q) ? e.a : e.b;
-    const nodi: Punto[] = [];
-    for (let n: string | undefined = fine; n; n = prima.get(n)) nodi.unshift(N[n]);
-    return [da, s.q, ...nodi, e.q, a];
+    const via: Punto[] = [];
+    for (let n: string | undefined = dist(s.q, N[s.a]) + costo.get(s.a)! < dist(s.q, N[s.b]) + costo.get(s.b)! ? s.a : s.b; n; n = verso.get(n)) via.push(N[n]);
+    return [da, s.q, ...via, e.q, a];
   }
 
   static lunghezza(v: Punto[]) {

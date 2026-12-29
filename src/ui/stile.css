@@ -142,7 +142,7 @@ h1, h2, h3, p { margin: 0; }
   .colonna.conmappa { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); }
   .colonna.conmappa > .schede, .colonna.conmappa > .invio, .colonna.conmappa > .p-prot { grid-column: 1 / -1; } .colonna.conmappa > .p-prot { grid-row: 2 / 4; }
   .colonna.conmappa > .mappa { min-height: 0; } .colonna.conmappa > .mezzi { padding: 4px 6px; } .mezzo { grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 8px; row-gap: 0; padding: 5px 6px; } .mezzo .q { grid-row: 1 / 3; } .mezzo em { grid-row: 1 / 3; grid-column: 3; } .mezzo span { grid-column: 2; }
-  .schede button { min-height: 44px; } .invio { padding: 5px 8px; } .invio .tasto, .invio > .tasto, .invio > p { min-height: 44px; }
+  .schede button { min-height: 44px; } .invio { padding: 5px 8px; } .invio .tasto { min-height: 44px; } .invio > .tasto, .invio > p { min-height: 58px; padding-block: 2px; line-height: 1.2; }
 }
 @media (max-width: 460px) { .linea.libera { display: none; } .testa .linea, .linea.squilla { padding: 0 12px; } .testa .tasto { flex: 1 1 auto; } .testa .chi { flex-basis: 100%; } .ora { font-size: 22px; } #hud .rapidi { gap: 5px; } #hud .rapidi .tasto { padding: 8px 9px; } }
 
@@ -219,6 +219,7 @@ h1, h2, h3, p { margin: 0; }
 .riga-op { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--bordo); flex-wrap: wrap; } .riga-op > span { flex: 1 1 200px; } .riga-op small { display: block; font-size: 16px; color: var(--quieto); }
 input[type=range] { width: min(240px, 60vw); height: 44px; accent-color: var(--ambra); }
 .somma { display: flex; flex-wrap: wrap; gap: 14px 34px; padding: 4px 0 20px; } .somma div { line-height: 1.2; } .somma strong { display: block; font: 700 34px/1.1 var(--m); } .somma span { color: var(--quieto); }
+.giuria { margin: -4px 0 16px; padding: 10px 14px; border-left: 4px solid #1c3f94; background: rgba(120,170,230,0.1); max-width: 60ch; }
 .voto { font-size: 19px; margin-bottom: 16px; max-width: 60ch; }
 details.caso { border-top: 1px solid var(--bordo); } details.caso summary { list-style: none; display: grid; grid-template-columns: 14px 4.2em 1fr 3.4em; gap: 10px; align-items: center; min-height: 52px; cursor: pointer; } details.caso summary::-webkit-details-marker { display: none; }
  details.caso .p { text-align: right; font-weight: 700; } details.caso .corpo-caso { padding: 2px 0 18px 28px; display: flex; flex-direction: column; gap: 10px; max-width: 64ch; }

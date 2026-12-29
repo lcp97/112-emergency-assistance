@@ -1,6 +1,6 @@
 # 112, turno di notte
 
-Un gioco in prima persona: una notte, dalle 22 alle 6, da centralinista del 112. Si gioca nel browser, da computer e da telefono.
+Un gioco in prima persona: una notte, dalle 22 alle 6, da centralinista del 112 nel Piemonte orientale. Si gioca nel browser, da computer e da telefono.
 
 **È un gioco, non formazione sanitaria.** In un'emergenza vera chiama il 112.
 
@@ -31,7 +31,7 @@ La prima volta conviene la **Notte guidata**: sei minuti con una collega accanto
 
 | Cartella | Contenuto |
 |---|---|
-| `data/` | casi, città, protocolli e Notte guidata: per aggiungere una chiamata basta `casi.json` |
+| `data/` | casi, città, protocolli e Notte guidata: per aggiungere una chiamata basta `casi.json`; `data/osm/` contiene le vie vere e le scelte del gioco |
 | `src/gioco/` | simulazione del turno e valutazione, senza grafica |
 | `src/mondo/` | sala 3D con three.js |
 | `src/ui/` | schermate, mappa, minigioco |
@@ -41,6 +41,17 @@ La prima volta conviene la **Notte guidata**: sei minuti con una collega accanto
 | `docs/` | [realismo e fonti](docs/realismo.md), [prove](docs/prove.md), schermate |
 
 Crediti e licenze: [CREDITS.md](CREDITS.md).
+
+## Cambiare la mappa
+
+Città, ospedali, mezzi e vie usate stanno in `data/osm/scelte.json`. Le richieste a OpenStreetMap sono in `strumenti/osm/*.ql` e si fanno una volta sola, salvando le risposte in una cartella fuori dalla repo; poi:
+
+```sh
+python3 -I strumenti/geografia.py cartella_dati_osm
+npm test
+```
+
+Il test fallisce se una via dei casi non esiste nel comune scritto o se il segnaposto è altrove. Per aggiungere Alessandria e Asti si allarga l'area nelle richieste e si completano le scelte.
 
 ## Mettere Alessandro nel gioco
 

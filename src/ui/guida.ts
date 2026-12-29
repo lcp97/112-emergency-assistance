@@ -87,7 +87,7 @@ export class Guida {
   private concludi() {
     const t = this.turno;
     for (const c of t.s.chiamate) if (c.stato === 'chiusa' && !c.esito) c.esito = { punti: 0, livello: 'bene', testo: '', voci: [], errori: [], risposta: 0, invio: null, arrivo: null };
-    for (const m of t.s.mezzi) Object.assign(m, { stato: 'libero', evento: '', via: [], fatto: 0, t: 0, pos: [...t.citta.nodi[m.nodo]] });
+    for (const m of t.s.mezzi) Object.assign(m, { stato: 'libero', evento: '', via: [], fatto: 0, t: 0, pos: [...t.citta.luoghi[m.nodo]] });
   }
   private avanti() {
     this.n++;
@@ -111,6 +111,7 @@ export class Guida {
     const squillo = ['.linea.squilla'];
     const chiuso = (c: Chiamata) => () => c.stato === 'chiusa';
     const vicino = () => t.s.mezzi.filter((m) => m.tipo === 'MSB' && m.stato === 'libero').sort((a, b) => (t.stima(a, polso) ?? 0) - (t.stima(b, polso) ?? 0))[0].id;
+    const medico = () => t.s.mezzi.filter((m) => m.tipo === 'MSA' && !t.puoPartire(m, petto)).sort((a, b) => (t.stima(a, petto) ?? 0) - (t.stima(b, petto) ?? 0))[0]?.id;
     const minuti = (c: Chiamata) => { const m = t.assegnati(c)[0], q = m && t.mancano(m); return q ? `${m.id} va all'evento ${c.n} e arriva tra ${Math.max(1, Math.round(q))} minuti.` : ''; };
     return [
       () => { const r = this.scena.regia.imb; return [
@@ -126,7 +127,7 @@ export class Guida {
         { testo: 'Squilla! Tocca la linea che lampeggia.', inizio: pronta(polso.id), luce: squillo, fatto: () => polso.tRisposta > 0 },
         { testo: 'Bene, sei in linea. Avviciniamoci alla scheda.', luce: vai('scheda'), fatto: () => vede('scheda') },
         { testo: 'La prima domanda è sempre la stessa: dove. Tocca la frase.', luce: frase('dove'), fatto: flag(polso, 'indirizzo'), aiuto: 'Se sta parlando, tocca per proseguire. Poi scegli la frase accesa.' },
-        { testo: 'Ha detto Via dei Cardatori 5, a Valdoro. Sceglilo nell\'elenco: guarda bene il comune.', luce: campo('indirizzo', '0'), fatto: () => polso.scheda.indirizzo === 0 },
+        { testo: 'Ha detto Via Monte San Michele 75, a Novara. Sceglilo nell\'elenco: guarda bene il comune.', luce: campo('indirizzo', '0'), fatto: () => polso.scheda.indirizzo === 0 },
         { testo: 'Ora: è sveglio? Respira?', luce: frase('sta'), fatto: flag(polso, 'valutato') },
         { testo: 'Il codice dice quanto è grave. Bianco può aspettare. Verde poco grave. Giallo può peggiorare. Rosso pericolo di vita. Qui è verde.', luce: campo('codice', 'verde'), fatto: () => polso.scheda.codice === 'verde' },
         { testo: 'È caduto: il tipo di evento è Trauma.', luce: campo('tipo', 'Trauma'), fatto: () => polso.scheda.tipo === 'Trauma' },
@@ -155,7 +156,7 @@ export class Guida {
         { testo: 'Questa la gestisci tu. Io parlo poco. Rispondi.', inizio: pronta(petto.id), luce: squillo, libero: true, fatto: () => petto.tRisposta > 0 },
         { testo: 'Prima di tutto: dove. Poi scegli la posizione.', luce: () => ('indirizzo' in petto.flag ? campo('indirizzo', '0') : frase('dove')), libero: true, fatto: () => petto.scheda.indirizzo !== null || petto.stato === 'chiusa' },
         { testo: 'Codice e tipo di evento. Dolore forte al petto, suda, è pallido: quanto è grave?', luce: () => (petto.scheda.codice ? campo('tipo', 'Cardiaco') : campo('codice', 'rosso')), libero: true, fatto: () => !!(petto.scheda.codice && petto.scheda.tipo) || petto.stato === 'chiusa' },
-        { testo: 'Manda un\'ambulanza con il medico, la medicalizzata più vicina.', luce: () => vai('mappa', ...(I.mezzi.size ? ['[data-a=invia]'] : ['.mezzo[data-v="ALFA 1"]', '.mezzo[data-v="ALFA 2"]'])), libero: true, fatto: () => petto.mezzi.length > 0 || petto.stato === 'chiusa' },
+        { testo: 'Manda un\'ambulanza con il medico, la medicalizzata più vicina.', luce: () => vai('mappa', ...(I.mezzi.size ? ['[data-a=invia]'] : [`.mezzo[data-v="${medico()}"]`])), libero: true, fatto: () => petto.mezzi.length > 0 || petto.stato === 'chiusa' },
         { testo: 'Un\'altra linea! Il mezzo è partito: metti in attesa e senti chi è.', inizio: pronta(lampione.id), luce: ['.testa [data-a=attesa]', ...squillo], libero: true, fatto: () => lampione.tRisposta > 0 },
         { testo: 'Se non è un\'emergenza: verifica, classifica, chiudi. In fretta, ma con garbo.', luce: () => (lampione.scheda.tipo ? ['.testa [data-a=chiudi]'] : 'verificato' in lampione.flag ? campo('tipo', 'Non emergenza') : frase('tutto')), libero: true, fatto: chiuso(lampione) },
         { testo: 'Ora torna da Silvia: la sua linea è in attesa.', luce: ['.linea.attesa'], libero: true, fatto: () => petto.stato !== 'attesa' },

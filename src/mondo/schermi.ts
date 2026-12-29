@@ -70,7 +70,7 @@ export class Schermi {
   }
 
   private mappa(g: CanvasRenderingContext2D, w: number, h: number, t: Turno, a: number) {
-    disegnaMappa(g, w, h, t, { v: inquadra(w, h), px: 15, tempo: a, veloce: true, scelta: this.evento });
+    disegnaMappa(g, w, h, t, { v: inquadra(w, h, t.citta.vista), px: 15, tempo: a, veloce: true, scelta: this.evento });
   }
 
   private protocolli(g: CanvasRenderingContext2D, w: number, h: number, t: Turno) {
@@ -91,11 +91,11 @@ export class Schermi {
   private videowall(g: CanvasRenderingContext2D, w: number, h: number, t: Turno, a: number) {
     const mw = 860;
     g.fillStyle = '#0c1519'; g.fillRect(0, 0, w, h);
-    disegnaMappa(g, mw, h, t, { v: inquadra(mw, h), px: 13, tempo: a, veloce: true });
+    disegnaMappa(g, mw, h, t, { v: inquadra(mw, h, t.citta.vista), px: 13, tempo: a, veloce: true });
     g.fillStyle = '#132128'; g.fillRect(mw, 0, w - mw, h);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#f1f6f7'; g.font = `bold 128px ${F}`; g.fillText(orario(t.s.ora), mw + 40, 146);
-    g.fillStyle = '#8fa3ad'; g.font = `22px ${F}`; g.fillText('CENTRALE OPERATIVA  112 · VALDORO', mw + 44, 186);
+    g.fillStyle = '#8fa3ad'; g.font = `22px ${F}`; g.fillText('CENTRALE OPERATIVA  112 · PIEMONTE ORIENTALE', mw + 44, 186);
     const n = (s: string) => String(s);
     const dati: [string, string, string][] = [
       ['In linea', n(String(t.con('attiva', 'attesa').length)), '#3ecf7c'], ['In coda', n(String(t.con('squilla').length)), t.con('squilla').length ? '#ffae3d' : '#8fa3ad'],

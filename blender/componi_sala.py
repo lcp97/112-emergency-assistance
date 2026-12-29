@@ -37,7 +37,7 @@ SCR = Vector((-0.9, -1.6, 0))  # scrivania del giocatore
 OCCHI = Vector((-0.9, -2.42, 1.27))
 GRADI_PORTATILE = -48
 gruppi = {"L": [], "V": []}
-interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Plafoniere", "Cuffie", "Tazza", "Rgb", "Legende"}
+interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Plafoniere", "Cuffie", "Tazza", "Rgb", "Legende", "Bandiere", "Fischietto", "Barca", "Calendario", "Pagina"}
 
 
 def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False):
@@ -120,6 +120,10 @@ metti(G.cuffie, su(-1.20, 0.10), 30, "cuffie", unico=True)
 metti(G.lampada, su(1.22, 0.30), 150 - 180, "lampada", unico=True)
 metti(G.tazza, su(0.66, -0.27), -40, "tazza", unico=True)
 metti(G.sedia, (S.x, S.y - 0.80, 0), 0)
+# omaggio alla vela: fischietto fra i monitor, barca sul davanzale di mezzo, calendario fra due finestre
+metti(G.fischietto, su(0.335, 0.055), 205, "fischietto", unico=True)
+metti(G.barca, (-5.43, -0.62, 0.85), 8, "barca", unico=True)
+metti(G.calendario, (-5.492, -1.35, 1.62), 90, "calendario", unico=True)
 
 for i, (x, y, chi) in enumerate(((2.35, 1.35, True), (-3.75, 1.35, True), (2.55, -1.75, False))):
     metti(G.scrivania, (x, y, 0), gruppo="L")

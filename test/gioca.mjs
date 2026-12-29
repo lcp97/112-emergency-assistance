@@ -52,10 +52,12 @@ if (tocco) await p.touchscreen.tap(...m); else await p.mouse.click(...m);
 await f.waitForFunction(() => window.__112.I.posto === 'banco', null, { timeout: 5000 }).catch(() => problemi.push('il tocco sul monitor non apre la scheda'));
 await foto('03-banco-vuoto');
 await premi('[data-a=indietro]'); await pausa(800);
-// gioco sul portatile, interrotto dalla prima chiamata
+// gioco sul portatile, interrotto dalla prima chiamata; l'orologio rallenta perché gli scatti non mangino il tempo di gioco
+await velocita(0.2);
 await premi('#hud [data-a=apri][data-v=portatile]');
 await f.waitForFunction(() => window.__112.I.posto === 'pc'); await premi('[data-a=faro]');
-for (let i = 0; i < 24; i++) { // mira alla barca più vicina
+for (let i = 0; i < 60; i++) { // mira alla barca più vicina; almeno sei secondi, poi finché arriva il primo punto
+  if (i > 23 && await f.evaluate(() => window.__112.faro.punti > 0)) break;
   const q = await f.evaluate(() => { const r = window.__112.faro, c = r.tela.getBoundingClientRect(), x = r.barche.filter((y) => y.salva === 0).sort((a, d) => Math.hypot(a.x - 320, a.y - 180) - Math.hypot(d.x - 320, d.y - 180))[0]; return x && [c.left + x.x / 640 * c.width, c.top + x.y / 360 * c.height]; });
   if (q && q[1] > 0) { await p.mouse.move(...q); await p.mouse.down(); await p.mouse.up(); }
   if (i === 14) { await foto('04-faro'); await misura('faro'); }
@@ -71,6 +73,7 @@ if (await f.evaluate(() => window.__112.faro.stato) === 'gioco') problemi.push('
 await foto('05-squilla');
 await premi('[data-a=indietro]'); await pausa(700); await foto('06-sala-squilla');
 const sbagli = !!process.env.ERRORI, corretti = new Set();
+const mezzo = async (id) => { const x = `.mezzo[data-v="${id}"]`; if (!(await f.locator(x).filter({ visible: true }).count())) await premi('[data-a=tutti-mezzi]'); await premi(x); };
 const rispondi = async (id) => { if (!(await f.locator(`[data-a=scelta][data-v="${id}"]`).filter({ visible: true }).count())) await premi('[data-a=tel]').catch(() => {}); await premi(`[data-a=scelta][data-v="${id}"]`); };
 let fatte = new Set(), scatti = new Set(), giri = 0;
 const scatta = async (n) => { if (!scatti.has(n)) { scatti.add(n); await foto(n); await misura(n); } };
@@ -91,7 +94,7 @@ while (giri++ < 20000 && Date.now() - t0 < 400000) {
   if (q.posto === 'sala' && a.id === 'farmacia') { await scatta('07-telefonata-sala'); }
   if (q.parla > 0) { if (prova1) await scatta(`08-${a.id}-parla`); await premi('[data-a=salta]').catch(() => {}); continue; }
   if (a.serve === 'indirizzo') { corretti.add('indirizzo'); await scatta('19-indirizzo-sbagliato'); await premi('.striscia'); if (await f.locator('.mezzi [data-a=indirizzo]').count() === 0) await premi('.dato[data-v=posizione]'); await premi(`.mezzi [data-a=indirizzo][data-v="${c.indirizzi.findIndex((x) => x.ok)}"]`); continue; }
-  if (a.serve === 'trasporto') { corretti.add('trasporto'); await pannello('mappa'); const z = (await stato()).liberi.filter((x) => x.tipo !== 'AUTO').sort((x, y) => x.min - y.min)[0]; if (z) { await premi(`.mezzo[data-v="${z.id}"]`); await premi('[data-a=invia]'); } continue; }
+  if (a.serve === 'trasporto') { corretti.add('trasporto'); await pannello('mappa'); const z = (await stato()).liberi.filter((x) => x.tipo !== 'AUTO').sort((x, y) => x.min - y.min)[0]; if (z) { await mezzo(z.id); await premi('[data-a=invia]'); } continue; }
   if (sbagli && a.id === 'arresto' && !corretti.has('chiudi')) { corretti.add('chiudi'); await premi('.testa [data-a=chiudi]'); await scatta('20-conferma'); await premi('[data-a=no]'); if ((await stato()).attiva?.id !== 'arresto') problemi.push('chiusura affrettata non fermata'); continue; }
   if (sbagli && a.id === 'ictus' && a.mezzi.length && !corretti.has('richiama')) { corretti.add('richiama'); await pannello('mappa'); await premi('.mezzo.qui [data-a=richiama]'); await premi('[data-a=richiama-si]'); if ((await stato()).attiva?.mezzi.length) problemi.push('richiamo non riuscito'); continue; }
   if (c.genere === 'soccorso' && a.flag.includes('indirizzo') && !a.mezzi.length) {
@@ -103,7 +106,7 @@ while (giri++ < 20000 && Date.now() - t0 < 400000) {
     if (prova1 || a.id === 'incidente') await scatta(`10-${a.id}-scheda`);
     await pannello('mappa');
     const usati = [];
-    for (const r of sbagli && a.id === 'torace' ? [['AUTO']] : [...so.mezzi].sort((x, y) => x.length - y.length)) { const z = (await stato()).liberi.filter((x) => r.includes(x.tipo) && !usati.includes(x.id)).sort((x, y) => x.min - y.min)[0]; if (z) { usati.push(z.id); await premi(`.mezzo[data-v="${z.id}"]`); } }
+    for (const r of sbagli && a.id === 'torace' ? [['AUTO']] : [...so.mezzi].sort((x, y) => x.length - y.length)) { const z = (await stato()).liberi.filter((x) => r.includes(x.tipo) && !usati.includes(x.id)).sort((x, y) => x.min - y.min)[0]; if (z) { usati.push(z.id); await mezzo(z.id); } }
     if (prova1 || a.id === 'incidente') await scatta(`11-${a.id}-mezzi`);
     await premi('[data-a=invia]');
     if (!(await stato()).attiva?.mezzi.length) problemi.push(`${a.id}: invio non riuscito`);
@@ -130,7 +133,7 @@ const es = await f.evaluate(() => window.__112.turno.s.chiamate.map((c) => [c.id
 console.log(`\n== ${nome}${telaio ? ' in iframe sandbox' : ''}: ${Math.round((Date.now() - t0) / 1000)} s, faro ${faro}`);
 console.log(es.map((x) => x.join(' ')).join(', '));
 if (sbagli) { for (const x of ['indirizzo', 'trasporto', 'chiudi', 'richiama']) if (!corretti.has(x)) problemi.push('errore voluto non provato: ' + x); if (es.find((x) => x[0] === 'caduta')[1] >= 100) problemi.push('l\'indirizzo sbagliato non è costato nulla'); } else if (es.some((x) => x[2] !== 'bene')) problemi.push('casi non finiti bene');
-if (fatte.size !== 14) problemi.push(`risposte ${fatte.size}/14`);
+if (fatte.size !== 15) problemi.push(`risposte ${fatte.size}/15`);
 if (fuori.length) problemi.push('richieste esterne: ' + fuori);
 console.log('problemi:', [...new Set(problemi)].join('\n  ') || 'nessuno'); console.log('console:', [...new Set(errori)].join('\n  ') || 'pulita');
 await b.close(); s.chiudi();

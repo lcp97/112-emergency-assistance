@@ -22,7 +22,7 @@ const radio = (t: Turno) => t.s.log.map((l) => l.testo).join('\n');
   ok(a.linea === b.linea, '1: la linea si libera e si riusa'); ok(a.n === 1 && b.n === 2, '1: due eventi hanno numeri diversi');
   t.rispondi('convulsioni'); ok(a.n === 1 && a.linea !== b.linea, '1: il numero resta dopo il richiamo');
   t.compila('alcol', 'indirizzo', giusto(t, 'alcol')); t.compila('alcol', 'codice', 'giallo'); t.invia('alcol', ['BRAVO 2']);
-  ok(/BRAVO 2.*evento 2, Rocca Ventosa, codice giallo/.test(radio(t)), '1: la radio dice evento e luogo');
+  ok(/BRAVO 2.*evento 2, Domodossola, codice giallo/.test(radio(t)), '1: la radio dice evento e luogo');
 }
 { // 2. minuti veri
   const t = nuovo(); pronta(t, 'caduta', 'verde'); const s = t.stima(m(t, 'BRAVO 1'), t.ch('caduta'))!; t.invia('caduta', ['BRAVO 1']);
@@ -49,15 +49,15 @@ const radio = (t: Turno) => t.s.log.map((l) => l.testo).join('\n');
 { // 7. codice e indirizzo durante la missione
   const t = nuovo(), c = pronta(t, 'torace', 'verde'); t.invia('torace', ['ALFA 1']); const v = m(t, 'ALFA 1').vel; t.compila('torace', 'codice', 'rosso'); ok(m(t, 'ALFA 1').vel > v, '7: il codice cambia la velocità in corsa');
   t.compila('torace', 'codice', 'verde'); finche(t, () => c.tArrivo > 0); t.compila('torace', 'codice', 'rosso'); t.chiudi(); finche(t, () => !!c.esito); ok(voce(c, 'Codice').punti === 0, '7: correggere dopo l\'arrivo non dà punti');
-  const u = nuovo(), d = pronta(u, 'torace', 'verde'); u.invia('torace', ['ALFA 1']); finche(u, () => m(u, 'ALFA 1').stato === 'viaggio'); u.compila('torace', 'codice', 'rosso'); finche(u, () => d.tArrivo > 0); u.chiudi(); finche(u, () => !!d.esito);
+  const u = nuovo(), d = pronta(u, 'torace', 'verde'); u.invia('torace', ['ALFA 1']); finche(u, () => m(u, 'ALFA 1').fatto > 150); u.compila('torace', 'codice', 'rosso'); finche(u, () => d.tArrivo > 0); u.chiudi(); finche(u, () => !!d.esito);
   ok(voce(d, 'Codice').punti > 0 && voce(d, 'Codice').punti < 10, '7: correggere in corsa dà punti parziali');
   const w = nuovo(), e = pronta(w, 'torace', 'rosso', 1); w.chiudi(); finche(w, () => !!e.esito); ok(voce(e, 'Localizzazione').punti === 0, '7: indirizzo sbagliato senza invio vale zero');
   const z = nuovo(), g = pronta(z, 'torace', 'rosso'); z.invia('torace', ['ALFA 1']); finche(z, () => g.tArrivo > 0); z.compila('torace', 'indirizzo', 1); ok(g.scheda.indirizzo === giusto(z, 'torace'), '7: dopo l\'arrivo la posizione è fissata');
 }
-for (const id of ['torace', 'anafilassi']) { // 8. automedica
-  const t = nuovo(), c = pronta(t, id); t.invia(id, ['MIKE 1']); finche(t, () => c.tArrivo > 0); ok(t.aspetta(c) === 'trasporto' && /automedica non trasporta/.test(radio(t)), `8 ${id}: l'automedica chiede un'ambulanza`);
+for (const [id, auto] of [['torace', 'MIKE 2'], ['anafilassi', 'MIKE 3']]) { // 8. automedica
+  const t = nuovo(), c = pronta(t, id); t.invia(id, [auto]); finche(t, () => c.tArrivo > 0); ok(t.aspetta(c) === 'trasporto' && /automedica non trasporta/.test(radio(t)), `8 ${id}: l'automedica chiede un'ambulanza`);
   t.chiudi(); finche(t, () => !!c.esito); ok(voce(c, 'Mezzi ed enti').punti <= 10 && c.esito!.livello !== 'bene' && /non trasporta/.test(voce(c, 'Mezzi ed enti').nota), `8 ${id}: da sola non basta`);
-  const u = nuovo(), d = pronta(u, id); u.invia(id, ['MIKE 1', 'BRAVO 1']); finche(u, () => d.tArrivo > 0); u.chiudi(); finche(u, () => !!d.esito); ok(voce(d, 'Mezzi ed enti').punti === 20, `8 ${id}: automedica e ambulanza vanno bene`);
+  const u = nuovo(), d = pronta(u, id); u.invia(id, [auto, 'BRAVO 1']); finche(u, () => d.tArrivo > 0); u.chiudi(); finche(u, () => !!d.esito); ok(voce(d, 'Mezzi ed enti').punti === 20, `8 ${id}: automedica e ambulanza vanno bene`);
 }
 { // 9. un paziente, una sola ambulanza che trasporta
   const t = nuovo(), c = pronta(t, 'arresto'); t.invia('arresto', ['ALFA 1', 'BRAVO 1']); let insieme = 0; finche(t, () => { insieme = Math.max(insieme, t.s.mezzi.filter((x) => x.stato === 'trasporto' || x.stato === 'ospedale').length); return c.trasportati > 0 && ['ALFA 1', 'BRAVO 1'].every((x) => m(t, x).stato === 'libero'); });
@@ -65,8 +65,8 @@ for (const id of ['torace', 'anafilassi']) { // 8. automedica
   const u = nuovo(), d = pronta(u, 'incidente'); u.invia('incidente', ['BRAVO 3', 'ELI 1']); finche(u, () => d.trasportati === 2); ok(d.trasportati === 2, '9: due feriti, due trasporti');
 }
 { // 10. elisoccorso
-  const t = nuovo(), c = pronta(t, 'incidente'); t.invia('incidente', ['ELI 1']); finche(t, () => m(t, 'ELI 1').stato === 'trasporto'); ok(c.trasportati === 1 && m(t, 'ELI 1').vel === 1.7, '10: trasporta a velocità di volo');
-  t.invia('incidente', ['BRAVO 3']); finche(t, () => m(t, 'ELI 1').stato === 'ospedale'); ok(m(t, 'ELI 1').pos[0] === citta.nodi.sanluca[0], '10: arriva in ospedale');
+  const t = nuovo(), c = pronta(t, 'incidente'); t.invia('incidente', ['ELI 1']); finche(t, () => m(t, 'ELI 1').stato === 'trasporto'); ok(c.trasportati === 1 && m(t, 'ELI 1').vel === 0.61, '10: trasporta a velocità di volo');
+  t.invia('incidente', ['BRAVO 3']); finche(t, () => m(t, 'ELI 1').stato === 'ospedale'); ok(m(t, 'ELI 1').pos[0] === citta.luoghi['h-Novara'][0], '10: arriva in ospedale');
 }
 { // 11. il tempo rallenta quando serve una decisione
   const t = nuovo(), c = pronta(t, 'torace'); t.chiudi(); t.avanza(0.1); ok(t.ritmo() === RITMO.decisione && /Evento 1: nessun mezzo assegnato/.test(radio(t)), '11: rallenta e avvisa');

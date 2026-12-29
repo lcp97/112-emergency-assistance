@@ -8,13 +8,14 @@ import { Materiali, type Luci } from './materiali.ts';
 import { Rgb } from './rgb.ts';
 import { Esterno } from './esterno.ts';
 import { Regia } from './camera.ts';
+import { fasciaTazza, paginaCalendario } from './vela.ts';
 import { LAYER_PROTAGONISTA, Protagonista } from './persona.ts';
 
 export type Qualita = 'alta' | 'leggera';
 export const NOMI_SCHERMI = ['scheda', 'mappa', 'protocolli', 'portatile', 'videowall', 'centralino', 'telefono'] as const;
 export type NomeSchermo = (typeof NOMI_SCHERMI)[number];
 export type Bersaglio = { tipo: 'schermo'; nome: NomeSchermo } | { tipo: 'linea'; n: number } | { tipo: 'tasto'; nome: string }
-  | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' };
+  | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'barca' } | { tipo: 'calendario' };
 
 export class Scena {
   renderer: THREE.WebGLRenderer;
@@ -159,11 +160,18 @@ export class Scena {
         k.customProgramCacheKey = mat.dai('tasto', true).customProgramCacheKey;
         m.material = k;
         this.tasti.set(ruolo, k);
+      } else if (ruolo === 'Bandiere' || ruolo === 'Pagina') {
+        const base = mat.dai(orig.name, true, orig), k = base.clone(), t = new THREE.CanvasTexture(ruolo === 'Pagina' ? paginaCalendario() : fasciaTazza());
+        k.onBeforeCompile = base.onBeforeCompile;
+        k.customProgramCacheKey = () => base.customProgramCacheKey() + ruolo;
+        t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = aniso;
+        k.map = t; k.color.set(0xffffff);
+        m.material = k;
       } else if (m.geometry.hasAttribute('color')) m.material = mat.dai(orig.name, true, orig);
       else if (m.geometry.hasAttribute('uv1')) m.material = mat.dai(orig.name, false);
       else m.material = spente;
       if (/^Fisso/.test(nome)) { m.receiveShadow = true; m.castShadow = nome === 'FissoV'; }
-      if (nome.startsWith('tazza') || nome.startsWith('cuffie')) { m.castShadow = true; m.receiveShadow = true; }
+      if (nome.startsWith('tazza') || nome.startsWith('cuffie') || nome.startsWith('fischietto')) { m.castShadow = true; m.receiveShadow = true; }
       m.matrixAutoUpdate = false;
       m.updateMatrix();
     });
@@ -246,6 +254,9 @@ export class Scena {
     agg('lampada_Luce', { tipo: 'lampada' }, 0.1);
     agg('cuffie_Cuffie', { tipo: 'cuffie' }, 0.01);
     agg('tazza_Tazza', { tipo: 'tazza' }, 0.02);
+    agg('fischietto_Fischietto', { tipo: 'fischietto' }, 0.03);
+    agg('barca_Barca', { tipo: 'barca' }, 0.1);
+    agg('calendario_Pagina', { tipo: 'calendario' }, 0.05);
   }
 
   /** Cosa c'è sotto un punto dello schermo (coordinate CSS). */
@@ -275,6 +286,20 @@ export class Scena {
     if (!s) { dopo(); return; }
     this.regia.versoSchermo(new THREE.Vector3().fromArray(s.c), new THREE.Vector3().fromArray(s.n), s.w, s.h, dopo);
   }
+
+  /** Il calendario si guarda da vicino: un tocco, o qualche secondo, e si torna seduti. */
+  vicino = false;
+  private ritorno: ReturnType<typeof setTimeout> | undefined;
+  avvicina() {
+    const n = this.nodi.get('calendario_Pagina');
+    if (!n || this.regia.vista !== 'libera') return;
+    const c = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
+    this.vicino = true;
+    this.regia.versoSchermo(c, new THREE.Vector3(1, 0, 0), 0.42, 0.62, () => {});
+    clearTimeout(this.ritorno);
+    this.ritorno = setTimeout(() => this.lontano(), 9000);
+  }
+  lontano() { clearTimeout(this.ritorno); if (this.vicino) { this.vicino = false; this.regia.torna(); } }
 
   accendi(si: boolean) {
     this.accesa = si;

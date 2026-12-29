@@ -4,10 +4,11 @@ import { valoreCodice, valorePosizione, valuta } from './valuta.ts';
 
 /** Il turno va dalle 22:00 alle 06:00. L'ora è in secondi dall'inizio del turno. */
 export const DURATA = 8 * 3600;
-export const VERSIONE = 2;
+export const VERSIONE = 3;
 // Quanto corre l'orologio rispetto al tempo reale.
 export const RITMO = { libero: 40, chiamata: 3, persa: 10, accompagna: 12, decisione: 4 };
-// Velocità medie su strada (unità mappa al secondo, 1 unità = 25 m): 32 km/h in linea d'aria con sirena, 24 senza.
+// Velocità medie in unità da 100 m al secondo: 54 km/h con sirena, 43 senza, 220 in volo.
+const SIRENA = 0.15, NORMALE = 0.12, VOLO = 0.61, IN_CITTA = 0.55; // in città si va più piano
 const PARTENZA = 120, IN_MOTO = 30, ELICOTTERO = 300, SUL_POSTO = 900, IN_OSPEDALE = 600;
 export const NOMI_ENTE: Record<Ente, string> = { FFO: "Forze dell'ordine", VVF: 'Vigili del fuoco', GM: 'Guardia medica 116117' };
 
@@ -55,7 +56,7 @@ export class Turno {
         missione: { t: 0, codice: 0, posizione: 0 }, esito: null,
       })),
       mezzi: citta.mezzi.map((m) => ({
-        ...m, stato: 'libero', pos: [...citta.nodi[m.nodo]] as Punto, via: [], fatto: 0, t: 0, vel: 0, evento: '',
+        ...m, stato: 'libero', pos: [...citta.luoghi[m.nodo]] as Punto, via: [], fatto: 0, t: 0, vel: 0, evento: '',
       })),
     };
   }
@@ -90,8 +91,7 @@ export class Turno {
 
   comune(p: Punto): string {
     const d = (q: Punto) => Math.hypot(q[0] - p[0], q[1] - p[1]);
-    const n = [...this.citta.comuni].sort((a, b) => d(a.pos) - d(b.pos))[0].nome;
-    return n === 'VALDORO' ? 'Valdoro' : n;
+    return [...this.citta.comuni].sort((a, b) => d(a.pos) - d(b.pos))[0].nome;
   }
   luogo(c: Chiamata): string { const d = this.destinazione(c); return d ? this.comune(d) : 'da localizzare'; }
   nome(c: Chiamata): string { return c.n ? `Evento ${c.n}` : `Linea ${c.linea}`; }
@@ -128,7 +128,8 @@ export class Turno {
   stima(m: Mezzo, c: Chiamata): number | null {
     const d = this.destinazione(c);
     if (!d) return null;
-    return (this.avvio(m) + Strade.lunghezza(this.via(m, d)) / this.velocita(m, c.scheda.codice || 'giallo')) / 60;
+    const via = this.via(m, d);
+    return (this.avvio(m) + Strade.lunghezza(via) / this.velocita(m, c.scheda.codice || 'giallo', via)) / 60;
   }
   /** Minuti che mancano davvero all'arrivo di un mezzo già inviato. */
   mancano(m: Mezzo): number | null {
@@ -145,7 +146,13 @@ export class Turno {
     return '';
   }
 
-  private velocita(m: Mezzo, cod: Codice | '') { return m.tipo === 'ELI' ? 1.7 : cod === 'rosso' || cod === 'giallo' ? 0.36 : 0.27; }
+  /** L'ospedale adatto più vicino. Il reparto specialistico serve al paziente più grave, il primo a partire. */
+  private ospedale(m: Mezzo, c: Chiamata) {
+    const cura = c.trasportati > 1 ? 'ps' : this.caso(c.id).cura ?? 'ps';
+    const km = (o: Citta['ospedali'][number]) => Strade.lunghezza(this.via(m, this.citta.luoghi[o.nodo]));
+    return this.citta.ospedali.filter((o) => o.cure.includes(cura)).sort((a, b) => km(a) - km(b))[0];
+  }
+  private velocita(m: Mezzo, cod: Codice | '', via: Punto[]) { return m.tipo === 'ELI' ? VOLO : (cod === 'rosso' || cod === 'giallo' ? SIRENA : NORMALE) * (Strade.lunghezza(via) < 40 ? IN_CITTA : 1); }
   private via(m: Mezzo, d: Punto): Punto[] { return m.tipo === 'ELI' ? [[...m.pos] as Punto, d] : this.strade.percorso(m.pos, d); }
 
   ritmo(): number {
@@ -274,10 +281,9 @@ export class Turno {
     if (campo !== 'indirizzo' && campo !== 'codice') return;
     const strada = this.assegnati(c).filter((m) => IN_STRADA.includes(m.stato));
     for (const m of strada) {
-      m.vel = this.velocita(m, c.scheda.codice);
+      if (campo === 'indirizzo') { m.via = this.via(m, this.destinazione(c)!); m.fatto = 0; }
+      m.vel = this.velocita(m, c.scheda.codice, m.via);
       if (campo === 'codice') continue;
-      m.via = this.via(m, this.destinazione(c)!);
-      m.fatto = 0;
       if (m.stato === 'cerca') m.stato = 'viaggio';
     }
     if (strada.length) this.radio(`${strada.map((m) => m.id).join(', ')}: ricevuto, evento ${c.n} ora ${campo === 'codice' ? `in codice ${v}` : `a ${this.luogo(c)}`}.`, 'verde');
@@ -296,7 +302,8 @@ export class Turno {
       if (this.puoPartire(m, c, sposta)) { esclusi.push(mid); continue; }
       const t = this.avvio(m), altro = m.evento && m.evento !== id ? this.ch(m.evento) : null;
       if (altro) this.togli(m, altro, `${mid} spostato all'evento ${c.n}`);
-      Object.assign(m, { evento: id, stato: 'partenza', t, via: this.via(m, d), fatto: 0, vel: this.velocita(m, c.scheda.codice) });
+      const via = this.via(m, d);
+      Object.assign(m, { evento: id, stato: 'partenza', t, via, fatto: 0, vel: this.velocita(m, c.scheda.codice, via) });
       if (!c.mezzi.includes(mid)) c.mezzi.push(mid);
       partiti.push(mid);
     }
@@ -324,8 +331,9 @@ export class Turno {
   }
 
   private rientra(m: Mezzo) {
-    const base = this.citta.nodi[m.nodo];
-    Object.assign(m, { evento: '', stato: 'rientro', t: 0, fatto: 0, vel: this.velocita(m, 'verde'), via: this.via(m, base) });
+    const base = this.citta.luoghi[m.nodo];
+    const via = this.via(m, base);
+    Object.assign(m, { evento: '', stato: 'rientro', t: 0, fatto: 0, vel: this.velocita(m, 'verde', via), via });
     if (Math.hypot(m.pos[0] - base[0], m.pos[1] - base[1]) < 1) { m.stato = 'libero'; m.pos = [...base] as Punto; }
   }
 
@@ -422,7 +430,7 @@ export class Turno {
       if (m.fatto < Strade.lunghezza(m.via)) return;
       if (m.stato === 'viaggio') this.arriva(m, c!);
       else if (m.stato === 'trasporto') { m.stato = 'ospedale'; m.t = IN_OSPEDALE; }
-      else { m.stato = 'libero'; m.pos = [...this.citta.nodi[m.nodo]] as Punto; }
+      else { m.stato = 'libero'; m.pos = [...this.citta.luoghi[m.nodo]] as Punto; }
     } else if (m.stato === 'cerca') {
       m.t -= passo;
       if (m.t <= 0) {
@@ -441,8 +449,10 @@ export class Turno {
       const meglio = this.assegnati(c!).filter((x) => x !== m && x.stato === 'posto' && PRIORITA.indexOf(x.tipo) > PRIORITA.indexOf(m.tipo)).length;
       if (m.tipo === 'AUTO' || restano - meglio <= 0) { this.rientra(m); return; }
       c!.trasportati++;
-      Object.assign(m, { stato: 'trasporto', fatto: 0, vel: this.velocita(m, c!.scheda.codice), via: this.via(m, this.citta.nodi.sanluca) });
-      this.radio(`${m.id}: evento ${c!.n}, paziente a bordo, trasporto al San Luca.`, '');
+      const osp = this.ospedale(m, c!);
+      const via = this.via(m, this.citta.luoghi[osp.nodo]);
+      Object.assign(m, { stato: 'trasporto', fatto: 0, vel: this.velocita(m, c!.scheda.codice, via), via });
+      this.radio(`${m.id}: evento ${c!.n}, paziente a bordo, trasporto all'ospedale di ${osp.breve}.`, '');
       if (c!.trasportati < this.trasporti(c!)) return;
       for (const x of this.assegnati(c!)) {
         if (!IN_STRADA.includes(x.stato)) continue;

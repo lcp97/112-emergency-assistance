@@ -1,7 +1,8 @@
 # Prove
 
 ```sh
-npm test                                            # regole (un controllo per difetto) e quattro notti simulate
+npm test                                            # vie e mappa contro OpenStreetMap, regole, quattro notti simulate
+LENTO=90 node test/guida.mjs dist cartella_foto verticale webkit   # la stessa prova su una macchina lenta: 90 ms di attesa in più a ogni fotogramma
 node test/interazioni.mjs dist cartella_foto pc     # un controllo per ogni difetto delle interazioni, con tocchi veri
 node test/guida.mjs dist cartella_foto verticale webkit   # Notte guidata: tocca solo il riquadro illuminato
 node test/risposte.mjs dist                         # tutte le risposte visibili senza scorrere
@@ -18,7 +19,7 @@ ERRORI=1 node test/gioca.mjs dist cartella_foto pc  # la stessa notte con errori
 
 Le prove nel browser richiedono `playwright` e Chrome; `webkit` è il motore di Safari. Vanno lanciate da una cartella dove `playwright` è installato, con `casi.json` copiato accanto agli script.
 
-`gioca.mjs` apre il gioco, si guarda intorno, tocca un monitor, gioca a Guardafaro, risponde alle 14 chiamate, compila schede, invia mezzi e legge il rapporto. Usa solo pulsanti e coordinate, come una persona. Controlla anche che i testi siano di almeno 16 px, i pulsanti di almeno 44 px, che nulla sia tagliato e che nessuna richiesta vada fuori dal sito.
+`gioca.mjs` apre il gioco, si guarda intorno, tocca un monitor, gioca a Guardafaro, risponde alle 15 chiamate, compila schede, invia mezzi e legge il rapporto. Usa solo pulsanti e coordinate, come una persona. Controlla anche che i testi siano di almeno 16 px, i pulsanti di almeno 44 px, che nulla sia tagliato e che nessuna richiesta vada fuori dal sito.
 
 ## Difetti corretti e dove si controllano
 
