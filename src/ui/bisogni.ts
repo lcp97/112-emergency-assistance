@@ -41,7 +41,7 @@ export class Palpebre {
     this.chiuse += (v - this.chiuse) * (1 - Math.exp(-dt * (dorme ? 2.4 : v < this.chiuse ? 6 : 14)));
     if (this.chiuse < 0.004) { this.chiuse = 0; this.el.hidden = true; return; }
     this.el.hidden = false;
-    this.el.classList.toggle('dorme', dorme);
+    this.el.classList.toggle('dorme', dorme || (this.chiuse > 0.12 && this.el.classList.contains('dorme'))); // l'ultimo tocco non deve cadere sulla sala
     const q = Math.round(this.chiuse * 500) / 500;
     if (q !== this.scritta) { this.scritta = q; this.el.style.setProperty('--c', String(q)); }
     const p = this.el.lastElementChild!;
