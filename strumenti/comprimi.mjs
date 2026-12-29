@@ -19,9 +19,10 @@ for (const n of r.listNodes()) {
     if (/_(Bandiere|Pagina)$/.test(nome)) continue;
     const mat = p.getMaterial()?.getName() ?? '';
     // Le UV servono solo dove c'è una texture
-    if (nome !== 'FissoL' && !/schermo|legenda|led|rovere|pannello|tessuto|pelle_nera/.test(mat) && !p.getMaterial()?.getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null);
+    if (nome !== 'FissoL' && !/schermo|legenda|tinte|rovere|pannello|tessuto_sedia|carta|vernice|piano/.test(mat) && !p.getMaterial()?.getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null);
   }
 }
+for (const m of r.listMaterials()) { m.setNormalTexture(null); m.setMetallicRoughnessTexture(null); m.setOcclusionTexture(null); m.setEmissiveTexture(null); } // resta solo il colore
 await doc.transform(dedup({ keepUniqueNames: true }), weld(), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 16, quantizationVolume: 'mesh' }), prune({ keepAttributes: true }));
 for (const n of r.listNodes()) if (n.getMesh()) for (const p of n.getMesh().listPrimitives()) console.log(n.getName().padEnd(24), (p.getMaterial()?.getName() ?? '').padEnd(28), p.getAttribute('POSITION').getCount(), p.listSemantics().join(' '));
 await io.write(process.argv[3], doc);

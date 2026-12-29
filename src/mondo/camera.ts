@@ -4,7 +4,7 @@ import * as THREE from 'three';
  * Telecamera della prima persona. È separata dal protagonista (vedi persona.ts): segue un punto "occhi",
  * così in futuro basterà un'altra modalità per passare alla terza persona.
  */
-export type Vista = 'libera' | 'schermo' | 'terza';
+export type Vista = 'libera' | 'schermo' | 'terza' | 'cammino';
 
 export class Regia {
   camera = new THREE.PerspectiveCamera(60, 1, 0.03, 120);
@@ -98,6 +98,7 @@ export class Regia {
 
   torna() {
     if (this.vista === 'libera') return;
+    this.via = null;
     this.vista = 'libera';
     this.vai(null);
   }
@@ -112,9 +113,56 @@ export class Regia {
     this.vai(null);
   }
 
+  private via: { c: THREE.CatmullRomCurve3; q0: THREE.Quaternion; q1: THREE.Quaternion; f0: number; f1: number; t: number; sec: number; passi: number; fine: () => void; passo?: () => void } | null = null;
+  private cala = 0;
+  /** Cammina da sola lungo `via` fino a `arrivo`, poi guarda `guarda`. */
+  cammina(via: THREE.Vector3[], arrivo: THREE.Vector3, guarda: THREE.Vector3, fine: () => void, passo?: () => void, velocita = 1.9, stretto = true) {
+    const c = new THREE.CatmullRomCurve3([this.camera.position.clone(), ...via, arrivo], false, 'centripetal');
+    const q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(arrivo, guarda, new THREE.Vector3(0, 1, 0)));
+    this.via = { c, q0: this.camera.quaternion.clone(), q1, f0: this.camera.fov, f1: stretto ? Math.max(44, Math.min(this.fovLibero() * 0.8, 62)) : this.fovLibero(), t: 0, sec: this.movimentoRidotto ? 0.05 : Math.max(1.4, c.getLength() / velocita + 0.5), passi: 0, fine, passo };
+    this.andata = via;
+    this.vista = 'cammino';
+    this.k = 1;
+  }
+  private andata: THREE.Vector3[] = [];
+  /** Dal punto in cui si è fino alla sedia. */
+  siediti(diCorsa: boolean, fine: () => void) {
+    const io = this.camera.position, d = (p: THREE.Vector3) => p.distanceTo(this.occhi);
+    this.imb = this.mi = 0; this.bec = this.mb = -0.1; this.vi = this.vb = 0;
+    const via = this.andata.filter((p) => d(p) < d(io) - 0.4).reverse(), a = new THREE.Vector3(), q = new THREE.Quaternion();
+    this.posa(a, q);
+    this.cammina(via, a, a.clone().add(new THREE.Vector3(0, 0, -1).applyQuaternion(q)), () => { this.vista = 'libera'; fine(); }, undefined, diCorsa ? 3.6 : 2.2, false);
+  }
+  private procedi(dt: number) {
+    const v = this.via!;
+    v.t = Math.min(1, v.t + dt / v.sec);
+    const e = v.t < 0.5 ? 2 * v.t * v.t : 1 - (-2 * v.t + 2) ** 2 / 2, p = this.camera.position, q = this.camera.quaternion;
+    v.c.getPointAt(e, p);
+    const l = v.c.getLength(), metri = e * l, vel = Math.min(1, Math.min(e, 1 - e) * l * 1.5);
+    p.y += Math.abs(Math.sin((metri * Math.PI) / 0.72)) * 0.022 * vel;
+    if (Math.floor(metri / 0.72) > v.passi && e < 0.98) { v.passi = Math.floor(metri / 0.72); v.passo?.(); }
+    const avanti = v.c.getPointAt(Math.min(1, e + 0.9 / l)).sub(v.c.getPointAt(Math.max(0, Math.min(1, e + 0.9 / l) - 0.02)));
+    avanti.y = -0.12 * Math.hypot(avanti.x, avanti.z);
+    q.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), avanti, new THREE.Vector3(0, 1, 0)));
+    const s = THREE.MathUtils.smoothstep;
+    if (e < 0.4) q.copy(v.q0.clone().slerp(q, s(e, 0, 0.4)));
+    if (e > 0.55) q.slerp(v.q1, s(e, 0.55, 1));
+    this.camera.fov = THREE.MathUtils.lerp(v.f0, v.f1, e);
+    this.camera.updateProjectionMatrix();
+    if (v.t >= 1) { this.via = null; q.copy(v.q1); v.fine(); }
+  }
+  /** Testa che cade dal sonno (0-1) e gambe che non stanno ferme (0-1): solo in prima persona, da seduti. */
+  corpo(sonno: number, fretta: number, t: number, dt: number) {
+    this.cala += (sonno - this.cala) * (1 - Math.exp(-dt * (sonno > this.cala ? 1.6 : 7)));
+    if (this.vista !== 'libera' || this.movimentoRidotto) return;
+    if (this.cala > 0.001) { this.camera.rotateX(-this.cala * 0.42); this.camera.rotateZ(this.cala * 0.09); this.camera.position.y -= this.cala * 0.07; }
+    if (fretta > 0) { this.camera.position.x += Math.sin(t * 13) * 0.0022 * fretta * Math.max(0, Math.sin(t * 0.9)); this.camera.position.y += Math.sin(t * 26) * 0.0012 * fretta * Math.max(0, Math.sin(t * 0.9)); }
+  }
+
   get ferma() { return this.k >= 1 && !this.trascina && Math.abs(this.vi) + Math.abs(this.vb) < 1e-5 && Math.abs(this.imb - this.mi) + Math.abs(this.bec - this.mb) < 1e-5; }
 
   applica(dt: number) {
+    if (this.vista === 'cammino') { if (this.via) this.procedi(dt); return; }
     if (!this.trascina) { // inerzia
       this.imb += this.vi; this.bec += this.vb;
       const s = Math.exp(-dt * 9);

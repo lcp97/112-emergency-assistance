@@ -1,24 +1,32 @@
-"""Scarica da Poly Haven (licenza CC0) le texture e i modelli usati dal gioco.
+"""Scarica da Poly Haven e ambientCG (licenza CC0) le texture e i modelli usati dal gioco.
 
 Uso: python3 strumenti/scarica_asset.py   (i file già presenti vengono saltati)
 """
+import io
 import json
 import os
 import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 TEXTURE = {  # id Poly Haven -> nome nel gioco
-    "dirty_carpet": "moquette",
     "white_oak_veneer": "rovere",
-    "painted_plaster_wall": "intonaco",
-    "velour_velvet": "pannello",
-    "concrete_wall_008": "cemento",
+}
+AMBIENTCG = {  # id ambientCG -> nome nel gioco
+    "Carpet012": "moquette", "Fabric030": "pannello", "Fabric061": "sedia", "Plaster001": "intonaco", "Fingerprints002": "impronte",
 }
 MODELLI = [
-    "office_notepads", "stationery_supplies", "wall_clock",
-    "binder_notebook", "korean_fire_extinguisher_01",
+    "stationery_supplies", "wall_clock", "binder_notebook", "korean_fire_extinguisher_01",
+    "potted_plant_02", "potted_plant_04", "food_apple_01", "clipboard",
 ]
+FONT = {  # scritte, licenza OFL o Apache: servono solo a disegnare fogli e lavagna (strumenti/disegna_texture.py)
+    "B612.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/b612/B612-Regular.ttf",
+    "B612-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/b612/B612-Bold.ttf",
+    "Caveat.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/Caveat%5Bwght%5D.ttf",
+    "Kalam.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kalam/Kalam-Regular.ttf",
+    "PermanentMarker.ttf": "https://raw.githubusercontent.com/google/fonts/main/apache/permanentmarker/PermanentMarker-Regular.ttf",
+}
 
 
 def leggi(url):
@@ -33,6 +41,22 @@ def salva(url, destinazione):
     dati = leggi(url)
     with open(destinazione, "wb") as f:
         f.write(dati)
+    return len(dati)
+
+
+def ambientcg(voce):
+    """Archivio da 1K: tiene colore, normali (OpenGL) e ruvidità."""
+    pid, nome = voce
+    mappe = {"Color": "col", "NormalGL": "nor", "Roughness": "ruv"}
+    if all(os.path.exists(f"{BASE}/texture/{nome}_{x}.jpg") for x in ("ruv",)):
+        return 0
+    dati = leggi(f"https://ambientcg.com/get?file={pid}_1K-JPG.zip")
+    with zipfile.ZipFile(io.BytesIO(dati)) as z:
+        for n in z.namelist():
+            for m, s in mappe.items():
+                if n == f"{pid}_1K-JPG_{m}.jpg":
+                    with open(f"{BASE}/texture/{nome}_{s}.jpg", "wb") as f:
+                        f.write(z.read(n))
     return len(dati)
 
 
@@ -51,8 +75,9 @@ def main():
         for rel, info in g["include"].items():
             assert ".." not in rel and not rel.startswith("/")
             lavori.append((info["url"], f"{BASE}/modelli/polyhaven/{pid}/{rel}"))
+    lavori += [(u, f"{BASE}/font/{n}") for n, u in FONT.items()]
     with ThreadPoolExecutor(8) as ex:
-        totale = sum(ex.map(lambda a: salva(*a), lavori))
+        totale = sum(ex.map(lambda a: salva(*a), lavori)) + sum(ex.map(ambientcg, AMBIENTCG.items()))
     print(len(lavori), "file,", round(totale / 1e6, 1), "MB scaricati")
 
 

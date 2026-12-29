@@ -1,5 +1,8 @@
 import type { Chiamata, Codice, Ente, Mezzo } from '../gioco/tipi.ts';
 import { NOMI_ENTE, orario, type Segnale, type Turno } from '../gioco/turno.ts';
+import { BISOGNI, PAUSE } from '../gioco/bisogni.ts';
+import { Pause } from '../mondo/pause.ts';
+import { Palpebre, barre, barrette, riassunto } from './bisogni.ts';
 import type { Audio112 } from '../audio.ts';
 import type { Bersaglio, NomeSchermo, Qualita, Scena } from '../mondo/scena.ts';
 import { scrivi } from '../salva.ts';
@@ -9,7 +12,7 @@ import type { Guida } from './guida.ts';
 import type { Faro } from './faro.ts';
 import { ICO } from './icone.ts';
 
-export interface Opzioni { qualita: Qualita | 'auto'; volume: number; voce: boolean; sensibilita: number; mouse: boolean }
+export interface Opzioni { qualita: Qualita | 'auto'; volume: number; voce: boolean; sensibilita: number; mouse: boolean; bisogni: boolean }
 export interface Protocollo { id: string; titolo: string; righe: string[] }
 type Posto = 'menu' | 'sala' | 'banco' | 'pc' | 'rapporto';
 type Scheda = 'scheda' | 'mappa' | 'protocolli';
@@ -35,10 +38,14 @@ export class Interfaccia {
   guida: Guida | null = null;
   guidaCapitolo = -1; // capitolo da riprendere, -1 nessuno
   guidaFatta = false;
+  /** Pause caffè e bagno: la telecamera si alza e va da sola. */
+  pause: Pause;
+  private palpebre: Palpebre;
   private mezziDi = '';
   private tuttiCampi = '';
   private targhe: Targa[] = [];
   private vistaMezzi = '';
+  private russata = 0;
   private tuttiMezzi = false;
   passa = false;
   cuffie = true;
@@ -71,7 +78,7 @@ export class Interfaccia {
     this.azioniGioco = d.azioni;
     this.fatte = new Set(d.fatte);
     radice.innerHTML = `
-      <div id="hud" hidden><header class="barra"></header><div class="avvisi" role="status" aria-live="polite"></div>
+      <div id="hud" hidden><header class="barra"></header><div class="bisogni" role="group" aria-label="Come stai"></div><div class="avvisi" role="status" aria-live="polite"></div>
         <div class="basso"><p class="consiglio" hidden></p><section class="telefonata" aria-label="Telefonata" hidden></section><nav class="rapidi" aria-label="Postazione"></nav></div></div>
       <div id="banco" hidden><header class="barra"></header><div class="corpo">
         <section class="telefonata" aria-label="Telefonata"></section>
@@ -79,15 +86,22 @@ export class Interfaccia {
         <section class="colonna conmappa c2" aria-label="Mappa e mezzi"><nav class="schede"></nav><div class="contesto"></div><div class="mappa"><canvas></canvas></div><div class="mezzi"></div><div class="invio"></div><div class="pannello p-prot"></div></section>
       </div></div>
       <div id="pc" hidden><header class="barra"></header><div class="campo-gioco"></div></div>
-      <div id="menu" class="velo"></div><div id="aiuto" class="velo" hidden></div><div id="opzioni" class="velo" hidden></div><div id="rapporto" class="velo" hidden></div>
+      <div id="buio"></div><div id="menu" class="velo"></div><div id="aiuto" class="velo" hidden></div><div id="opzioni" class="velo" hidden></div><div id="rapporto" class="velo" hidden></div>
       <div id="caduto"><p>La grafica si è interrotta. Sto ripristinando la sala: la partita è salva.</p></div>`;
     const q = (s: string) => radice.querySelector<HTMLElement>(s)!;
     this.el = {
-      hud: q('#hud'), hudBarra: q('#hud .barra'), avvisi: q('.avvisi'), consiglio: q('.consiglio'), hudTel: q('#hud .telefonata'), rapidi: q('.rapidi'),
+      hud: q('#hud'), hudBarra: q('#hud .barra'), avvisi: q('.avvisi'), bisogni: q('.bisogni'), buio: q('#buio'), consiglio: q('.consiglio'), hudTel: q('#hud .telefonata'), rapidi: q('.rapidi'),
       banco: q('#banco'), bancoBarra: q('#banco .barra'), corpo: q('.corpo'), bancoTel: q('#banco .telefonata'), c1: q('.c1'), c2: q('.c2'), aiuto: q('#aiuto'), x1: q('.c1 .contesto'), x2: q('.c2 .contesto'), s1: q('.c1 .schede'), s2: q('.c2 .schede'),
       pScheda: q('.p-scheda'), mappa: q('.mappa'), mezzi: q('.mezzi'), invio: q('.invio'), pProt: q('.p-prot'),
       pc: q('#pc'), pcBarra: q('#pc .barra'), campo: q('.campo-gioco'), menu: q('#menu'), opzioni: q('#opzioni'), rapporto: q('#rapporto'),
     };
+    this.pause = new Pause({
+      scena: this.scena, audio: this.audio, buio: (k) => { this.el.buio.style.opacity = String(Math.min(1, k * 1.15)); },
+      effetto: (p) => { this.turno.bisogni.soddisfa(p); this.avvisa(p.fatto, 'verde'); this.azioniGioco.salva(); },
+      fine: () => { this.turno.bisogni.pausa = ''; this.disegna(true); },
+    });
+    this.palpebre = new Palpebre(radice);
+    this.palpebre.el.addEventListener('pointerdown', () => { if (this.turno.bisogni.dorme > 0) { this.audio.avvia(); this.turno.bisogni.scuoti(60, (x) => this.segnale(x)); } });
     this.mappaTela = q('.mappa canvas') as HTMLCanvasElement;
     this.el.campo.appendChild(this.faro.tela);
     const com = document.createElement('div');
@@ -140,7 +154,7 @@ export class Interfaccia {
     this.avvisa(PRIMA_VOLTA[k], 'nota', 9, 6);
   }
   /** La Notte guidata ha un turno tutto suo. */
-  cambiaTurno(t: Turno) { this.turno = t; t.ascolta = (s) => this.segnale(s); this.selezione = ''; this.passa = false; this.chiede = null; this.telefonoAmpio = true; this.avvisi = []; this.allinea(); this.audio.zitto(); }
+  cambiaTurno(t: Turno) { this.pause.annulla(); this.turno = t; t.bisogni.attivi = this.opz.bisogni; t.ascolta = (s) => this.segnale(s); this.selezione = ''; this.passa = false; this.chiede = null; this.telefonoAmpio = true; this.avvisi = []; this.allinea(); this.audio.zitto(); }
   private impara(k: string) { if (!this.fatte.has(k)) { this.fatte.add(k); scrivi('fatte', [...this.fatte]); } }
 
   // ---------------------------------------------------------------- navigazione
@@ -157,7 +171,7 @@ export class Interfaccia {
   /** Avvicina la telecamera allo schermo e poi apre l'interfaccia a pieno schermo. */
   apri(s: NomeSchermo) {
     if (this.scena.vicino) this.scena.lontano();
-    if (this.scena.regia.vista === 'schermo') return;
+    if (this.scena.regia.vista === 'schermo' || this.pause.pausa || this.turno.bisogni.dorme > 0) return;
     this.audio.suona('clic');
     const p: [Posto, Scheda?] = s === 'portatile' ? ['pc'] : ['banco', s === 'mappa' || s === 'videowall' ? 'mappa' : s === 'protocolli' ? 'protocolli' : 'scheda'];
     if (s === 'portatile') { this.impara('pc'); this.faro.riprendi(); }
@@ -168,6 +182,7 @@ export class Interfaccia {
     if (this.chiede || this.cerca) { this.chiede = null; this.cerca = ''; this.disegna(true); return; }
     if (this.opzioniAperte) { this.opzioniAperte = false; this.disegna(true); return; }
     if (this.passa) { this.passa = false; this.disegna(true); return; }
+    if (this.pause.pausa) { this.pause.torna(); return; }
     if (this.posto === 'banco' || this.posto === 'pc') { this.audio.suona('clic'); this.vai('sala'); }
     else if (this.posto === 'sala' && this.scena.regia.vista !== 'libera') this.scena.regia.torna();
   }
@@ -190,6 +205,7 @@ export class Interfaccia {
       this.azioniGioco.salva();
     } else if (s.t === 'radio') { this.avvisa(s.testo, s.tono); this.audio.suona('radio'); for (const c of t.daDecidere()) { const a = t.aspetta(c); if (a) this.primaVolta(a); } }
     else if (s.t === 'arrivo') this.audio.suona('arrivo');
+    else if (s.t === 'bisogno') this.bisogno(s);
     else if (s.t === 'fine') {
       const m = Math.round(t.s.chiamate.reduce((a, c) => a + c.esito!.punti, 0) / t.s.chiamate.length);
       t.s.record = m;
@@ -199,10 +215,35 @@ export class Interfaccia {
     }
   }
 
+  /** Avvisi e conseguenze: sempre bonari, mai una penalità. */
+  private bisogno(s: Extract<Segnale, { t: 'bisogno' }>) {
+    const b = BISOGNI.find((x) => x.id === s.id)!, a = (v?: string[]) => v?.[Math.min(v.length, s.volta) - 1] ?? '';
+    if (s.che === 'avviso' || s.che === 'allarme') { this.avvisa(b.testi[s.che], s.che === 'allarme' ? 'giallo' : 'nota', 8); return; }
+    if (s.che === 'fine') { this.audio.suona('sobbalzo'); this.avvisa(a(b.testi.fine)); this.disegna(true); return; }
+    this.opzioniAperte = this.aiutoAperto = false;
+    if (this.scena.vicino) this.scena.lontano();
+    this.vai('sala');
+    this.scena.regia.torna();
+    if (b.pieno === 'dorme') { this.disegna(true); return; }
+    this.audio.suona('ops');
+    this.avvisa(a(b.testi.pieno), 'giallo', 9);
+    this.avvisa(b.testi.colleghi![(s.volta - 1) % b.testi.colleghi!.length], '', 9, 3.2);
+    setTimeout(() => { if (this.posto === 'sala' && !this.pause.pausa) this.scena.scandalo(); }, 900);
+    this.azioniGioco.salva();
+  }
+  /** Ci si alza solo se nessuno aspetta al telefono. */
+  private vaiInPausa(id: string) {
+    const t = this.turno, p = PAUSE.find((x) => x.id === id);
+    if (!p || t.guidata || this.pause.pausa || this.posto !== 'sala' || this.scena.regia.vista !== 'libera') return;
+    if (t.attiva || t.con('squilla', 'attesa').length) { this.avvisa(t.attiva ? 'Non ora: sei al telefono.' : 'Prima il telefono: c\'è qualcuno in linea.', 'giallo'); this.audio.suona('errore'); return; }
+    if (this.pause.avvia(p)) t.bisogni.pausa = id;
+  }
+
   private sorsi = 0; private fischi = 0; private barche = 0; private pagine = 0;
   /** Oggetti toccati nella sala. */
   tocco(b: Bersaglio | null) {
     if (!b || this.guida?.toccaSala(b)) return;
+    if (b.tipo === 'pausa') { this.vaiInPausa(b.id); this.disegna(true); return; }
     const t = this.turno;
     if (b.tipo === 'schermo') this.apri(b.nome);
     else if (b.tipo === 'linea') this.linea(b.n);
@@ -223,7 +264,10 @@ export class Interfaccia {
   }
 
   private linea(n: number) { const c = this.turno.linea(n); if (c && c.stato !== 'attiva') this.rispondi(c.id); else if (!c) this.audio.suona('clic'); }
-  private rispondi(id: string) { const no = this.turno.rispondi(id); if (no) { this.avvisa(no + '.', 'giallo'); this.audio.suona('errore'); } else this.audio.suoneria(false); }
+  private rispondi(id: string) {
+    if (this.turno.bisogni.dorme > 0) return;
+    if (this.pause.pausa) { this.pause.torna(() => this.rispondi(id)); return; }
+    const no = this.turno.rispondi(id); if (no) { this.avvisa(no + '.', 'giallo'); this.audio.suona('errore'); } else this.audio.suoneria(false); }
   /** Chiude; se manca qualcosa prima chiede conferma, senza dire che cosa sarebbe giusto. */
   private chiudi(sicuro = false) {
     const a = this.turno.attiva;
@@ -287,6 +331,10 @@ export class Interfaccia {
     else if (a === 'cerca') this.cerca = this.cerca === v ? '' : v as 'posizione';
     else if (a === 'tutti') this.tuttiCampi = v;
     else if (a === 'radio') { if (v) this.vaiEvento(v); else if (this.posto === 'banco') this.scheda = 'protocolli'; } // sul portatile un tocco di striscio non deve portare via dal gioco
+    else if (a === 'pausa') this.vaiInPausa(v);
+    else if (a === 'pausa-fai') this.pause.tocca();
+    else if (a === 'pausa-torna') this.pause.torna();
+    else if (a === 'bisogni') { this.opz.bisogni = !this.opz.bisogni; t.bisogni.attivi = this.opz.bisogni; this.salvaOpz(); }
     else if (a === 'aiuto') this.aiutoAperto = !this.aiutoAperto;
     else if (a === 'guida') this.azioniGioco.guida(+v);
     else if (a.startsWith('guida-')) this.guida?.comando(a);
@@ -309,7 +357,7 @@ export class Interfaccia {
     else if (a === 'opzioni') this.opzioniAperte = !this.opzioniAperte;
     else if (a === 'nuovo') this.azioniGioco.nuovo();
     else if (a === 'continua') this.azioniGioco.continua();
-    else if (a === 'menu') { this.opzioniAperte = false; if (!t.guidata) this.ripresa = !t.s.finito && t.s.ora > 0; this.vai('menu'); this.scena.regia.torna(); }
+    else if (a === 'menu') { this.opzioniAperte = false; this.pause.annulla(); t.bisogni.pausa = ''; if (!t.guidata) this.ripresa = !t.s.finito && t.s.ora > 0; this.vai('menu'); this.scena.regia.torna(); }
     else if (a === 'qualita') { this.opz.qualita = v as Opzioni['qualita']; this.salvaOpz(); this.azioniGioco.qualita(); }
     else if (a === 'voce') { this.opz.voce = !this.opz.voce; this.audio.voce = this.opz.voce; if (!this.opz.voce) this.audio.zitto(); this.salvaOpz(); }
     else if (a === 'mouse') { this.opz.mouse = !this.opz.mouse; this.salvaOpz(); }
@@ -334,6 +382,8 @@ export class Interfaccia {
     const t = this.turno, k = ev.key.toLowerCase();
     if (k === 'escape') { this.indietro(); return; }
     if (this.posto === 'menu' || this.posto === 'rapporto' || this.opzioniAperte || this.aiutoAperto || this.guida?.tastiFermi) return;
+    if (t.bisogni.dorme > 0) { if (!ev.repeat) t.bisogni.scuoti(60, (x) => this.segnale(x)); return; }
+    if (this.pause.pausa) { if (k === ' ' || k === 'enter') { ev.preventDefault(); this.pause.tocca(); } else if (k === 'r') { const c = t.con('squilla')[0]; if (c) this.rispondi(c.id); } this.disegna(true); return; }
     if (this.posto === 'pc' && this.faro.stato === 'gioco') {
       if (k === 'arrowleft' || k === 'a') this.faro.gira(-0.22);
       if (k === 'arrowright' || k === 'd') this.faro.gira(0.22);
@@ -429,7 +479,8 @@ export class Interfaccia {
     if (this.posto === 'menu') this.menu();
     if (this.opzioniAperte) this.pannelloOpzioni();
     if (this.posto === 'rapporto') this.rapporto();
-    const barra = (indietro: boolean) => `${indietro ? `<button class="icona" data-a="indietro" aria-label="Torna alla sala">${ICO.indietro}</button>` : ''}<div class="ora">${orario(t.s.ora)}</div>${this.linee()}${indietro ? this.striscia(adesso) : ''}
+    const barreSi = !t.guidata && this.opz.bisogni;
+    const barra = (indietro: boolean) => `${indietro ? `<button class="icona" data-a="indietro" aria-label="Torna alla sala">${ICO.indietro}</button>` : ''}<div class="ora">${orario(t.s.ora)}${indietro && barreSi ? barrette(t.bisogni) : ''}</div>${this.linee()}${indietro ? this.striscia(adesso) : ''}
       <button class="icona" data-a="aiuto" aria-label="Aiuto su questa schermata">${ICO.aiuto}</button><button class="icona" data-a="opzioni" aria-label="Opzioni">${ICO.opzioni}</button>`;
     this.avvisi = this.avvisi.filter((a) => a.fine > adesso);
     if (!this.el.hud.hidden) {
@@ -437,9 +488,14 @@ export class Interfaccia {
       this.metti('avvisi', this.avvisi.filter((a) => a.da <= adesso).slice(-3).map((a) => `<div class="avviso ${a.tono}">${e(a.testo)}</div>`).join(''));
       this.el.hudTel.hidden = !t.attiva;
       if (t.attiva) this.metti('hudTel', this.telefonata(t.attiva, false));
-      this.metti('rapidi', [['scheda', 'Scheda'], ['mappa', 'Mappa'], ['protocolli', 'Protocolli'], ['portatile', 'Portatile']].map(([k, n]) => `<button class="tasto" data-a="apri" data-v="${k}">${n}</button>`).join(''));
+const via = this.pause.pausa, sq = t.con('squilla')[0];
+      this.el.bisogni.hidden = !barreSi || !!t.attiva;
+      if (barreSi) this.metti('bisogni', barre(t.bisogni));
+      if (via) this.metti('rapidi', this.pause.tornando ? '<p class="consiglio">Torni alla scrivania</p>' : sq ? `<button class="tasto primo" data-a="linea" data-v="${sq.linea}">Torna e rispondi</button>`
+        : `${this.pause.invito ? `<button class="tasto primo" data-a="pausa-fai">${this.pause.invito}</button>` : ''}<button class="tasto" data-a="pausa-torna">Torna subito</button>`);
+      else this.metti('rapidi', [['scheda', 'Scheda'], ['mappa', 'Mappa'], ['protocolli', 'Protocolli'], ['portatile', 'Portatile']].map(([k, n]) => `<button class="tasto" data-a="apri" data-v="${k}">${n}</button>`).join(''));
       const co = this.suggerimento();
-      this.el.consiglio.hidden = !co || !!t.attiva;
+      this.el.consiglio.hidden = !co || !!t.attiva || !!via;
       this.el.consiglio.textContent = co;
     }
     if (this.posto === 'banco') this.banco(barra(true));
@@ -457,7 +513,14 @@ export class Interfaccia {
   }
 
   /** Ogni fotogramma: solo ciò che si muove davvero. */
-  anima(adesso: number) {
+  anima(adesso: number, dt: number) {
+    const t = this.turno, b = t.bisogni, sala = this.posto === 'sala' && !t.guidata, s = BISOGNI.find((x) => x.pieno === 'dorme')!, v = BISOGNI.find((x) => x.pieno === 'incidente')!;
+    const oltre = (x: typeof s) => (sala && b.attivi ? Math.max(0, (b.livello(x.id) - x.avviso) / (1 - x.avviso)) : 0), dorme = sala && b.dorme > 0;
+    this.palpebre.aggiorna(adesso, dt, this.pause.pausa || this.scena.regia?.movimentoRidotto ? 0 : oltre(s), dorme, !!t.attiva, !dorme ? '' : t.con('squilla').length ? 'Il telefono squilla. Tocca, svegliati!' : s.testi.pieno[0]);
+    this.scena.stanco = dorme ? 1 : 0;
+    this.scena.fretta = oltre(v);
+    if (dorme && adesso > this.russata) { this.russata = adesso + 3.4; this.audio.suona('russa'); }
+    this.pause.aggiorna(dt);
     if (this.posto === 'banco' && (this.largo || this.scheda === 'mappa') && !(this.largo && this.scheda === 'protocolli')) this.disegnaMappa(adesso);
   }
 
@@ -656,6 +719,7 @@ export class Interfaccia {
       <div class="riga-op"><span>Grafica<small>In uso: ${this.scena.qualita}</small></span><div class="opz">${b('auto', 'Automatica')}${b('alta', 'Alta')}${b('leggera', 'Leggera')}</div></div>
       <div class="riga-op"><span>Volume</span><input type="range" min="0" max="1" step="0.05" value="${o.volume}" data-i="volume" aria-label="Volume"></div>
       <div class="riga-op"><span>Voci dei chiamanti<small>Usa la voce di sistema del dispositivo</small></span><button class="tasto ${o.voce ? 'si' : ''}" data-a="voce" aria-pressed="${o.voce}">${o.voce ? 'Accese' : 'Spente'}</button></div>
+      <div class="riga-op"><span>Sonno e vescica<small>Due barre da tenere a bada nel turno</small></span><button class="tasto ${o.bisogni ? 'si' : ''}" data-a="bisogni" aria-pressed="${o.bisogni}">${o.bisogni ? 'Sì' : 'No'}</button></div>
       <div class="riga-op"><span>Velocità dello sguardo</span><input type="range" min="0.4" max="2" step="0.1" value="${o.sensibilita}" data-i="sensibilita" aria-label="Velocità dello sguardo"></div>
       ${matchMedia('(pointer: fine)').matches ? `<div class="riga-op"><span>Mouse bloccato<small>Ti guardi intorno senza tenere premuto. Esc per uscire</small></span><button class="tasto ${o.mouse ? 'si' : ''}" data-a="mouse" aria-pressed="${o.mouse}">${o.mouse ? 'Sì' : 'No'}</button></div>
       <div class="riga-op"><span>Tastiera<small>R rispondi, H attesa, 1-4 scegli la frase, Spazio prosegui, S scheda, M mappa, P protocolli, Esc indietro</small></span></div>` : ''}
@@ -674,7 +738,7 @@ export class Interfaccia {
           : 'Troppe persone sono rimaste senza risposta. Si riparte dal riascolto, con calma, una telefonata alla volta.';
     this.metti('rapporto', `<div class="foglio"><header><h2>Rapporto di fine turno</h2><button class="tasto primo" data-a="nuovo">Nuovo turno</button></header>
       <div class="somma"><div><strong>${p}</strong><span>su 100</span></div><div><strong>${ris.length}/${cs.length}</strong><span>risposte</span></div><div><strong>${med} s</strong><span>attesa media</span></div><div><strong>${n('bene')} · ${n('parziale')} · ${n('male')}</strong><span>bene, in parte, male</span></div>${this.faro.record ? `<div><strong>${this.faro.record}</strong><span>record Guardafaro</span></div>` : ''}</div>
-      <p class="voto">${voto}</p>${p >= 95 ? '<p class="giuria">Comunicato del comitato delle proteste: nessuna protesta, nessuna penalità. La classifica della notte è confermata.</p>' : ''}
+      <p class="voto">${voto}</p>${riassunto(t.bisogni) ? `<p class="nota">Fuori verbale: ${riassunto(t.bisogni)}.</p>` : ''}${p >= 95 ? '<p class="giuria">Comunicato del comitato delle proteste: nessuna protesta, nessuna penalità. La classifica della notte è confermata.</p>' : ''}
       ${cs.map((c) => { const k = t.caso(c.id), x = c.esito; if (!x) return ''; return `<details class="caso"><summary><span class="punto esito-${x.livello}"></span><time>${k.ora}</time><span>${c.n ? `<b>Evento ${c.n}</b> ` : ''}${e(k.titolo)}</span><span class="p">${x.punti}</span></summary>
         <div class="corpo-caso"><p>${e(x.testo)}</p>
         <p class="nota">Risposta ${min(x.risposta)}${k.genere === 'soccorso' ? `, invio ${min(x.invio)}, arrivo ${min(x.arrivo)}` : ''}</p>

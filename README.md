@@ -29,6 +29,7 @@ La prima volta conviene la **Notte guidata**: sei minuti con una collega accanto
 | Rispondere | R, o clic sulla linea che lampeggia | tocco sulla linea |
 | Scegliere una frase | 1–4 | tocco |
 | Scheda, mappa, protocolli | S, M, P | pulsanti in basso |
+| Caffè e bagno | clic sulla barra di sonno o vescica | tocco sulla barra |
 | Tornare alla sala | Esc | freccia in alto |
 
 ## Com'è fatto
@@ -45,6 +46,10 @@ La prima volta conviene la **Notte guidata**: sei minuti con una collega accanto
 | `docs/` | [realismo e fonti](docs/realismo.md), [prove](docs/prove.md), schermate |
 
 Crediti e licenze: [CREDITS.md](CREDITS.md).
+
+## Sonno, vescica e altri bisogni
+
+Barre, soglie, testi e pause stanno in `data/bisogni.json`. Per aggiungere un bisogno si scrive una voce in `bisogni` e la pausa che lo soddisfa in `pause`: barra, avvisi, salvataggio e rapporto arrivano da soli. La scena della pausa, se serve, va in `src/mondo/pause.ts`; il punto della sala dove si svolge è in `luoghi`, dentro `blender/componi_sala.py`. Le regole sono in `src/gioco/bisogni.ts`, provate da `test/bisogni.test.ts`.
 
 ## Cambiare la mappa
 
@@ -73,9 +78,12 @@ Serve Blender 5.3.1. Non occorre per compilare il gioco.
 
 ```sh
 python3 strumenti/scarica_asset.py
-Blender -b --factory-startup -P blender/genera_modelli.py
-Blender -b --factory-startup -P blender/componi_sala.py -- 384 2048
+python3 strumenti/disegna_texture.py
+Blender -b --factory-startup -P blender/paese.py -- 160 3072
+Blender -b --factory-startup -P blender/componi_sala.py -- cuoci 256 4096
 node strumenti/comprimi.mjs public/mondo/sala.glb sala_ridotta.glb
 ```
 
-L'ultimo comando richiede `@gltf-transform/core`, `extensions` e `functions`; il file ridotto prende il posto di `sala.glb`.
+I colleghi si rifanno a parte con `python3 blender/colleghi.py cartella_mpfb2 cartella_asset public/mondo/colleghi.glb`: le istruzioni sono in testa allo script.
+
+`componi_sala.py -- prova cartella` fa invece solo degli scatti di controllo, in un minuto. Colori e superfici stanno in `src/mondo/materiali.json`, usato sia da Blender sia dal gioco. `disegna_texture.py` richiede Pillow e numpy. L'ultimo comando richiede `@gltf-transform/core`, `extensions` e `functions`; il file ridotto prende il posto di `sala.glb`.
