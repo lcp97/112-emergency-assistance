@@ -17,6 +17,20 @@ export type NomeSchermo = (typeof NOMI_SCHERMI)[number];
 export type Bersaglio = { tipo: 'schermo'; nome: NomeSchermo } | { tipo: 'linea'; n: number } | { tipo: 'tasto'; nome: string }
   | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'barca' } | { tipo: 'calendario' };
 
+/** La build consegna la sala come glTF in JSON con il buffer incorporato (vedi vite.config.ts). Qui torna GLB in memoria, senza fetch di data URI, che la pagina ospitata blocca. */
+function daJson(dati: ArrayBuffer): ArrayBuffer {
+  const g = JSON.parse(new TextDecoder().decode(dati)) as { buffers: { uri?: string; byteLength: number }[] };
+  const uri = g.buffers[0].uri!, testo = atob(uri.slice(uri.indexOf(',') + 1));
+  delete g.buffers[0].uri;
+  const testa = new TextEncoder().encode(JSON.stringify(g)), n = Math.ceil(testa.length / 4) * 4, m = Math.ceil(testo.length / 4) * 4;
+  const b = new Uint8Array(28 + n + m), v = new DataView(b.buffer);
+  [0x46546c67, 2, b.length, n, 0x4e4f534a].forEach((x, i) => v.setUint32(i * 4, x, true));
+  b.fill(32, 20, 20 + n); b.set(testa, 20);
+  v.setUint32(20 + n, m, true); v.setUint32(24 + n, 0x004e4942, true);
+  for (let i = 0, o = 28 + n; i < testo.length; i++) b[o + i] = testo.charCodeAt(i);
+  return b.buffer;
+}
+
 export class Scena {
   renderer: THREE.WebGLRenderer;
   scena = new THREE.Scene();
@@ -73,7 +87,8 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { 'mondo/sala.glb': 7.1e6, 'mondo/luce.webp': 3.7e5, 'mondo/ambiente.webp': 3e4 };
+    const modello = import.meta.env.PROD ? 'mondo/sala.json' : 'mondo/sala.glb';
+    const pesi: Record<string, number> = { [modello]: import.meta.env.PROD ? 9.7e6 : 7.3e6, 'mondo/luce.webp': 3.7e5, 'mondo/ambiente.webp': 3e4 };
     const fatti = new Map<string, number>();
     const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
@@ -111,7 +126,7 @@ export class Scena {
 
     this.luci = JSON.parse(new TextDecoder().decode(await scarica('mondo/luci.json')));
     const aniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualita === 'alta' ? 8 : 4);
-    const [glb, luce, pano] = await Promise.all([scarica('mondo/sala.glb'), texture('mondo/luce.webp'), texture('mondo/ambiente.webp')]);
+    const [sala, luce, pano] = await Promise.all([scarica(modello), texture('mondo/luce.webp'), texture('mondo/ambiente.webp')]);
     luce.colorSpace = pano.colorSpace = THREE.SRGBColorSpace;
     luce.channel = 1;
     luce.flipY = false;
@@ -123,7 +138,7 @@ export class Scena {
     await mat.prepara();
     this.ambiente();
 
-    const gltf = await new GLTFLoader().parseAsync(glb, '');
+    const gltf = await new GLTFLoader().parseAsync(import.meta.env.PROD ? daJson(sala) : sala, '');
     gltf.scene.updateMatrixWorld(true);
     this.rgb = new Rgb(this.luci, aniso);
     const spente = new THREE.MeshBasicMaterial({ color: 0x05070a });
