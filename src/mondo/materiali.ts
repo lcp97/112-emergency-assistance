@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Postazione } from './colleghi.ts';
 
 /**
  * Luce precalcolata. Le superfici grandi leggono l'irradianza da una lightmap (UV1), gli oggetti minuti dal colore dei vertici.
@@ -27,7 +28,7 @@ const DEF: Record<string, Def> = {
 };
 
 export interface Luci { scalaLuce: number; scalaVertici: number; scalaAmbiente: number; occhi: number[]; scrivania: number[]; sedia: number[];
-  portatile: number[]; gradiPortatile: number; legende: string[]; celle: number;
+  portatile: number[]; gradiPortatile: number; legende: string[]; celle: number; postazioni: Postazione[];
   schermi: Record<string, { c: number[]; n: number[]; w: number; h: number }> }
 
 export class Materiali {

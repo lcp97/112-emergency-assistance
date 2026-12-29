@@ -10,6 +10,7 @@ import { Esterno } from './esterno.ts';
 import { componiSala } from './sala.ts';
 import { Regia } from './camera.ts';
 import { fasciaTazza, paginaCalendario } from './vela.ts';
+import { Colleghi } from './colleghi.ts';
 import { LAYER_PROTAGONISTA, Protagonista } from './persona.ts';
 
 export type Qualita = 'alta' | 'leggera';
@@ -23,6 +24,7 @@ export class Scena {
   scena = new THREE.Scene();
   regia!: Regia;
   persona!: Protagonista;
+  colleghi = new Colleghi();
   esterno = new Esterno();
   private rgb!: Rgb;
   schermi = new Map<NomeSchermo, THREE.CanvasTexture>();
@@ -74,7 +76,7 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.19e7 : 7.3e6, 'mondo/luce.webp': 3.7e5, 'mondo/ambiente.webp': 3e4 };
+    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.19e7 : 7.3e6, 'mondo/luce.webp': 3.7e5, 'mondo/ambiente.webp': 3e4, 'mondo/colleghi.glb': 6.7e6 };
     const fatti = new Map<string, number>();
     const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
@@ -112,7 +114,7 @@ export class Scena {
 
     this.luci = JSON.parse(new TextDecoder().decode(await scarica('mondo/luci.json')));
     const aniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualita === 'alta' ? 8 : 4);
-    const [sala, luce, pano] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture('mondo/luce.webp'), texture('mondo/ambiente.webp')]);
+    const [sala, luce, pano, gente] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture('mondo/luce.webp'), texture('mondo/ambiente.webp'), scarica('mondo/colleghi.glb')]);
     luce.colorSpace = pano.colorSpace = THREE.SRGBColorSpace;
     luce.channel = 1;
     luce.flipY = false;
@@ -182,6 +184,8 @@ export class Scena {
     this.persona = new Protagonista(this.luci.sedia, this.luci.occhi);
     this.scena.add(this.persona.gruppo);
     this.regia = new Regia(this.persona.occhi);
+    await this.colleghi.carica(gente, this.luci.postazioni, aniso);
+    this.scena.add(this.colleghi.gruppo);
 
     // Uniche luci in tempo reale: lampada da tavolo (ombra calcolata una volta) e bagliore del centralino.
     const lp = new THREE.Vector3();
@@ -384,6 +388,7 @@ export class Scena {
     this.ridimensiona();
     this.regia.applica(dt);
     this.esterno.aggiorna(t, ore);
+    this.colleghi.aggiorna(dt, this.regia.camera.position);
     this.rgb.livello(!!this.composer);
     this.rgb.aggiorna(t);
     if (this.composer) this.composer.render(dt);
