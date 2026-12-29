@@ -8,18 +8,26 @@ import type { Postazione } from './colleghi.ts';
  * L'environment map serve ai riflessi: si riproietta sulla scatola della stanza, e dove la luce calcolata è poca i riflessi si spengono.
  */
 const RISPOSTA = /* glsl */ `
-  #if defined( USE_NORMALMAP ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+  #if defined( USE_NORMALMAP ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_PMREM )
     #define RILIEVO clamp( ( getIBLIrradiance( geometryNormal ) + 0.002 ) / ( getIBLIrradiance( nonPerturbedNormal ) + 0.002 ), 0.35, 1.9 )
   #else
     #define RILIEVO vec3( 1.0 )
   #endif`;
-THREE.ShaderChunk.lights_fragment_maps = RISPOSTA + '\n' + THREE.ShaderChunk.lights_fragment_maps
-  .replace('lightMapTexel.rgb * lightMapIntensity', 'lightMapTexel.rgb * lightMapTexel.rgb * lightMapTexel.rgb * lightMapIntensity * RILIEVO')
-  .replace(/iblIrradiance \+= getIBLIrradiance\([^;]*;/, '/* il diffuso è già calcolato */');
+/** Modifica un pezzo di shader di three.js; se una nuova versione lo riscrive ce ne accorgiamo subito, non da una luce sbagliata. */
+function ritocca(pezzo: keyof typeof THREE.ShaderChunk, cerca: string, metti: string) {
+  if (!THREE.ShaderChunk[pezzo].includes(cerca)) throw new Error(`three.js è cambiato: in ${pezzo} manca «${cerca}»`);
+  (THREE.ShaderChunk as Record<string, string>)[pezzo] = THREE.ShaderChunk[pezzo].replace(cerca, metti);
+}
+ritocca('lights_fragment_maps', 'lightMapTexel.rgb * lightMapIntensity', 'lightMapTexel.rgb * lightMapTexel.rgb * lightMapTexel.rgb * lightMapIntensity * RILIEVO');
+ritocca('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', '/* il diffuso è già calcolato */');
+THREE.ShaderChunk.lights_fragment_maps = RISPOSTA + '\n' + THREE.ShaderChunk.lights_fragment_maps;
+
+/** Quanto schiarire la luce calcolata rispetto a schermi e lampade, che restano come sono. */
+export const GUADAGNO = 1.45;
 
 export function stanzaPerRiflessi(min: number[], max: number[], centro: number[]) {
-  const v = (a: number[]) => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`, k = 'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );';
-  if (!THREE.ShaderChunk.envmap_physical_pars_fragment.includes('SCATOLA')) THREE.ShaderChunk.envmap_physical_pars_fragment = THREE.ShaderChunk.envmap_physical_pars_fragment.replace(k, `${k}
+  const v = (a: number[]) => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`, k = 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );';
+  if (!THREE.ShaderChunk.envmap_physical_pars_fragment.includes('SCATOLA')) ritocca('envmap_physical_pars_fragment', k, `${k}
       { // SCATOLA: il raggio riflesso colpisce le pareti vere, non l'infinito
         vec3 pm = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
         vec3 mi = ${v(min)}, ma = ${v(max)};
@@ -122,7 +130,7 @@ export class Materiali {
     if (vertici) m.vertexColors = true;
     else {
       m.lightMap = this.lightmap;
-      m.lightMapIntensity = Math.PI * this.luci.scalaLuce;
+      m.lightMapIntensity = Math.PI * this.luci.scalaLuce * GUADAGNO;
     }
     this.completa(m, vertici, base === 'tinte' || base === 'tasto' ? this.usura : null);
     this.cache.set(k, m);
@@ -131,7 +139,7 @@ export class Materiali {
 
   /** Luce dei vertici, riflessi spenti nelle zone buie, velo di impronte e usura su plastiche e metalli. */
   private completa(m: THREE.MeshStandardMaterial, vertici: boolean, usura: THREE.Texture | null) {
-    const k = (Math.PI * this.luci.scalaVertici).toFixed(4);
+    const k = (Math.PI * this.luci.scalaVertici * GUADAGNO).toFixed(4);
     m.onBeforeCompile = (s) => {
       if (vertici) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '')
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\nvec3 lv = clamp( vColor.rgb, 0.0, 1.0 ); lv = lv * lv * lv * ${k}; irradiance += lv * RILIEVO;`);

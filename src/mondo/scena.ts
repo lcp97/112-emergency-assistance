@@ -372,7 +372,7 @@ export class Scena {
 
   accendi(si: boolean) {
     this.accesa = si;
-    this.lampada.intensity = si ? 0.85 : 0;
+    this.lampada.intensity = si ? 0.55 : 0;
     if (this.paralume) this.paralume.emissiveIntensity = si ? 3 : 0;
     this.renderer.shadowMap.needsUpdate = true;
   }

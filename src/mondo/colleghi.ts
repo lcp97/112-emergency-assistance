@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GUADAGNO } from './materiali.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /** Un posto della sala: `gradi` 0 = verso il videowall; `sonda` = luce calcolata in quel punto (9 coefficienti RGB). */
@@ -8,6 +9,8 @@ export type Umore = 'scuote' | 'ride' | 'guarda';
 const DURATE = { scrive: [12, 26], ascolta: [8, 18], parla: [9, 18], fermo: [18, 40] } as const;
 type Ciclo = keyof typeof DURATE;
 const ABITUDINI: Record<string, [Ciclo, number][]> = { seduto: [['scrive', 0.5], ['ascolta', 0.24], ['parla', 0.26]], 'in piedi': [['fermo', 0.7], ['parla', 0.3]] };
+/** Le persone un po' più in luce della stanza: i volti si devono leggere anche da lontano. */
+const SCHIARITA = 1.45;
 const SU = new THREE.Vector3(0, 1, 0);
 const caso = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -195,7 +198,7 @@ export class Colleghi {
     for (const p of posti) {
       const rig = g.scene.children.find((o) => o.name === p.nome);
       if (!rig) { console.warn('manca il collega', p.nome); continue; }
-      const s = p.sonda ?? [], sonda = Array.from({ length: 9 }, (_, i) => (s.length === 27 ? new THREE.Vector3(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]) : new THREE.Vector3().setScalar([0.42, 0.16][i] ?? 0)));
+      const s = p.sonda ?? [], sonda = Array.from({ length: 9 }, (_, i) => (s.length === 27 ? new THREE.Vector3(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]).multiplyScalar(GUADAGNO * SCHIARITA) : new THREE.Vector3().setScalar([0.42, 0.16][i] ?? 0)));
       this.gruppo.add(rig);
       this.tutti.push(new Collega(rig, p, g.animations, sonda));
       if (p.posa === 'in piedi') this.gruppo.add(this.ombra(p.pos));
