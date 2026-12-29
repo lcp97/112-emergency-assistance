@@ -4,7 +4,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { Materiali, type Luci } from './materiali.ts';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { Materiali, stanzaPerRiflessi, type Luci } from './materiali.ts';
 import { Rgb } from './rgb.ts';
 import { Esterno } from './esterno.ts';
 import { componiSala } from './sala.ts';
@@ -12,18 +13,32 @@ import { Regia } from './camera.ts';
 import { fasciaTazza, paginaCalendario } from './vela.ts';
 import { LAYER_PROTAGONISTA, Protagonista } from './persona.ts';
 
+/** Superfici che fanno luce: colore e intensità. */
+const LUMI: Record<string, [number, number]> = { Plafoniere: [0xffc890, 5], Gola: [0xffa75c, 2.6], LuceCorridoio: [0xffe9cc, 2.4], LuceCaffe: [0xffb878, 4], LuceBagno: [0xeef7ff, 3] };
+
 export type Qualita = 'alta' | 'leggera';
 export const NOMI_SCHERMI = ['scheda', 'mappa', 'protocolli', 'portatile', 'videowall', 'centralino', 'telefono'] as const;
 export type NomeSchermo = (typeof NOMI_SCHERMI)[number];
 export type Bersaglio = { tipo: 'schermo'; nome: NomeSchermo } | { tipo: 'linea'; n: number } | { tipo: 'tasto'; nome: string }
   | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'barca' } | { tipo: 'calendario' };
 
+/** Ultimo passaggio in alta qualità: grana leggera (toglie anche le bande nei toni scuri) e bordi appena più scuri. */
+const PELLICOLA = {
+  uniforms: { tDiffuse: { value: null }, t: { value: 0 } },
+  vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float t; varying vec2 u;
+    float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    void main(){ vec3 c = texture2D(tDiffuse, u).rgb; vec2 d = u - 0.5; float l = dot(c, vec3(0.3, 0.59, 0.11));
+      c *= 1.0 - 0.42 * smoothstep(0.18, 0.62, dot(d, d) * 1.25);
+      c += (h(gl_FragCoord.xy + fract(t) * 917.0) - 0.5) * mix(0.022, 0.008, l); gl_FragColor = vec4(c, 1.0); }`,
+};
+
 export class Scena {
   renderer: THREE.WebGLRenderer;
   scena = new THREE.Scene();
   regia!: Regia;
   persona!: Protagonista;
-  esterno = new Esterno();
+  esterno!: Esterno;
   private rgb!: Rgb;
   schermi = new Map<NomeSchermo, THREE.CanvasTexture>();
   private nodi = new Map<string, THREE.Object3D>();
@@ -31,6 +46,7 @@ export class Scena {
   private luci!: Luci;
   private composer: EffectComposer | null = null;
   private bloom: UnrealBloomPass | null = null;
+  private pellicola: ShaderPass | null = null;
   private lampada = new THREE.SpotLight(0xffc58a, 0, 2.6, 0.95, 0.75, 1.6);
   private spia = new THREE.PointLight(0xffa030, 0, 1.4, 1.8);
   private paralume: THREE.MeshStandardMaterial | null = null;
@@ -74,7 +90,7 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.19e7 : 7.3e6, 'mondo/luce.webp': 3.7e5, 'mondo/ambiente.webp': 3e4 };
+    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 2.5e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6 };
     const fatti = new Map<string, number>();
     const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
@@ -112,14 +128,17 @@ export class Scena {
 
     this.luci = JSON.parse(new TextDecoder().decode(await scarica('mondo/luci.json')));
     const aniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualita === 'alta' ? 8 : 4);
-    const [sala, luce, pano] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture('mondo/luce.webp'), texture('mondo/ambiente.webp')]);
-    luce.colorSpace = pano.colorSpace = THREE.SRGBColorSpace;
+    const [sala, luce, pano, notte, giorno] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture(this.qualita === 'alta' ? 'mondo/luce.webp' : 'mondo/luce_leggera.webp'), texture('mondo/ambiente.webp'), texture('mondo/paese_notte.webp'), texture('mondo/paese_alba.webp')]);
+    pano.colorSpace = THREE.SRGBColorSpace;
     luce.channel = 1;
     luce.flipY = false;
     luce.generateMipmaps = false;
     luce.minFilter = THREE.LinearFilter;
     pano.mapping = THREE.EquirectangularReflectionMapping;
     this.panorama = pano;
+    const { min, max } = this.luci.stanza;
+    stanzaPerRiflessi(min, max, this.luci.occhi);
+    this.esterno = new Esterno(notte, giorno, pano, this.luci.scalaAmbiente, this.luci.occhi, this.luci.stanza);
     const mat = new Materiali(this.luci, luce, texture, aniso);
     await mat.prepara();
     this.ambiente();
@@ -150,15 +169,18 @@ export class Scena {
       else if (ruolo === 'Videowall') m.material = schermo('videowall', 0.62);
       else if (nome === 'SchermiAltri') m.material = schermo('mappa', 0.5);
       else if (ruolo === 'Vetri') { m.material = this.esterno.vetro; m.renderOrder = 3; }
-      else if (ruolo === 'Plafoniere') m.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.8, 0.58).multiplyScalar(2.2) });
+      else if (ruolo in LUMI) m.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(LUMI[ruolo][0]).multiplyScalar(LUMI[ruolo][1]) });
+      else if (ruolo === 'Uscita') m.material = new THREE.MeshBasicMaterial({ map: mat.dai('carta', true).map, color: new THREE.Color(0xffffff).multiplyScalar(1.1) });
+      else if (ruolo === 'Cristalli') { m.material = new THREE.MeshStandardMaterial({ color: 0x0b0d0f, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false }); m.renderOrder = 2; }
       else if (ruolo === 'Led') m.material = new THREE.MeshBasicMaterial({ color: 0x6fd6ff });
       else if (ruolo === 'Rgb') m.material = this.rgb.luce;
       else if (ruolo === 'Legende') { m.material = this.rgb.legende; m.renderOrder = 2; }
       else if (nome === 'lampada_Luce') { this.paralume = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffc890, emissiveIntensity: 3 }); m.material = this.paralume; }
       else if (/^centralino_(Linea|Tasto)/.test(nome)) {
-        const k = mat.dai('tasto', true).clone();
-        k.onBeforeCompile = mat.dai('tasto', true).onBeforeCompile;
-        k.customProgramCacheKey = mat.dai('tasto', true).customProgramCacheKey;
+        const base = mat.dai('tinte', true), k = base.clone();
+        k.onBeforeCompile = base.onBeforeCompile;
+        k.customProgramCacheKey = base.customProgramCacheKey;
+        k.emissiveMap = null; k.emissive.setHex(0);
         m.material = k;
         this.tasti.set(ruolo, k);
       } else if (ruolo === 'Bandiere' || ruolo === 'Pagina') {
@@ -227,9 +249,9 @@ export class Scena {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.062, 0.031), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: 0x9a9a9a, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
       const su = new THREE.Object3D();
       n.getWorldPosition(su.position);
-      const rot = THREE.MathUtils.degToRad(14), incl = Math.atan2(0.085 - 0.022, 0.23);
+      const rot = THREE.MathUtils.degToRad(this.luci.centralino.gradi), incl = this.luci.centralino.inclinazione;
       m.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2 + incl, rot, 0, 'YXZ'));
-      m.position.copy(su.position).add(new THREE.Vector3(0, 0, 0.0062).applyQuaternion(m.quaternion));
+      m.position.copy(su.position).add(new THREE.Vector3(0, 0, 0.0030).applyQuaternion(m.quaternion));
       this.scena.add(m);
     }
   }
@@ -372,6 +394,8 @@ export class Scena {
         this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.16, 0.5, 0.85);
         this.composer.addPass(this.bloom);
         this.composer.addPass(new OutputPass());
+        this.pellicola = new ShaderPass(PELLICOLA);
+        this.composer.addPass(this.pellicola);
       }
       this.composer.setPixelRatio(r);
       this.composer.setSize(w, h);
@@ -386,6 +410,7 @@ export class Scena {
     this.esterno.aggiorna(t, ore);
     this.rgb.livello(!!this.composer);
     this.rgb.aggiorna(t);
+    if (this.pellicola) this.pellicola.uniforms.t.value = t;
     if (this.composer) this.composer.render(dt);
     else this.renderer.render(this.scena, this.regia.camera);
   }

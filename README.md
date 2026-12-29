@@ -73,9 +73,10 @@ Serve Blender 5.3.1. Non occorre per compilare il gioco.
 
 ```sh
 python3 strumenti/scarica_asset.py
-Blender -b --factory-startup -P blender/genera_modelli.py
-Blender -b --factory-startup -P blender/componi_sala.py -- 384 2048
+python3 strumenti/disegna_texture.py
+Blender -b --factory-startup -P blender/paese.py -- 160 3072
+Blender -b --factory-startup -P blender/componi_sala.py -- cuoci 256 4096
 node strumenti/comprimi.mjs public/mondo/sala.glb sala_ridotta.glb
 ```
 
-L'ultimo comando richiede `@gltf-transform/core`, `extensions` e `functions`; il file ridotto prende il posto di `sala.glb`.
+`componi_sala.py -- prova cartella` fa invece solo degli scatti di controllo, in un minuto. Colori e superfici stanno in `src/mondo/materiali.json`, usato sia da Blender sia dal gioco. `disegna_texture.py` richiede Pillow e numpy. L'ultimo comando richiede `@gltf-transform/core`, `extensions` e `functions`; il file ridotto prende il posto di `sala.glb`.

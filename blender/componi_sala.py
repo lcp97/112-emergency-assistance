@@ -1,20 +1,21 @@
-"""Compone la sala operativa, calcola luci/ombre/occlusione con Cycles e prepara i file per il gioco.
+"""Compone la sala operativa con corridoio, zona caffè e bagno, calcola la luce con Cycles e prepara i file per il gioco.
 
-Uso:  Blender -b --factory-startup -P blender/componi_sala.py -- [campioni] [lato_lightmap]
+Uso:  Blender -b --factory-startup -P blender/componi_sala.py -- prova cartella [campioni]   scatti dal posto dell'operatore, per controllo
+      Blender -b --factory-startup -P blender/componi_sala.py -- cuoci [campioni] [lato_lightmap]
 
-Uscita in public/mondo/:
+Uscita di "cuoci" in public/mondo/:
   sala.glb          geometria (UV0 = texture in metri, UV1 = lightmap, COLOR_0 = luce per vertice)
-  luce.webp         lightmap di stanza e scrivanie (irradianza / scala, codifica sRGB)
-  ambiente.webp     panorama equirettangolare dalla testa dell'operatore, per i riflessi
-  luci.json         scale per ricostruire l'irradianza, punti utili (occhi, schermi)
+  luce.webp         lightmap (radice cubica dell'irradianza / scala); luce_leggera.webp a metà lato
+  ambiente.webp     panorama dalla testa dell'operatore, per i riflessi
+  luci.json         scale, posizioni utili (occhi, schermi, colleghi, caffè, bagno), sonde di luce per i colleghi
 
-Due tecniche: le superfici grandi usano una lightmap, gli oggetti minuti (tasti, sedie,
-persone) la luce calcolata sui vertici, che non spreca texture.
+Due tecniche: le superfici grandi usano la lightmap, gli oggetti minuti (tasti, sedie, piante) la luce calcolata sui vertici.
 """
 import json
 import math
 import os
 import sys
+import time
 
 import bmesh
 import bpy
@@ -24,27 +25,55 @@ from mathutils import Matrix, Vector
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 sys.dont_write_bytecode = True
+import ambienti as A  # noqa: E402
 import genera_modelli as G  # noqa: E402
+import postazione as P  # noqa: E402
 
-ARG = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-CAMPIONI = int(ARG[0]) if ARG else 512
-LATO = int(ARG[1]) if len(ARG) > 1 else 2048
+ARG = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["cuoci"]
+PROVA = ARG[0] == "prova"
 USCITA = os.path.join(QUI, "..", "public", "mondo")
 PH = os.path.join(QUI, "..", "assets", "modelli", "polyhaven")
-os.makedirs(USCITA, exist_ok=True)
+TEX = os.path.join(USCITA, "tex")
+T0 = time.time()
 
 SCR = Vector((-0.9, -1.6, 0))  # scrivania del giocatore
 OCCHI = Vector((-0.9, -2.42, 1.27))
 GRADI_PORTATILE = -48
+# colleghi, in coordinate del gioco (x, y, z) = (x, z, -y) di Blender
+POSTAZIONI = [
+    {"nome": "sinistra", "posa": "seduta", "pos": [-3.6, 0, -0.9], "gradi": -60}, {"nome": "destra", "posa": "seduta", "pos": [2.0, 0, -1.0], "gradi": 60},
+    {"nome": "profilo", "posa": "seduta", "pos": [3.3, 0, 1.3], "gradi": 0}, {"nome": "caposala", "posa": "in piedi", "pos": [-3.0, 0, -3.55], "gradi": -70},
+]
+LUOGHI = {
+    "caffe": {"occhi": [-3.70, 1.58, 3.35], "guarda": [-3.70, 1.05, 4.25], "via": [[-1.00, 1.45, 2.95], [-2.10, 1.58, 3.20]]},
+    "bagno": {"occhi": [4.30, 1.58, 6.10], "guarda": [4.30, 1.25, 7.00],
+              "via": [[-0.20, 1.45, 3.05], [1.00, 1.58, 3.45], [2.80, 1.58, 3.60], [3.58, 1.58, 4.10], [3.62, 1.58, 5.15]], "porta": {"aperta": 1.55}},
+}
 gruppi = {"L": [], "V": []}
-interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Plafoniere", "Cuffie", "Tazza", "Rgb", "Legende", "Bandiere", "Fischietto", "Barca", "Calendario", "Pagina"}
+interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno",
+               "Cuffie", "Tazza", "Rgb", "Legende", "Bandiere", "Fischietto", "Barca", "Calendario", "Pagina",
+               "Macchina", "Leva", "Cialda", "Tazzina", "Liquido", "Porta", "Rubinetto"}
+SENZA_LUCE = {"Schermo", "Display", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno", "Rgb", "Legende", "Led"}
 
 
-def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False):
-    """Costruisce un modello, lo sposta e lo registra in un gruppo di illuminazione."""
+def infittisci(o, passo):
+    """Spezza gli spigoli lunghi: la luce sui vertici ha bisogno di vertici."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for _ in range(5):
+        e = [e for e in bm.edges if e.calc_length() > passo]
+        if not e:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=e, cuts=1, use_grid_fill=True)
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False, dens=0.35, fitto=0.0, cambia=None):
+    """Costruisce un modello, lo sposta e lo registra in un gruppo di illuminazione. dens = nitidezza della lightmap."""
     prima = set(bpy.data.objects)
     f()
-    bpy.context.view_layer.update()  # altrimenti l'ultimo oggetto creato ha ancora la matrice vecchia
+    bpy.context.view_layer.update()
     M = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(gradi), 4, "Z")
     for o in [o for o in bpy.data.objects if o not in prima]:
         base = o.name.split(".")[0]
@@ -54,17 +83,23 @@ def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False):
         c = o.location.copy()
         o.matrix_world = Matrix()
         o.data.transform(M)
+        if fitto:
+            infittisci(o, fitto)
+        for i, m in enumerate(o.data.materials):
+            if cambia and m.name in cambia:
+                o.data.materials[i] = G.mat(cambia[m.name])
         o["perno"] = list(M @ c)
         o["ruolo"] = base if unico and (base in interattivi or base.startswith(("Linea", "Tasto"))) else ""
         if base == "Schermo" and not unico:
             o["ruolo"] = "SchermoAltri"
-        o["gioco"] = nome or ""
-        o["gruppo"] = gruppo
-        gruppi[gruppo].append(o)
+        o["gioco"], o["dens"] = nome or "", dens
+        g = "V" if o["ruolo"] else gruppo
+        o["gruppo"] = g
+        gruppi[g].append(o)
 
 
-def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0):
-    """Oggetto CC0 di Poly Haven, texture ridotte a 512 px."""
+def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0, lato=512):
+    """Oggetto CC0 di Poly Haven. pezzi: {nome: spostamento} oppure None per tutti."""
     prima = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(PH, pid, pid + ".gltf"))
     M = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(gradi), 4, "Z") @ Matrix.Scale(scala, 4)
@@ -74,7 +109,7 @@ def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0):
         if o.type != "MESH" or (pezzi and o.name.split(".")[0] not in pezzi):
             continue
         m = o.matrix_world.copy()
-        if pezzi:
+        if pezzi and pezzi[o.name.split(".")[0]] is not None:
             m.translation = Vector(pezzi[o.name.split(".")[0]])
         o.parent = None
         if riduci < 1:
@@ -90,10 +125,9 @@ def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0):
             l.name = "UVMap"
         for mt in me.materials:
             for n in list(mt.node_tree.nodes):
-                if n.type == "TEX_IMAGE" and n.image.size[0] > 512:
-                    n.image.scale(512, 512)
-        o["ruolo"], o["gioco"], o["gruppo"], o["perno"] = "", "", "V", [0, 0, 0]
-        o["ph"] = 1
+                if n.type == "TEX_IMAGE" and n.image.size[0] > lato:
+                    n.image.scale(lato, lato)
+        o["ruolo"], o["gioco"], o["gruppo"], o["perno"], o["ph"], o["dens"] = "", "", "V", [0, 0, 0], 1, 0.3
         gruppi["V"].append(o)
     for o in nuovi:
         if "ph" not in o:
@@ -102,134 +136,162 @@ def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0):
 
 # ------------------------------------------------------------- composizione
 G.pulisci()
-metti(G.sala, nome="sala", gruppo="L", unico=True)
+metti(A.stanza, nome="sala", gruppo="L", unico=True, dens=0.30)
+metti(A.soffitto, nome="sala", gruppo="L", unico=True, dens=0.17)
+metti(A.parete_nord, nome="sala", gruppo="L", unico=True, dens=0.26)
+metti(A.acustica, gruppo="L", dens=0.26)
+metti(A.corridoio, nome="corridoio", gruppo="L", unico=True, dens=0.20)
+metti(A.lavagna, gruppo="L", dens=0.45)
+for f, g in ((A.arredi, "L"),):
+    metti(f, gruppo=g, dens=0.40)
+for nome in ("Appendiabiti", "Acqua"):  # forme morbide: luce sui vertici
+    for o in [o for o in gruppi["L"] if o.name.split(".")[0] == nome]:
+        gruppi["L"].remove(o)
+        gruppi["V"].append(o)
+        o["gruppo"] = "V"
+metti(A.caffe, nome="caffe", gruppo="L", unico=True, dens=0.45)
+metti(A.bagno, nome="bagno", gruppo="L", unico=True, dens=0.34)
+metti(A.porta_bagno, nome="bagno", unico=True, fitto=0.16)
 S = SCR
 su = lambda x, y, z=0.74: (S.x + x, S.y + y, z)  # noqa: E731  coordinate sul piano del giocatore
 
-metti(G.scrivania, S, nome="scrivania", gruppo="L")
-metti(G.monitor, su(0, 0.20), 0, "scheda", unico=True)
-metti(G.monitor, su(-0.645, 0.10), 24, "mappa", unico=True)
-metti(G.monitor, su(0.645, 0.10), -24, "protocolli", unico=True)
-metti(G.centralino, su(-0.50, -0.20), 14, "centralino", unico=True)
-metti(G.telefono, su(-0.93, -0.22), 32, "telefono", unico=True)
-metti(G.tastiera, su(0.02, -0.20), 0)
-metti(G.mouse, su(0.40, -0.21), 0)
-metti(G.cavi, S)
+metti(P.scrivania, S, gruppo="L", dens=0.85)
+metti(lambda: P.monitor(0, (0.06, 0.19)), su(0, 0.20), 0, "scheda", unico=True, fitto=0.12)
+metti(lambda: P.monitor(24, (0.07, 0.27)), su(-0.645, 0.10), 24, "mappa", unico=True, fitto=0.12)
+metti(lambda: P.monitor(-24, (-0.02, 0.27)), su(0.645, 0.10), -24, "protocolli", unico=True, fitto=0.12)
+metti(P.centralino, su(-0.52, -0.23), P.GRADI_CENTRALINO, "centralino", unico=True, fitto=0.06)
+metti(P.telefono, su(-0.93, -0.17), 32, "telefono", unico=True, fitto=0.05)
+metti(P.tastiera, su(0.05, -0.24), 0)
+metti(P.mouse, su(0.42, -0.23), 0, fitto=0.05)
+metti(P.cavi, S)
+metti(P.oggetti, su(0, 0), gruppo="L", dens=0.8)
+metti(P.portapenne, su(-0.300, 0.330), 20)
 metti(G.portatile, su(1.09, -0.17), GRADI_PORTATILE, "portatile", unico=True)
-metti(G.cuffie, su(-1.20, 0.10), 30, "cuffie", unico=True)
-metti(G.lampada, su(1.22, 0.30), 150 - 180, "lampada", unico=True)
-metti(G.tazza, su(0.66, -0.27), -40, "tazza", unico=True)
-metti(G.sedia, (S.x, S.y - 0.80, 0), 0)
-# omaggio alla vela: fischietto fra i monitor, barca sul davanzale di mezzo, calendario fra due finestre
+metti(G.cuffie, su(-1.20, 0.02), 30, "cuffie", unico=True)
+metti(P.lampada, su(1.20, 0.30), 150 - 180, "lampada", unico=True)
+metti(G.tazza, su(0.64, -0.335), -40, "tazza", unico=True)
+metti(lambda: P.sedia(False), (S.x, S.y - 0.80, 0), 0)
 metti(G.fischietto, su(0.335, 0.055), 205, "fischietto", unico=True)
 metti(G.barca, (-5.43, -0.62, 0.85), 8, "barca", unico=True)
 metti(G.calendario, (-5.492, -1.35, 1.62), 90, "calendario", unico=True)
 
-for i, (x, y, chi) in enumerate(((2.35, 1.35, True), (-3.75, 1.35, True), (2.55, -1.75, False))):
-    metti(G.scrivania, (x, y, 0), gruppo="L")
-    for dx, r in ((-0.62, 20), (0, 0), (0.62, -20)):
-        metti(G.monitor, (x + dx, y + (0.2 if dx == 0 else 0.11), 0.74), r)
-    metti(G.tastiera, (x, y - 0.2, 0.74))
-    metti(G.telefono, (x - 0.85, y - 0.15, 0.74), 25)
-    for o in [o for o in gruppi["V"] if o.name.startswith("Cavo") and not o["gioco"]]:  # spirale invisibile da lontano
-        gruppi["V"].remove(o)
-        bpy.data.objects.remove(o)
-    metti(G.sedia, (x + (0 if chi else 0.5), y - (0.78 if chi else 1.0), 0), 0 if chi else 38)
-    if chi:
-        metti(G.persona, (x, y - 0.70, 0), 0)
-metti(G.pianta, (-5.05, -4.0, 0))
-metti(G.pianta, (4.9, 4.0, 0), 80)
+for i, c in enumerate(POSTAZIONI[:3]):
+    x, y, g = c["pos"][0], -c["pos"][2], math.radians(c["gradi"])
+    R = lambda u, v, x=x, y=y, g=g: (x + u * math.cos(g) - v * math.sin(g), y + u * math.sin(g) + v * math.cos(g))  # noqa: E731
+    posto = lambda u, v, z=0.74: (*R(u, v + 0.76), z)  # noqa: E731
+    metti(lambda: P.scrivania(1.8, 0.8), posto(0, 0, 0), c["gradi"], gruppo="L", dens=0.45)
+    for dx, r in ((-0.32, 10), (0.32, -10)):
+        metti(lambda r=r: P.monitor(r, (0, 0.20)), posto(dx, 0.13), c["gradi"] + r)
+    metti(lambda: P.tastiera(False), posto(0, -0.16), c["gradi"])
+    metti(lambda: P.mouse(False), posto(0.33, -0.17), c["gradi"])
+    metti(lambda: P.telefono(False), posto(-0.62, -0.02), c["gradi"] + 25)
+    metti(P.sedia, (x, y, 0), c["gradi"] + (0, 6, -4)[i])
+    lato = (-1, 1, 1)[i]
+    metti(lambda: P.lampada(False), posto(0.74 * lato, 0.26), c["gradi"] + (-30 if lato > 0 else 30), cambia={"led": "luce_calda"})
+    metti(lambda: P.carta(("blocco", "avviso2", "blocco")[i], 0.15, 0.21, (0, 0, 0.0012), (0, 0, 0.2)), posto(0.52, -0.14), c["gradi"], gruppo="L", dens=0.45)
+    metti(P.portapenne, posto(-0.80, 0.25), 0)
 
-oggetto_ph("wall_clock", None, (5.45, 1.75, 2.15), -90)
-oggetto_ph("korean_fire_extinguisher_01", None, (5.25, 2.2, 0), -90)
-oggetto_ph("office_notepads", {"office_notepads_yellow_pad": (0, 0, 0), "office_notepads_sticky_stack": (0.17, 0.10, 0)}, su(0.80, 0.18), 24, 0.8)
-oggetto_ph("stationery_supplies", None, su(1.0, 0.33), 0, 1.0)
-for k in range(5):
-    oggetto_ph("binder_notebook", {"binder_notebook_closed": (0, 0, 0)}, (-2.1 + k * 0.38, 4.27, 0.64), 88 + (k * 7) % 9, 1.0, 0.12)
+# oggetti CC0
+oggetto_ph("wall_clock", None, (2.55, -4.45, 2.32), 180)
+oggetto_ph("korean_fire_extinguisher_01", None, (5.30, 2.98, 0), -90)
+oggetto_ph("stationery_supplies", None, su(0.86, 0.33), 0, 1.0)
+oggetto_ph("clipboard", None, su(-1.02, -0.36, 0.742), 100, 1.0)
+oggetto_ph("food_apple_01", None, su(-0.735, 0.03), 40, 0.85, 0.4)
+oggetto_ph("potted_plant_02", {"potted_plant_02_pot": None, "potted_plant_02_leaves": None}, (4.95, 3.70, 0), 20, 1.25)
+oggetto_ph("potted_plant_02", {"potted_plant_02_pot": None, "potted_plant_02_leaves": None}, (-5.02, 3.62, 0), 160, 1.1)
+oggetto_ph("potted_plant_04", None, (-5.45, 2.95, 0.85), 0, 1.0)
+oggetto_ph("potted_plant_04", None, (-4.02, -4.35, 1.51), 60, 0.9)
+for k in range(4):
+    oggetto_ph("binder_notebook", {"binder_notebook_closed": (0, 0, 0)}, (3.6 + k * 0.33, 4.27, 0.645), 88 + (k * 7) % 9, 1.0, 0.12, 256)
+for o in gruppi["V"] + gruppi["L"]:
+    for i, m in enumerate(o.data.materials):  # una copia sola per materiale
+        capo = bpy.data.materials.get(m.name.rsplit(".", 1)[0]) if m.name[-4:-3] == "." else None
+        o.data.materials[i] = capo or m
+for o in list(gruppi["V"]):  # il vetro dell'orologio non serve
+    if any("glass" in m.name for m in o.data.materials):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        v = [i for i, m in enumerate(o.data.materials) if "glass" in m.name]
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in v], context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+        if not o.data.polygons:
+            gruppi["V"].remove(o)
+            bpy.data.objects.remove(o)
 
-for g in gruppi.values():
-    for o in g:
-        for m in o.data.materials:
-            m.use_nodes = True
 
-
-# ------------------------------------------------------------- luci
+# ------------------------------------------------------------- luci: notte, plafoniere spente
 def bsdf(m):
     return next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
 
 
 def emetti(nome, colore, forza):
-    b = bsdf(bpy.data.materials[nome])
-    b.inputs["Emission Color"].default_value = (*colore, 1)
-    b.inputs["Emission Strength"].default_value = forza
+    if nome in bpy.data.materials:
+        b = bsdf(bpy.data.materials[nome])
+        b.inputs["Emission Color"].default_value = (*colore, 1)
+        b.inputs["Emission Strength"].default_value = forza
 
 
-def area(nome, pos, rot, dim, colore, watt):
-    l = bpy.data.lights.new(nome, "AREA")
-    l.shape, l.size, l.size_y, l.color, l.energy = "RECTANGLE", dim[0], dim[1], colore, watt
+def luce(tipo, nome, pos, verso, colore, watt, dim=(0.1, 0.1), angolo=1.2, sfuma=0.6):
+    """Luce rivolta verso la direzione data."""
+    l = bpy.data.lights.new(nome, tipo)
+    l.color, l.energy = colore, watt
+    if tipo == "AREA":
+        l.shape, l.size, l.size_y = "RECTANGLE", *dim
+    else:
+        l.shadow_soft_size = dim[0]
+        if tipo == "SPOT":
+            l.spot_size, l.spot_blend = angolo, sfuma
     o = bpy.data.objects.new(nome, l)
-    o.location, o.rotation_euler = pos, rot
+    o.location, o.rotation_euler = pos, Vector(verso).to_track_quat("-Z", "Y").to_euler()
     bpy.context.scene.collection.objects.link(o)
     return o
 
 
 def faccia(o_schermo):
-    """Centro e normale di un rettangolo schermo."""
     p = o_schermo.data.polygons[0]
     vs = [o_schermo.data.vertices[i].co.copy() for i in p.vertices]
     return sum(vs, Vector()) / 4, p.normal.copy(), (vs[1] - vs[0]).length, (vs[2] - vs[1]).length
 
 
-emetti("luce_soffitto", (1.0, 0.80, 0.58), 2.6)  # notte: plafoniere abbassate
+CALDO, FREDDO = (1.0, 0.62, 0.32), (0.50, 0.74, 1.0)
 schermi = {}
 for o in list(bpy.data.objects):
-    if o.type == "MESH" and o.name.split(".")[0] in ("Schermo", "Videowall"):
+    base = o.name.split(".")[0]
+    if o.type == "MESH" and base in ("Schermo", "Videowall") and "gioco" in o:
         c, n, w, h = faccia(o)
-        vw = o.name.startswith("Videowall")
-        col = (0.42, 0.68, 1.0) if vw else ((0.55, 0.78, 1.0) if o.get("gioco") != "portatile" else (0.85, 0.6, 0.45))
-        area("L_" + o.name, c + n * 0.02, n.to_track_quat("-Z", "Y").to_euler(), (w, h), col, 26 if vw else (2.6 if o.get("gioco") != "portatile" else 1.2))
-        if o.get("gioco") and o["ruolo"] in ("Schermo", "Videowall"):
-            schermi[o["gioco"]] = {"c": list(c), "n": list(n), "w": w, "h": h}
-for y in (-2.7, 0.0, 2.7):  # lampioni e cielo dalla finestra
-    area("finestra", (-6.1, y, 2.1), (0, math.radians(-68), 0), (1.5, 2.0), (0.42, 0.55, 0.9), 9)
-    area("lampione", (-7.6, y + 0.7, 0.4), (0, math.radians(-108), 0), (0.3, 0.3), (1.0, 0.55, 0.22), 26)
+        vw, gioco = base == "Videowall", o["gioco"]
+        luce("AREA", "L_" + o.name, c + n * 0.02, n, (0.34, 0.62, 1.0) if vw else ((0.85, 0.55, 0.45) if gioco == "portatile" else FREDDO), 46 if vw else (1.2 if gioco == "portatile" else 3.4), (w, h))
+        if gioco and o["ruolo"] in ("Schermo", "Videowall"):
+            schermi[gioco] = {"c": list(c), "n": list(n), "w": w, "h": h}
+for o in list(gruppi["V"]):  # lampade dei colleghi (quella del giocatore è in tempo reale)
+    if o.name.split(".")[0] == "Luce" and not o["ruolo"]:
+        c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+        giu = Vector((0, 0, -1))
+        luce("SPOT", "lampada", c + giu * 0.05, giu, CALDO, 26, (0.03, 0), 2.1, 0.7)
+for x, y in A.FARETTI:
+    luce("SPOT", "faretto", (x, y, 2.97), (0, 0, -1), (1.0, 0.72, 0.45), 34, (0.04, 0), 1.9, 0.9)
+for z, s in ((A.VZ - A.VH / 2 - 0.085, -1), (A.VZ + A.VH / 2 + 0.085, 1)):  # luce radente sui listelli
+    luce("AREA", "gola", (0, A.Y - 0.075, z), (0, 0.35, s), CALDO, 16, (A.VW, 0.02))
+for y in (0.4, 1.8, 3.2):
+    luce("AREA", "corridoio", (A.X + 1.0, y, 2.67), (0, 0, -1), (1.0, 0.87, 0.70), 26, (0.55, 1.1))
+luce("AREA", "uscita", (A.X - 0.075, sum(A.PORTA) / 2, 2.52), (-1, 0, -0.25), (0.05, 1.0, 0.35), 1.7, (0.36, 0.14))
+a, b = A.CAFFE
+luce("AREA", "caffe", ((a + b) / 2, -A.Y + 0.30, 1.49), (0, -0.12, -1), CALDO, 15, (b - a - 0.1, 0.03))
+luce("AREA", "neon", (3.75, -5.75, 2.50), (0, 0, -1), (0.88, 0.97, 1.0), 9, (1.15, 0.05))
+luce("AREA", "specchio", (4.30, -7.0, 2.03), (0, 0.6, -1), (0.90, 0.97, 1.0), 4, (0.86, 0.03))
+for y in A.FINESTRE:  # cielo coperto e lampioni della strada
+    luce("AREA", "finestra", (-6.1, y, 2.1), (1, 0, -0.3), (0.36, 0.50, 0.95), 7, (2.0, 1.5))
+    luce("AREA", "lampione", (-7.6, y + 0.7, 0.4), (1, 0, 0.35), (1.0, 0.50, 0.20), 30, (0.3, 0.3))
 mondo = bpy.data.worlds.new("m")
 bpy.context.scene.world = mondo
 mondo.use_nodes = True
 next(n for n in mondo.node_tree.nodes if n.type == "BACKGROUND").inputs[0].default_value = (0.004, 0.006, 0.012, 1)
-vetro = bpy.data.materials["vetro"]
-for o in bpy.data.objects:  # il vetro non deve bloccare la luce esterna
-    if o.name.startswith("Vetri"):
-        o.hide_render = True
-
-# ------------------------------------------------------------- unione per ruolo
-ruoli = {}
-for g, lista in gruppi.items():
-    for o in lista:
-        ruolo = o["ruolo"]
-        chiave = (g, f'{o["gioco"]}_{ruolo}') if ruolo and ruolo != "SchermoAltri" else ((g, "SchermiAltri") if ruolo else (g, "Fisso" + g))
-        ruoli.setdefault(chiave, []).append(o)
-oggetti = {}
-for (g, nome), lista in ruoli.items():
-    bpy.ops.object.select_all(action="DESELECT")
-    perno = Vector(lista[0]["perno"])
-    for o in lista:
-        for m in [x for x in o.modifiers]:
-            o.modifiers.remove(m)
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = lista[0]
-    if len(lista) > 1:
-        bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active
-    o.name = o.data.name = nome
-    if g == "V" and ("Schermo" not in nome) and not nome.startswith("Fisso") and "Display" not in nome:
-        o.data.transform(Matrix.Translation(-perno))
-        o.location = perno
-    oggetti[nome] = (g, o)
-bpy.context.view_layer.update()
-print("OGGETTI", {n: len(o.data.polygons) for n, (g, o) in oggetti.items()})
-
-# ------------------------------------------------------------- Cycles
+for n, c, e in (("luce_soffitto", (1, .72, .45), 14), ("luce_calda", CALDO, 9), ("luce_fredda", (1, .87, .70), 8), ("luce_neon", (.88, .97, 1), 10)):
+    emetti(n, c, e)
+for o in bpy.data.objects:  # i vetri non devono bloccare la luce, le emissioni sono già fatte dalle luci vere
+    if o.type == "MESH" and o.name.split(".")[0] in ("Vetri", "Cristalli", "Plafoniere", "Gola", "LuceCorridoio", "LuceCaffe", "LuceBagno", "Uscita"):
+        o.hide_render = not PROVA or o.name.startswith(("Vetri", "Cristalli"))
 sc = bpy.context.scene
 sc.render.engine = "CYCLES"
 pref = bpy.context.preferences.addons["cycles"].preferences
@@ -241,167 +303,94 @@ try:
     sc.cycles.device = "GPU"
 except Exception as e:  # noqa: BLE001
     print("GPU non disponibile, uso la CPU:", e)
-sc.cycles.samples = CAMPIONI
-sc.cycles.use_denoising = False
-sc.cycles.max_bounces = 8
-sc.cycles.diffuse_bounces = 6
-sc.cycles.sample_clamp_indirect = 4
-bk = sc.render.bake
-bk.use_pass_direct = bk.use_pass_indirect = True
-bk.use_pass_color = False
-
-# lightmap: gli oggetti L (stanza e scrivanie) dividono un solo atlante
-nomi_l = [n for n, (g, o) in oggetti.items() if g == "L" and n.startswith("Fisso")]
-OL = oggetti[nomi_l[0]][1]
-bm = bmesh.new()  # via le facce esterne, mai visibili: sprecano metà lightmap
-bm.from_mesh(OL.data)
-via = []
-for f in bm.faces:
-    c, n = f.calc_center_median(), f.normal
-    if ((c.x > 5.55 and n.x > 0.5) or (c.x < -5.65 and n.x < -0.5) or (c.y > 4.55 and n.y > 0.5) or (c.y < -4.55 and n.y < -0.5)
-            or (c.z > 3.05 and n.z > 0.5) or c.z < -0.02):
-        via.append(f)
-bmesh.ops.delete(bm, geom=via, context="FACES")
-bm.to_mesh(OL.data)
-bm.free()
-bpy.ops.object.select_all(action="DESELECT")
-OL.select_set(True)
-bpy.context.view_layer.objects.active = OL
-OL.data.uv_layers.new(name="Luce")
-OL.data.uv_layers.active = OL.data.uv_layers["Luce"]
-bpy.ops.object.mode_set(mode="EDIT")
-bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
-bpy.ops.uv.select_all(action="SELECT")
-bpy.ops.uv.average_islands_scale()
-bpy.ops.uv.pack_islands(margin_method="FRACTION", margin=0.0014, rotate=True, shape_method="AABB")
-bpy.ops.object.mode_set(mode="OBJECT")
-
-img = bpy.data.images.new("luce", LATO, LATO, float_buffer=True, alpha=False)
-img.colorspace_settings.name = "Non-Color"
-for m in OL.data.materials:
-    n = m.node_tree.nodes.new("ShaderNodeTexImage")
-    n.image = img
-    m.node_tree.nodes.active = n
-bk.target = "IMAGE_TEXTURES"
-bk.margin = 6
-bk.margin_type = "EXTEND"
-print("BAKE lightmap", flush=True)
-bpy.ops.object.bake(type="DIFFUSE")
-px = np.array(img.pixels[:], dtype=np.float32).reshape(LATO, LATO, 4)[:, :, :3]
+sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.sample_clamp_indirect = 8, 6, 4
 
 
-def bilaterale(a, r=3, ss=2.0, sr=0.16):
-    """Toglie il rumore residuo conservando i bordi delle ombre (nel dominio logaritmico)."""
-    l = np.log(a.mean(2) + 0.004)
-    num, den = np.zeros_like(a), np.zeros(a.shape[:2] + (1,), np.float32)
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            b, lb = np.roll(a, (dy, dx), (0, 1)), np.roll(l, (dy, dx), (0, 1))
-            w = np.exp(-(dx * dx + dy * dy) / (2 * ss * ss) - (lb - l) ** 2 / (2 * sr * sr))[..., None]
-            num += b * w
-            den += w
-    return num / den
+def vesti():
+    """Materiali completi (texture, normali, ruvidità) come nel gioco: servono agli scatti di prova e al panorama."""
+    for m in bpy.data.materials:
+        d = G.MATERIALI.get(m.name)
+        if not d or d.get("speciale") or d.get("luce"):
+            continue
+        t, b = m.node_tree, bsdf(m)
+        b.inputs["Metallic"].default_value = d.get("m", 0)
+        b.inputs["Roughness"].default_value = d["r"]
+        b.inputs["Base Color"].default_value = (*G.lineare(d["c"]), 1)
+        if "tex" not in d:
+            continue
+        uv, mp = t.nodes.new("ShaderNodeUVMap"), t.nodes.new("ShaderNodeMapping")
+        uv.uv_map = "UVMap"
+        k = d.get("scala", 1)
+        mp.inputs["Scale"].default_value = (k, k, k)
+        t.links.new(uv.outputs[0], mp.inputs[0])
+
+        def immagine(x, dati):
+            n = t.nodes.new("ShaderNodeTexImage")
+            n.image = bpy.data.images.load(os.path.join(TEX, f'{d["tex"]}_{x}.webp'), check_existing=True)
+            if dati:
+                n.image.colorspace_settings.name = "Non-Color"
+            t.links.new(mp.outputs[0], n.inputs[0])
+            return n.outputs[0]
+        mix = t.nodes.new("ShaderNodeVectorMath")
+        mix.operation = "MULTIPLY"
+        mix.inputs[1].default_value = G.lineare(d["c"])
+        t.links.new(immagine("col", False), mix.inputs[0])
+        t.links.new(mix.outputs[0], b.inputs["Base Color"])
+        if "nor" in d["mappe"].split():
+            nm = t.nodes.new("ShaderNodeNormalMap")
+            nm.uv_map = "UVMap"
+            nm.inputs["Strength"].default_value = d.get("nor", 1)
+            t.links.new(immagine("nor", True), nm.inputs["Color"])
+            t.links.new(nm.outputs[0], b.inputs["Normal"])
+        if "ruv" in d["mappe"].split():
+            t.links.new(immagine("ruv", True), b.inputs["Roughness"])
 
 
-def srgb(x):
-    x = np.clip(x, 0, 1)
-    return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - 0.055)
+def gl(v):  # assi Blender -> gioco
+    return [round(v[0], 5), round(v[2], 5), round(-v[1], 5)]
 
 
-def salva_webp(a, nome, q=90):
-    """a: lineare 0..1, prima riga in basso (convenzione Blender)."""
-    h, w = a.shape[:2]
-    e = srgb(a) + (np.random.default_rng(1).random((h, w, 1)) - 0.5) / 255.0  # dithering anti-bande
-    im = bpy.data.images.new(nome, w, h, float_buffer=False)
-    im.colorspace_settings.name = "sRGB"
-    buf = np.ones((h, w, 4), np.float32)
-    buf[:, :, :3] = np.clip(e, 0, 1)
-    im.pixels.foreach_set(buf.ravel())
-    im.filepath_raw = os.path.join(USCITA, nome + ".webp")
-    im.file_format = "WEBP"
-    im.save(quality=q)
+def bl(v):
+    return Vector((v[0], -v[2], v[1]))
 
 
-px = bilaterale(px)
-scala_l = float(np.percentile(px.max(2), 99.7))
-salva_webp(px / scala_l, "luce")
+print("COMPOSTA in", round(time.time() - T0), "s; triangoli", {g: sum(len(p.vertices) - 2 for o in l for p in o.data.polygons) for g, l in gruppi.items()}, flush=True)
+conti = {}
+for o in gruppi["L"] + gruppi["V"]:
+    k = o.name.split(".")[0]
+    conti[k] = conti.get(k, 0) + sum(len(p.vertices) - 2 for p in o.data.polygons)
+print(sorted(conti.items(), key=lambda x: -x[1])[:24], flush=True)
 
-# luce per vertice degli oggetti minuti
-scala_v = 1.0
-bk.target = "VERTEX_COLORS"
-massimi = []
-for nome, (g, o) in oggetti.items():
-    if g != "V" or "Schermo" in nome or "Display" in nome or nome == "SchermiAltri" or nome in ("portatile_Rgb", "portatile_Legende"):
-        continue
-    bpy.ops.object.select_all(action="DESELECT")
-    o.select_set(True)
-    bpy.context.view_layer.objects.active = o
-    a = o.data.color_attributes.new("LuceV", "FLOAT_COLOR", "POINT")
-    o.data.color_attributes.active_color = a
-    print("BAKE vertici", nome, flush=True)
-    bpy.ops.object.bake(type="DIFFUSE")
-    v = np.empty(len(a.data) * 4, np.float32)
-    a.data.foreach_get("color", v)
-    massimi.append(np.percentile(v.reshape(-1, 4)[:, :3].max(1), 99.5))
-scala_v = float(max(massimi))
-for nome, (g, o) in oggetti.items():
-    a = o.data.color_attributes.get("LuceV") if g == "V" else None
-    if a:
-        v = np.empty(len(a.data) * 4, np.float32)
-        a.data.foreach_get("color", v)
-        v = np.clip(v / scala_v, 0, 1)
-        v.reshape(-1, 4)[:, 3] = 1
-        a.data.foreach_set("color", v)
-print("SCALE", scala_l, scala_v, flush=True)
-
-# panorama per i riflessi
-emetti("schermo", (0.25, 0.42, 0.62), 1.6)
-cam = bpy.data.objects.new("pano", bpy.data.cameras.new("pano"))
-sc.collection.objects.link(cam)
-sc.camera = cam
-cam.data.type = "PANO"
-cam.data.panorama_type = "EQUIRECTANGULAR"
-cam.location = OCCHI + Vector((0, 0.25, 0.25))
-cam.rotation_euler = (math.radians(90), 0, 0)
-sc.render.resolution_x, sc.render.resolution_y = 1024, 512
-sc.cycles.samples = 192
-sc.cycles.use_denoising = True
-sc.view_settings.view_transform = "Raw" if "Raw" in [i.identifier for i in sc.view_settings.bl_rna.properties["view_transform"].enum_items] else "Standard"
-sc.render.image_settings.file_format = "OPEN_EXR"
-sc.render.image_settings.color_depth = "32"
-exr = os.path.join(bpy.app.tempdir, "pano.exr")
-sc.render.filepath = exr
-bpy.ops.render.render(write_still=True)
-pi = bpy.data.images.load(exr)
-pa = np.array(pi.pixels[:], dtype=np.float32).reshape(512, 1024, -1)[:, :, :3]
-scala_a = float(np.percentile(pa.max(2), 99.5))
-salva_webp(pa / scala_a, "ambiente", 88)
-
-# ------------------------------------------------------------- esportazione
-for m in bpy.data.materials:
-    if m.node_tree:
-        for n in [n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image == img]:
-            m.node_tree.nodes.remove(n)
-        b = bsdf(m)
-        if b:
-            b.inputs["Emission Strength"].default_value = 0
-OL.data.uv_layers.active = OL.data.uv_layers["UVMap"]
-for o in bpy.data.objects:
-    if o.name.startswith("Vetri") or o.name.endswith("Vetri"):
-        o.hide_render = False
-    o.select_set(o.type == "MESH")
-    for k in list(o.keys()):
-        del o[k]
-bpy.ops.export_scene.gltf(filepath=os.path.join(USCITA, "sala.glb"), export_format="GLB", export_yup=True, use_selection=True,
-                          export_animations=False, export_vertex_color="ACTIVE", export_all_vertex_colors=False,
-                          export_active_vertex_color_when_no_material=True, export_image_format="WEBP", export_image_quality=82)
-gl = lambda v: [round(v[0], 5), round(v[2], 5), round(-v[1], 5)]  # noqa: E731  assi Blender -> glTF
-json.dump({
-    "scalaLuce": round(scala_l, 5), "scalaVertici": round(scala_v, 5), "scalaAmbiente": round(scala_a, 5),
-    "occhi": gl(OCCHI), "scrivania": gl(SCR), "sedia": gl((S.x, S.y - 0.80, 0)),
-    "portatile": gl(su(1.09, -0.17)), "gradiPortatile": GRADI_PORTATILE, "legende": G.LEGENDE, "celle": G.CELLE,
-    "schermi": {k: {"c": gl(v["c"]), "n": gl(v["n"]), "w": round(v["w"], 4), "h": round(v["h"], 4)} for k, v in schermi.items()},
-}, open(os.path.join(USCITA, "luci.json"), "w"), indent=1)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(bpy.app.tempdir, "sala.blend"), copy=True)
-print("FATTO", {f: os.path.getsize(os.path.join(USCITA, f)) // 1024 for f in os.listdir(USCITA)}, "KB")
+if PROVA:
+    vesti()
+    emetti("schermo", (0.10, 0.20, 0.32), 1.2)
+    emetti("led", (1, 0.8, 0.5), 4)
+    b = bsdf(bpy.data.materials["carta"])
+    l = [o for o in bpy.data.objects if o.get("ruolo") == "Luce" and o["gioco"] == "lampada"][0]
+    p = Vector(sum((v.co for v in l.data.vertices), Vector()) / len(l.data.vertices))
+    luce("SPOT", "mia", p + Vector((0, 0, -0.05)), (-0.15, -0.05, -1), CALDO, 26, (0.03, 0), 1.9, 0.8)
+    cartella = ARG[1]
+    os.makedirs(cartella, exist_ok=True)
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.data.sensor_fit, cam.data.clip_start = "VERTICAL", 0.02
+    cam.data.angle_y = math.radians(56)
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.cycles.samples = int(ARG[2]) if len(ARG) > 2 else 64
+    sc.cycles.use_denoising = True
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.exposure = 1.6
+    sc.render.image_settings.file_format = "JPEG"
+    solo = ARG[3].split(",") if len(ARG) > 3 else None
+    viste = {"fronte": (OCCHI, 0, -5), "sinistra": (OCCHI, 66, -6), "destra": (OCCHI, -57, -8), "giu": (OCCHI, 6, -43), "dietro": (OCCHI, 137, -3), "dietro2": (OCCHI, -140, -3),
+             "caffe": (bl(LUOGHI["caffe"]["occhi"]), 180, -30), "bagno": (bl(LUOGHI["bagno"]["occhi"]), 180, -20), "bagnoporta": (bl(LUOGHI["bagno"]["via"][4]), 190, -12), "insieme": (Vector((2.6, -3.9, 2.3)), 42, -20)}
+    for n, (p, imb, bec) in viste.items():
+        if solo and n not in solo:
+            continue
+        cam.location, cam.rotation_euler = p, (math.radians(90 + bec), 0, math.radians(imb))
+        sc.render.filepath = os.path.join(cartella, n + ".jpg")
+        bpy.ops.render.render(write_still=True)
+    print("SCATTI in", round(time.time() - T0), "s")
+    sys.exit()
+exec(compile(open(os.path.join(QUI, "cuoci_luce.py")).read(), "cuoci_luce.py", "exec"))  # stessa scena, seconda metà del lavoro
