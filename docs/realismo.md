@@ -35,7 +35,11 @@ Il gioco li unisce per raccontare una telefonata dall'inizio alla fine. Colori, 
 
 - **Chiamata muta**: non ho trovato una procedura ufficiale pubblica. Le domande a cui rispondere con un colpo o un tasto sono un'invenzione verosimile.
 - **Parto, convulsioni e intossicazione da alcol**: seguono la pratica comune di primo soccorso, ma non un documento preciso.
-- **Tempi e distanze**: calcolati sulla mappa inventata. L'orologio corre veloce tra una chiamata e l'altra e rallenta quando si parla.
+- **Tempi e distanze**: calcolati sulla mappa inventata. L'orologio corre veloce tra una chiamata e l'altra, rallenta quando si parla e quando un evento aperto aspetta una decisione.
+- **Trasporto**: ogni paziente viene portato da un solo mezzo, il più attrezzato tra quelli sul posto; gli altri rientrano. L'automedica non trasporta e aspetta l'ambulanza. Mamma e neonato viaggiano insieme. La destinazione è sempre l'ospedale principale.
+- **Codice in viaggio**: cambiando codice cambia subito la velocità. Nel punteggio codice e posizione contano per come sono stati durante il viaggio, non dopo l'arrivo.
+- **Richiamo e spostamento dei mezzi**: si può richiamare o dirottare un mezzo non ancora arrivato. Chi decide davvero, e quando, è da chiedere ad Alessandro.
+- **Richiamare chi ha chiamato**: possibile finché l'evento è aperto.
 - **Punteggio ed esiti**: servono al gioco. Nella realtà si può fare tutto bene e perdere una persona, o sbagliare ed essere fortunati.
 - **Sala**: ispirata a una centrale operativa generica, non copia una sede vera.
 
@@ -43,5 +47,6 @@ Il gioco li unisce per raccontare una telefonata dall'inizio alla fine. Colori, 
 
 - Come si apre davvero una telefonata nella sua centrale, parola per parola?
 - Che cosa fate quando nessuno parla?
+- Quando dirottate un'ambulanza già partita, e chi lo decide?
 - Che cosa manca sulla scrivania, e che cosa non c'è mai?
 - Quale errore nel gioco lo fa ridere, e quale lo fa arrabbiare?

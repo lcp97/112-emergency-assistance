@@ -122,7 +122,7 @@
  "esiti":{"bene":"La pattuglia ha trovato la donna chiusa in bagno, spaventata ma illesa. L'uomo è stato fermato. Un centro antiviolenza la accompagna da stanotte.","parziale":"La pattuglia è arrivata e la donna è al sicuro, ma ha dovuto cercare la casa o è partita tardi.","male":"La linea è caduta senza che nessuno fosse avvisato. Qualche ora dopo i vicini hanno chiamato di nuovo."},
  "impara":"Silenzio non vuol dire scherzo. Ascoltare, chiedere con i tasti, usare la posizione e passare scheda e voce alle forze dell'ordine."},
 
-{"id":"incidente","titolo":"Provinciale 14","ora":"01:56","genere":"soccorso","voce":"uomo","chiamante":"Dario, automobilista di passaggio","numero":"346 555 0184","rete":"mobile","pos":[322,628],"raggio":180,"pazienza":120,"max_attesa":60,"elisuperficie":true,
+{"id":"incidente","titolo":"Provinciale 14","ora":"01:56","genere":"soccorso","voce":"uomo","chiamante":"Dario, automobilista di passaggio","numero":"346 555 0184","rete":"mobile","pos":[322,628],"trasporti":2,"raggio":180,"pazienza":120,"max_attesa":60,"elisuperficie":true,
  "indirizzi":[{"t":"SP 14 km 9, tra Valdoro e Castelfosco (oleificio)","ok":true},{"t":"SP 14 km 19, oltre Castelfosco","pos":[196,612]}],
  "apertura":"C'è stato un incidente, una macchina contro un platano! Io passavo di qua, è tutto distrutto!",
  "battute":[

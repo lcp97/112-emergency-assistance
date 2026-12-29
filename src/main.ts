@@ -2,10 +2,12 @@ import './ui/stile.css';
 import datiCasi from '../data/casi.json';
 import datiCitta from '../data/citta.json';
 import datiProt from '../data/protocolli.json';
+import datiGuida from '../data/guida.json';
 import type { Caso, Citta, Stato } from './gioco/tipi.ts';
 import { Turno, VERSIONE } from './gioco/turno.ts';
 import { Audio112 } from './audio.ts';
 import { Faro } from './ui/faro.ts';
+import { Guida, type DatiGuida } from './ui/guida.ts';
 import { Interfaccia, type Opzioni, type Protocollo } from './ui/interfaccia.ts';
 import { Scena, type Qualita } from './mondo/scena.ts';
 import { Schermi } from './mondo/schermi.ts';
@@ -20,9 +22,15 @@ function qualitaAuto(): Qualita {
   return tocco || poca ? 'leggera' : 'alta';
 }
 const vista = document.getElementById('vista')!, ui = document.getElementById('ui')!;
-const salvato = leggi<Stato | null>('turno', null);
-const valido = salvato?.versione === VERSIONE && salvato.chiamate.length === casi.length && !salvato.finito && salvato.ora > 0;
-let turno = new Turno(casi, citta, valido ? salvato : null);
+/** Il turno salvato, se è di questa versione: quelli più vecchi si scartano. */
+const riprendi = (): Stato | null => {
+  const x = leggi<Stato | null>('turno', null);
+  return x?.versione === VERSIONE && x.chiamate?.length === casi.length && x.mezzi?.length === citta.mezzi.length && !x.finito && x.ora > 0 ? x : null;
+};
+const valido = riprendi();
+let turno = new Turno(casi, citta, valido);
+let guida: Guida | null = null;
+const salva = () => { if (!turno.guidata) scrivi('turno', turno.s); };
 const audio = new Audio112();
 audio.volume = opz.volume;
 audio.voce = opz.voce;
@@ -40,18 +48,35 @@ try { scena = new Scena(vista, opz.qualita === 'auto' ? qualitaAuto() : opz.qual
 const I = new Interfaccia(ui, {
   turno, scena, audio, faro, opz, prot, fatte: leggi<string[]>('fatte', []),
   azioni: {
-    nuovo: () => { turno = new Turno(casi, citta); scrivi('turno', null); entra(); },
-    continua: () => entra(),
+    nuovo: () => { finisciGuida(); turno = new Turno(casi, citta); scrivi('turno', null); entra(); },
+    continua: () => { if (turno.guidata) turno = new Turno(casi, citta, riprendi()); entra(); },
+    guida: (capitolo) => {
+      finisciGuida();
+      guida = new Guida({ I, scena, faro, dati: datiGuida as unknown as DatiGuida, citta, capitolo, radice: ui,
+        segna: (n) => { I.guidaCapitolo = n; scrivi('guida', n); if (n === datiGuida.capitoli.length - 1) { I.guidaFatta = true; scrivi('guidaFatta', true); I.guidaCapitolo = -1; scrivi('guida', -1); } },
+        fine: (che) => { finisciGuida(); if (che === 'notte') { I.guidaFatta = true; scrivi('guidaFatta', true); if (riprendi()) I.vai('menu'); else { turno = new Turno(casi, citta); entra(); } } else I.vai('menu'); scena.regia.torna(); } });
+      turno = guida.turno; I.guida = guida; entra(); guida.avvia();
+    },
+    salva,
     qualita: () => scena.impostaQualita(opz.qualita === 'auto' ? qualitaAuto() : opz.qualita),
   },
 });
-I.ripresa = valido;
+I.ripresa = !!valido;
+I.oraSalvata = valido?.ora ?? 0;
+I.guidaCapitolo = leggi('guida', -1);
+I.guidaFatta = leggi('guidaFatta', false);
+
+function finisciGuida() {
+  if (!guida) return;
+  guida.chiudi();
+  guida = I.guida = null;
+  const x = riprendi();
+  I.ripresa = !!x;
+  I.oraSalvata = x?.ora ?? 0;
+}
 
 function entra() {
-  I.turno = turno;
-  turno.ascolta = (s) => I.segnale(s);
-  I.mezzi.clear();
-  I.selezione = '';
+  I.cambiaTurno(turno);
   scena.regia.imb = 0;
   scena.regia.bec = -0.2;
   I.vai('sala');
@@ -103,7 +128,8 @@ function giro(ms: number) {
   requestAnimationFrame(giro);
   const adesso = ms / 1000, dt = Math.min(0.1, Math.max(0, adesso - prima));
   prima = adesso;
-  const inGioco = I.posto !== 'menu' && I.posto !== 'rapporto' && !I.opzioniAperte;
+  const inGioco = I.posto !== 'menu' && I.posto !== 'rapporto' && !I.opzioniAperte && !I.aiutoAperto;
+  if (guida) turno = guida.turno; // un capitolo saltato riparte da un turno nuovo
   if (inGioco) {
     for (let r = dt * prova.velocita; r > 0; r -= 0.1) turno.avanza(Math.min(0.1, r));
     for (let i = 0; i < 4; i++) STATI[i] = turno.linea(i + 1)?.stato ?? '';
@@ -111,14 +137,16 @@ function giro(ms: number) {
     audio.suoneria(STATI.includes('squilla'));
     const a = turno.attiva;
     audio.metronomo(!!a && 'rcp' in a.flag && !('arrivati' in a.flag));
-    if (adesso > prossimoSalvo) { prossimoSalvo = adesso + 4; scrivi('turno', turno.s); }
+    if (adesso > prossimoSalvo) { prossimoSalvo = adesso + 4; salva(); }
   } else { audio.suoneria(false); audio.metronomo(false); }
   if (adesso > prossimaUi) { prossimaUi = adesso + 0.12; I.disegna(); }
   I.anima(adesso);
+  guida?.aggiorna(adesso);
   // Con un'interfaccia a pieno schermo davanti la sala non si vede: niente 3D, il telefono ringrazia.
   if (I.posto !== 'banco' && I.posto !== 'pc') {
     scena.spie(STATI, adesso);
     scena.cornetta(!!turno.attiva && !I.cuffie);
+    schermi.evento = I.corrente()?.id ?? '';
     schermi.protocollo = I.protocolloAttuale();
     schermi.aggiorna(turno, scena, adesso, scena.qualita === 'alta' ? 0.05 : 0.14);
     scena.disegna(dt, adesso, turno.s.ora / 3600);
@@ -153,4 +181,4 @@ scena.carica(schermi.tele, (f) => I.progresso(f)).then(() => {
   requestAnimationFrame(giro);
 }).catch((err: unknown) => { console.error(err); I.errore(err instanceof Error ? err.message : String(err)); });
 
-(window as unknown as Record<string, unknown>).__112 = { I, scena, faro, misura, prova, get turno() { return turno; } };
+(window as unknown as Record<string, unknown>).__112 = { I, scena, faro, misura, prova, get guida() { return guida; }, get turno() { return turno; } };

@@ -4,6 +4,16 @@ const ORDINE: Codice[] = ['bianco', 'verde', 'giallo', 'rosso'];
 const quota = (chi: string[], c: Chiamata) => (chi.length ? chi.filter((f) => f in c.flag).length / chi.length : 1);
 const stretto = (x: number) => Math.max(0, Math.min(1, x));
 
+const atteso = (caso: Caso) => ORDINE.reduce((a, k) => ((caso.soluzione.codici?.[k] ?? 0) > (caso.soluzione.codici?.[a] ?? 0) ? k : a), 'verde' as Codice);
+/** Quanto vale un codice per il caso, da 0 a 1: esagerare costa meno che sottovalutare. */
+export function valoreCodice(caso: Caso, cod: Codice | ''): number {
+  return cod ? caso.soluzione.codici?.[cod] ?? (ORDINE.indexOf(cod) > ORDINE.indexOf(atteso(caso)) ? 0.5 : 0) : 0;
+}
+/** Quanto vale la posizione scelta: esatta, approssimata dal telefono, sbagliata. */
+export function valorePosizione(caso: Caso, i: number | null): number {
+  return i === null ? 0 : i < 0 ? (caso.raggio <= 30 ? 1 : 0.7) : caso.indirizzi[i].ok ? 1 : 0;
+}
+
 /** Confronta quello che è stato fatto con la soluzione del caso: 100 punti e un livello di esito. */
 export function valuta(caso: Caso, c: Chiamata, flotta: Mezzo[]): Esito {
   const s = caso.soluzione, voci: VoceEsito[] = [];
@@ -28,13 +38,12 @@ export function valuta(caso: Caso, c: Chiamata, flotta: Mezzo[]): Esito {
     voce('Classificazione', c.scheda.tipo === s.tipo ? 1 : 0, 10);
     if (!giusto) tetto = 35;
   } else {
-    const okPos = c.scheda.indirizzo !== null && !c.indirizzoSbagliato;
-    const precisa = okPos && (c.scheda.indirizzo as number) >= 0;
-    voce('Localizzazione', okPos ? (precisa || caso.raggio <= 30 ? 1 : 0.7) : 0, 15,
-      c.indirizzoSbagliato ? 'I mezzi sono andati all\'indirizzo sbagliato.' : okPos ? '' : 'Nessuna posizione valida.');
-    const cod = c.scheda.codice, atteso = ORDINE.reduce((a, k) => ((s.codici?.[k] ?? 0) > (s.codici?.[a] ?? 0) ? k : a), 'verde' as Codice);
-    const sopra = cod !== '' && ORDINE.indexOf(cod) > ORDINE.indexOf(atteso);
-    voce('Codice', cod ? s.codici?.[cod] ?? (sopra ? 0.5 : 0) : 0, 10, !cod ? 'Codice mai assegnato.' : (s.codici?.[cod] ?? 0) === 1 ? '' : `Codice atteso: ${atteso}.`);
+    // Codice e posizione contano per come sono stati durante la missione: correggerli dopo l'arrivo non serve.
+    const q = c.missione, vPos = c.indirizzoSbagliato ? 0 : q.t ? q.posizione / q.t : valorePosizione(caso, c.scheda.indirizzo);
+    const vCod = q.t ? q.codice / q.t : valoreCodice(caso, c.scheda.codice);
+    voce('Localizzazione', vPos, 15, c.indirizzoSbagliato ? 'I mezzi sono andati all\'indirizzo sbagliato.'
+      : c.scheda.indirizzo === null ? 'Nessuna posizione scelta.' : vPos === 0 ? 'La posizione scelta era sbagliata.' : vPos < 0.68 ? 'Posizione corretta solo a missione iniziata.' : vPos < 1 ? 'Posizione approssimata: mancava l\'indirizzo esatto.' : '');
+    voce('Codice', vCod, 10, !c.scheda.codice ? 'Codice mai assegnato.' : vCod < 0.99 ? `Codice atteso: ${atteso(caso)}${valoreCodice(caso, c.scheda.codice) > vCod + 0.01 ? ', corretto in ritardo' : ''}.` : '');
 
     // Mezzi: ogni requisito va coperto da un mezzo diverso; quelli in più oltre la tolleranza costano.
     const tipi = c.mezzi.map((id) => flotta.find((m) => m.id === id)!.tipo);
@@ -46,9 +55,10 @@ export function valuta(caso: Caso, c: Chiamata, flotta: Mezzo[]): Esito {
     }
     const inPiu = Math.max(0, resto.length - (s.extra ?? 0));
     const enti = s.enti ?? [], entiOk = enti.filter((e) => c.enti.includes(e) || c.trasferita === e).length;
-    const parti = (s.mezzi?.length ?? 0) + enti.length;
+    const senza = Math.max(0, (caso.trasporti ?? 1) - tipi.filter((t) => t !== 'AUTO').length); // pazienti senza ambulanza
+    const parti = (s.mezzi?.length ?? 0) + enti.length + senza;
     voce('Mezzi ed enti', (coperti + entiOk) / parti - inPiu * 0.25, 20,
-      !tipi.length ? 'Nessun mezzo inviato.' : coperti < (s.mezzi?.length ?? 0) ? 'Mancava un mezzo adatto alla gravità.'
+      !tipi.length ? 'Nessun mezzo inviato.' : senza ? (tipi.includes('AUTO') ? 'L\'automedica non trasporta: serviva anche un\'ambulanza.' : 'Mancava un\'ambulanza: i pazienti erano più di uno.') : coperti < (s.mezzi?.length ?? 0) ? 'Mancava un mezzo adatto alla gravità.'
         : entiOk < enti.length ? 'Mancavano vigili del fuoco o forze dell\'ordine.' : inPiu ? 'Troppi mezzi: il territorio resta scoperto.' : '');
 
     const [bene, tardi] = s.tempi!;
@@ -62,6 +72,7 @@ export function valuta(caso: Caso, c: Chiamata, flotta: Mezzo[]): Esito {
     if (!c.tArrivo) tetto = 25;
     else if (min > tardi) tetto = 55;
     if (!(s.vitali ?? []).every((f) => f in c.flag)) tetto = Math.min(tetto, min <= bene ? 55 : 35);
+    if (senza) tetto = Math.min(tetto, 65);
     if (coperti === 0) tetto = Math.min(tetto, 50);
   }
   const punti = Math.min(tetto, voci.reduce((a, v) => a + v.punti, 0));

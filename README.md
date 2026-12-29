@@ -16,6 +16,8 @@ Serve Node 22.18 o successivo. `dist/` è un sito statico con soli percorsi rela
 
 Se la cartella è su Google Drive, usa `strumenti/prepara_mac.sh`: compila in `~/Library/Caches/112-emergency-assistance/lavoro`.
 
+La prima volta conviene la **Notte guidata**: sei minuti con una collega accanto, solo le cose base. Il pulsante «?» spiega la schermata aperta.
+
 | | Computer | Telefono |
 |---|---|---|
 | Guardarsi intorno | trascina col mouse | trascina |
@@ -29,7 +31,7 @@ Se la cartella è su Google Drive, usa `strumenti/prepara_mac.sh`: compila in `~
 
 | Cartella | Contenuto |
 |---|---|
-| `data/` | casi, città e protocolli: per aggiungere una chiamata basta `casi.json` |
+| `data/` | casi, città, protocolli e Notte guidata: per aggiungere una chiamata basta `casi.json` |
 | `src/gioco/` | simulazione del turno e valutazione, senza grafica |
 | `src/mondo/` | sala 3D con three.js |
 | `src/ui/` | schermate, mappa, minigioco |

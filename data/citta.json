@@ -34,7 +34,7 @@
     "MSB": {"nome": "Ambulanza di base", "sigla": "MSB", "equip": "autista e soccorritori"},
     "MSI": {"nome": "Ambulanza infermieristica", "sigla": "MSI", "equip": "con infermiere"},
     "MSA": {"nome": "Ambulanza medicalizzata", "sigla": "MSA", "equip": "con medico e infermiere"},
-    "AUTO": {"nome": "Automedica", "sigla": "AUTOM.", "equip": "medico e infermiere, non trasporta"},
+    "AUTO": {"nome": "Automedica, non trasporta", "sigla": "AUTOM.", "equip": "medico e infermiere, non trasporta"},
     "ELI": {"nome": "Elisoccorso", "sigla": "ELI", "equip": "équipe avanzata, solo elisuperfici notturne"}
   }
 }

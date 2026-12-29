@@ -22,12 +22,24 @@ export class Regia {
   private durata = 0.6;
   private fine: (() => void) | null = null;
   trascina = false;
+  private dolce = false;
   sensibilita = 1;
   movimentoRidotto = false;
 
   constructor(occhi: THREE.Vector3) { this.occhi = occhi; this.applica(0); }
 
+  /** Gira lo sguardo verso un punto, con calma. */
+  verso(c: THREE.Vector3) {
+    const d = c.clone().sub(this.occhi);
+    this.imb = Math.atan2(-d.x, -d.z);
+    this.bec = Math.atan2(d.y, Math.hypot(d.x, d.z)) + 0.08;
+    this.vi = this.vb = 0;
+    this.limita();
+    this.dolce = !this.movimentoRidotto;
+  }
+
   ruota(dx: number, dy: number) {
+    this.dolce = false;
     if (this.vista !== 'libera') return;
     const s = 0.0032 * this.sensibilita * (this.camera.fov / 60);
     this.imb += dx * s;
@@ -109,7 +121,8 @@ export class Regia {
       this.vi *= s; this.vb *= s;
       this.limita();
     } else { this.vi *= 0.6; this.vb *= 0.6; }
-    const l = 1 - Math.exp(-dt * 22);
+    const l = 1 - Math.exp(-dt * (this.dolce ? 5 : 22));
+    if (this.dolce && Math.abs(this.imb - this.mi) + Math.abs(this.bec - this.mb) < 0.01) this.dolce = false;
     this.mi += (this.imb - this.mi) * l;
     this.mb += (this.bec - this.mb) * l;
     if (this.vista === 'libera') { this.posa(this.a.p, this.a.q); this.a.f = this.fovLibero(); }

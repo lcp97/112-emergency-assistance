@@ -1,0 +1,48 @@
+{
+ "collega": "Marta",
+ "capitoli": ["La postazione", "La prima chiamata", "Una pausa", "Non è un'emergenza", "Quasi da solo", "L'alba"],
+ "casi": [
+  {"id": "g-polso", "titolo": "Caduta dalla scala", "ora": "22:20", "genere": "soccorso", "voce": "donna", "chiamante": "Signora Ines", "numero": "347 555 0110", "rete": "mobile", "pos": [530, 468], "raggio": 30, "pazienza": 999999, "max_attesa": 999999,
+   "indirizzi": [{"t": "Via dei Cardatori 5, Valdoro", "ok": true}, {"t": "Via dei Cardatori 5, Castelfosco", "pos": [262, 662]}],
+   "apertura": "Buonasera, mio marito è caduto dalla scaletta in cucina! Si tiene il braccio, gli fa molto male.",
+   "battute": [
+    {"id": "dove", "op": "Mandiamo aiuto. Dove siete? Mi dica via, numero e comune.", "r": "Via dei Cardatori cinque, a Valdoro. Il cognome sul citofono è Rovelli.", "da": ["indirizzo"]},
+    {"id": "sta", "op": "È sveglio? Le risponde e respira bene?", "r": "Sì, è sveglio, parla e brontola. Respira normalmente. Il polso però è tutto gonfio.", "se": ["indirizzo"], "da": ["valutato"]},
+    {"id": "fermo", "op": "Lo lasci seduto, con il braccio fermo. Apra la porta e accenda la luce fuori.", "r": "Va bene, sta seduto. Vado ad aprire la porta.", "se": ["valutato"], "da": ["fermo"]}
+   ],
+   "arrivo": "Eccoli, sono arrivati! Grazie, siete stati gentili.",
+   "soluzione": {"tipo": "Trauma", "codici": {"verde": 1}, "mezzi": [["MSB", "MSI"]], "chiave": ["indirizzo", "valutato"], "ipa": ["fermo"], "tempi": [25, 50], "coscienza": "si", "respiro": "normale"},
+   "esiti": {"bene": "Polso rotto, ingessato al San Luca. A casa per colazione.", "parziale": "Polso rotto, ingessato al San Luca. A casa per colazione.", "male": "Polso rotto, ingessato al San Luca. A casa per colazione."},
+   "impara": "Prima il posto, poi che cosa è successo, poi il mezzo."},
+  {"id": "g-orari", "titolo": "Orari della guardia medica", "ora": "00:50", "genere": "impropria", "voce": "uomo", "chiamante": "Signor Attilio", "numero": "338 555 0112", "rete": "mobile", "pos": [470, 420], "raggio": 60, "pazienza": 999999, "max_attesa": 999999,
+   "indirizzi": [], "apertura": "Buonasera. Ho finito le pastiglie per la pressione: a chi le chiedo a quest'ora?",
+   "battute": [
+    {"id": "bene", "op": "Lei come si sente adesso? Ha dolore, affanno, giramenti di testa?", "r": "No no, sto benissimo. Volevo solo sapere come fare per domani.", "da": ["verificato"]},
+    {"id": "numero", "op": "Per questo chiami il 116117, la guardia medica: risponde anche di notte.", "r": "Uno uno sei, uno uno sette. Segnato. Buon lavoro!", "se": ["verificato"], "da": ["indicato"]}
+   ],
+   "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
+   "esiti": {"bene": "Ha trovato il servizio giusto e la linea è tornata libera.", "parziale": "Ha trovato il servizio giusto.", "male": "Ha richiamato due volte."},
+   "impara": "Prima accertati che nessuno stia male, poi dai il numero giusto."},
+  {"id": "g-petto", "titolo": "Dolore al petto", "ora": "03:40", "genere": "soccorso", "voce": "donna", "chiamante": "Silvia", "numero": "349 555 0115", "rete": "mobile", "pos": [742, 372], "raggio": 25, "pazienza": 999999, "max_attesa": 999999,
+   "indirizzi": [{"t": "Via del Traghetto 12, Borgo Sant'Alvise", "ok": true}, {"t": "Via del Traghetto 12, Ponte Ranieri", "pos": [712, 645]}],
+   "apertura": "Aiuto, mio padre ha un dolore forte al petto! È tutto sudato, è pallido!",
+   "battute": [
+    {"id": "dove", "op": "Dove siete? Mi dica via, numero e comune.", "r": "Via del Traghetto dodici, a Borgo Sant'Alvise. Secondo piano.", "da": ["indirizzo"]},
+    {"id": "come", "op": "È sveglio? Come respira?", "r": "È sveglio, mi parla. Però respira a fatica.", "da": ["valutato"]},
+    {"id": "seduto", "op": "Lo faccia sedere, fermo. Apra la porta e resti accanto a lui.", "r": "È seduto sulla poltrona. Gli tengo la mano.", "da": ["riposo"]}
+   ],
+   "arrivo": "Sono qui, stanno salendo! Grazie, grazie.",
+   "soluzione": {"tipo": "Cardiaco", "codici": {"rosso": 1, "giallo": 0.8}, "mezzi": [["MSA", "AUTO"]], "extra": 1, "chiave": ["indirizzo", "valutato"], "ipa": ["riposo"], "tempi": [20, 40], "coscienza": "si", "respiro": "alterato"},
+   "esiti": {"bene": "È arrivato in emodinamica in tempo. Sta bene.", "parziale": "È in reparto, sotto controllo.", "male": "È in reparto, sotto controllo."},
+   "impara": "Con un dolore al petto serve subito un medico a bordo."},
+  {"id": "g-lampione", "titolo": "Lampione spento", "ora": "03:48", "genere": "impropria", "voce": "uomo", "chiamante": "Signor Piero", "numero": "340 555 0118", "rete": "mobile", "pos": [500, 440], "raggio": 60, "pazienza": 999999, "max_attesa": 999999,
+   "indirizzi": [], "apertura": "Pronto? Guardi che il lampione sotto casa mia è spento da ieri.",
+   "battute": [
+    {"id": "tutto", "op": "Qualcuno si è fatto male o è in pericolo?", "r": "No, no. È solo buio.", "da": ["verificato"]},
+    {"id": "comune", "op": "Allora lo segnali domattina al Comune. Buonanotte.", "r": "Ah, va bene. Buonanotte.", "se": ["verificato"], "da": ["indicato"]}
+   ],
+   "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
+   "esiti": {"bene": "Il lampione può aspettare il mattino.", "parziale": "Il lampione può aspettare il mattino.", "male": "Il lampione può aspettare il mattino."},
+   "impara": "Una telefonata breve e gentile libera la linea."}
+ ]
+}

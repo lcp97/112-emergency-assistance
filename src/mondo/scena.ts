@@ -264,6 +264,12 @@ export class Scena {
     return v.z > 1 ? null : [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
   }
 
+  /** Porta lo sguardo su un oggetto interattivo. */
+  guarda(prova: (b: Bersaglio) => boolean) {
+    const c = this.cliccabili.find((k) => prova(k.b));
+    if (c) this.regia.verso(c.o.position);
+  }
+
   zoom(nome: NomeSchermo, dopo: () => void) {
     const s = this.luci.schermi[nome === 'videowall' ? 'sala' : nome];
     if (!s) { dopo(); return; }

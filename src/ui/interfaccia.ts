@@ -3,7 +3,9 @@ import { NOMI_ENTE, orario, type Segnale, type Turno } from '../gioco/turno.ts';
 import type { Audio112 } from '../audio.ts';
 import type { Bersaglio, NomeSchermo, Qualita, Scena } from '../mondo/scena.ts';
 import { scrivi } from '../salva.ts';
-import { disegnaMappa, inquadra } from './mappa.ts';
+import { disegnaMappa, inquadra, type Targa } from './mappa.ts';
+import { AIUTI, PRIMA_VOLTA, SPIEGA_CODICE } from './aiuti.ts';
+import type { Guida } from './guida.ts';
 import type { Faro } from './faro.ts';
 import { ICO } from './icone.ts';
 
@@ -23,12 +25,26 @@ export class Interfaccia {
   selezione = ''; // evento su cui si lavora
   mezzi = new Set<string>();
   opzioniAperte = false;
+  aiutoAperto = false;
+  /** Conferma in corso: chiudere la telefonata, richiamare o spostare un mezzo. */
+  chiede: { t: 'chiudi' | 'sposta' } | { t: 'richiama'; mezzo: string } | null = null;
+  /** Scelta aperta accanto a Invia. */
+  cerca: '' | 'posizione' | 'codice' = '';
+  /** In verticale la telefonata si riduce quando si lavora sotto. */
+  telefonoAmpio = true;
+  guida: Guida | null = null;
+  guidaCapitolo = -1; // capitolo da riprendere, -1 nessuno
+  guidaFatta = false;
+  private mezziDi = '';
+  private tuttiCampi = '';
+  private targhe: Targa[] = [];
+  private vistaMezzi = '';
   passa = false;
   cuffie = true;
   private el: Record<string, HTMLElement> = {};
   private html = new WeakMap<HTMLElement, string>();
   private premuto = false;
-  private avvisi: { testo: string; tono: string; fine: number; id: number }[] = [];
+  private avvisi: { testo: string; tono: string; da: number; fine: number; id: number }[] = [];
   private nAvviso = 0;
   private protScelto = 'base';
   private protManuale = false;
@@ -38,13 +54,14 @@ export class Interfaccia {
   private messaggio = '';
   caricato = false;
   ripresa = false;
+  oraSalvata = 0;
   turno: Turno;
   private scena: Scena;
   private audio: Audio112;
   private faro: Faro;
   opz: Opzioni;
   private prot: Protocollo[];
-  private azioniGioco: { nuovo: () => void; continua: () => void; qualita: () => void };
+  private azioniGioco: { nuovo: () => void; continua: () => void; qualita: () => void; guida: (capitolo: number) => void; salva: () => void };
   private radice: HTMLElement;
 
   constructor(radice: HTMLElement, d: { turno: Turno; scena: Scena; audio: Audio112; faro: Faro; opz: Opzioni; prot: Protocollo[]; fatte: string[]; azioni: Interfaccia['azioniGioco'] }) {
@@ -57,16 +74,16 @@ export class Interfaccia {
         <div class="basso"><p class="consiglio" hidden></p><section class="telefonata" aria-label="Telefonata" hidden></section><nav class="rapidi" aria-label="Postazione"></nav></div></div>
       <div id="banco" hidden><header class="barra"></header><div class="corpo">
         <section class="telefonata" aria-label="Telefonata"></section>
-        <section class="colonna c1" aria-label="Scheda evento"><nav class="schede"></nav><div class="pannello p-scheda"></div></section>
-        <section class="colonna conmappa c2" aria-label="Mappa e mezzi"><nav class="schede"></nav><div class="mappa"><canvas></canvas></div><div class="mezzi"></div><div class="invio"></div><div class="pannello p-prot"></div></section>
+        <section class="colonna c1" aria-label="Scheda evento"><nav class="schede"></nav><div class="contesto"></div><div class="pannello p-scheda"></div></section>
+        <section class="colonna conmappa c2" aria-label="Mappa e mezzi"><nav class="schede"></nav><div class="contesto"></div><div class="mappa"><canvas></canvas></div><div class="mezzi"></div><div class="invio"></div><div class="pannello p-prot"></div></section>
       </div></div>
       <div id="pc" hidden><header class="barra"></header><div class="campo-gioco"></div></div>
-      <div id="menu" class="velo"></div><div id="opzioni" class="velo" hidden></div><div id="rapporto" class="velo" hidden></div>
+      <div id="menu" class="velo"></div><div id="aiuto" class="velo" hidden></div><div id="opzioni" class="velo" hidden></div><div id="rapporto" class="velo" hidden></div>
       <div id="caduto"><p>La grafica si è interrotta. Sto ripristinando la sala: la partita è salva.</p></div>`;
     const q = (s: string) => radice.querySelector<HTMLElement>(s)!;
     this.el = {
       hud: q('#hud'), hudBarra: q('#hud .barra'), avvisi: q('.avvisi'), consiglio: q('.consiglio'), hudTel: q('#hud .telefonata'), rapidi: q('.rapidi'),
-      banco: q('#banco'), bancoBarra: q('#banco .barra'), corpo: q('.corpo'), bancoTel: q('#banco .telefonata'), c1: q('.c1'), c2: q('.c2'), s1: q('.c1 .schede'), s2: q('.c2 .schede'),
+      banco: q('#banco'), bancoBarra: q('#banco .barra'), corpo: q('.corpo'), bancoTel: q('#banco .telefonata'), c1: q('.c1'), c2: q('.c2'), aiuto: q('#aiuto'), x1: q('.c1 .contesto'), x2: q('.c2 .contesto'), s1: q('.c1 .schede'), s2: q('.c2 .schede'),
       pScheda: q('.p-scheda'), mappa: q('.mappa'), mezzi: q('.mezzi'), invio: q('.invio'), pProt: q('.p-prot'),
       pc: q('#pc'), pcBarra: q('#pc .barra'), campo: q('.campo-gioco'), menu: q('#menu'), opzioni: q('#opzioni'), rapporto: q('#rapporto'),
     };
@@ -76,7 +93,11 @@ export class Interfaccia {
     com.className = 'comandi';
     this.el.campo.appendChild(com);
     this.el.comandi = com;
-    radice.addEventListener('click', (ev) => this.clic(ev));
+    radice.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-a]');
+      if (b && this.guida?.blocca(b)) { ev.preventDefault(); this.audio.suona('clic'); return; }
+      this.clic(ev);
+    });
     const giu = () => { this.premuto = true; }, su = () => { setTimeout(() => { this.premuto = false; }, 0); };
     addEventListener('pointerdown', giu, true); addEventListener('pointerup', su, true); addEventListener('pointercancel', su, true);
     radice.addEventListener('input', (ev) => this.cursore(ev));
@@ -94,18 +115,31 @@ export class Interfaccia {
     this.html.set(x, html);
     if (chiave?.[0]) [...x.querySelectorAll<HTMLElement>(`[data-a="${chiave[0]}"]`)].find((b) => b.dataset.v === chiave[1])?.focus({ preventScroll: true });
   }
-  private get largo() { return innerWidth >= 1100; }
+  get largo() { return innerWidth >= 1100; }
   /** Evento su cui lavorano scheda e mappa. */
   corrente(): Chiamata | null {
-    const a = this.turno.attiva;
-    if (a) return a;
     const aperti = this.turno.aperti();
-    return aperti.find((c) => c.id === this.selezione) ?? aperti.at(-1) ?? null;
+    return aperti.find((c) => c.id === this.selezione) ?? this.turno.attiva ?? aperti.at(-1) ?? null;
   }
-  avvisa(testo: string, tono = '', sec = 5) {
-    this.avvisi.push({ testo, tono, fine: performance.now() + sec * 1000, id: ++this.nAvviso });
-    if (this.avvisi.length > 3) this.avvisi.shift();
+  /** I mezzi scelti valgono per un solo evento: se l'evento cambia, la scelta si azzera. */
+  private allinea() {
+    const id = this.corrente()?.id ?? '';
+    if (id === this.mezziDi) return;
+    this.mezziDi = id; this.mezzi.clear(); this.cerca = ''; this.messaggio = '';
+    if (this.chiede && this.chiede.t !== 'chiudi') this.chiede = null;
   }
+  avvisa(testo: string, tono = '', sec = 6, tra = 0) {
+    const da = performance.now() + tra * 1000;
+    this.avvisi.push({ testo, tono, da, fine: da + sec * 1000, id: ++this.nAvviso });
+    if (this.avvisi.length > 4) this.avvisi.shift();
+  }
+  private primaVolta(k: string) {
+    if (this.guida || this.fatte.has('sugg-' + k)) return;
+    this.impara('sugg-' + k);
+    this.avvisa(PRIMA_VOLTA[k], 'nota', 9, 6);
+  }
+  /** La Notte guidata ha un turno tutto suo. */
+  cambiaTurno(t: Turno) { this.turno = t; t.ascolta = (s) => this.segnale(s); this.selezione = ''; this.passa = false; this.chiede = null; this.telefonoAmpio = true; this.avvisi = []; this.allinea(); this.audio.zitto(); }
   private impara(k: string) { if (!this.fatte.has(k)) { this.fatte.add(k); scrivi('fatte', [...this.fatte]); } }
 
   // ---------------------------------------------------------------- navigazione
@@ -114,6 +148,7 @@ export class Interfaccia {
     const prima = this.posto;
     this.posto = p;
     if (sc) this.scheda = sc;
+    this.chiede = null; this.cerca = '';
     if (prima === 'pc' && p !== 'pc') this.faro.pausa();
     if (p === 'sala') { this.scena.regia.torna(); this.impara('guarda'); }
     this.disegna(true);
@@ -127,6 +162,8 @@ export class Interfaccia {
     this.scena.zoom(s, () => this.vai(...p));
   }
   indietro() {
+    if (this.aiutoAperto) { this.aiutoAperto = false; this.disegna(true); return; }
+    if (this.chiede || this.cerca) { this.chiede = null; this.cerca = ''; this.disegna(true); return; }
     if (this.opzioniAperte) { this.opzioniAperte = false; this.disegna(true); return; }
     if (this.passa) { this.passa = false; this.disegna(true); return; }
     if (this.posto === 'banco' || this.posto === 'pc') { this.audio.suona('clic'); this.vai('sala'); }
@@ -135,7 +172,7 @@ export class Interfaccia {
 
   segnale(s: Segnale) {
     const t = this.turno;
-    if (s.t === 'squilla') { this.faro.pausa(); scrivi('turno', t.s); }
+    if (s.t === 'squilla') { this.faro.pausa(); this.azioniGioco.salva(); }
     else if (s.t === 'battuta') {
       if (s.chi === 'ch') {
         this.audio.parla(s.testo, this.cuffie ? t.caso(s.id).voce : '');
@@ -143,16 +180,18 @@ export class Interfaccia {
       }
     } else if (s.t === 'stato') {
       const c = t.ch(s.id);
-      if (c.stato === 'attiva') { this.selezione = c.id; this.mezzi.clear(); this.protManuale = false; this.passa = false; this.audio.suona('aggancia'); this.faro.pausa(); this.impara('risposta'); }
-      if (c.stato === 'chiusa' || c.stato === 'attesa' || c.stato === 'persa') { this.audio.zitto(); this.passa = false; }
-      if (c.esito && c.stato === 'chiusa') this.avvisa(`${t.caso(c.id).titolo}: evento concluso.`, c.esito.livello === 'bene' ? 'verde' : c.esito.livello === 'parziale' ? 'giallo' : 'rosso');
-      scrivi('turno', t.s);
-    } else if (s.t === 'radio') { this.avvisa(s.testo, s.tono); this.audio.suona('radio'); }
+      if (c.stato === 'attiva') { this.selezione = c.id; this.protManuale = false; this.passa = false; this.chiede = null; this.telefonoAmpio = true; this.audio.suona('aggancia'); this.faro.pausa(); this.impara('risposta'); }
+      if (c.stato === 'chiusa' || c.stato === 'attesa' || c.stato === 'persa') { this.audio.zitto(); this.passa = false; if (this.chiede?.t === 'chiudi') this.chiede = null; }
+      if (c.stato === 'persa') this.primaVolta('persa');
+      if (c.id === 'muta' && c.stato === 'attiva') this.primaVolta('passa');
+      if (c.esito && c.stato === 'chiusa') this.avvisa(`${t.nome(c)}, ${t.caso(c.id).titolo}: concluso.`, c.esito.livello === 'bene' ? 'verde' : c.esito.livello === 'parziale' ? 'giallo' : 'rosso');
+      this.azioniGioco.salva();
+    } else if (s.t === 'radio') { this.avvisa(s.testo, s.tono); this.audio.suona('radio'); for (const c of t.daDecidere()) { const a = t.aspetta(c); if (a) this.primaVolta(a); } }
     else if (s.t === 'arrivo') this.audio.suona('arrivo');
     else if (s.t === 'fine') {
       const m = Math.round(t.s.chiamate.reduce((a, c) => a + c.esito!.punti, 0) / t.s.chiamate.length);
       t.s.record = m;
-      scrivi('turno', t.s);
+      this.azioniGioco.salva();
       this.audio.zitto();
       this.vai('rapporto');
     }
@@ -160,7 +199,7 @@ export class Interfaccia {
 
   /** Oggetti toccati nella sala. */
   tocco(b: Bersaglio | null) {
-    if (!b) return;
+    if (!b || this.guida?.toccaSala(b)) return;
     const t = this.turno;
     if (b.tipo === 'schermo') this.apri(b.nome);
     else if (b.tipo === 'linea') this.linea(b.n);
@@ -169,7 +208,7 @@ export class Interfaccia {
       if (b.nome === 'Rispondi') { const c = t.con('squilla')[0] ?? t.con('attesa')[0]; if (c) this.rispondi(c.id); }
       else if (b.nome === 'Attesa') t.attesa();
       else if (b.nome === 'Chiudi') this.chiudi();
-      else if (t.attiva) this.passa = !this.passa;
+      else if (t.attiva) { this.passa = !this.passa; this.chiede = null; }
       this.audio.suona('clic');
     } else if (b.tipo === 'lampada') { this.audio.suona('clic'); this.scena.accendi(!this.scena.accesa); }
     else if (b.tipo === 'cuffie') { this.cuffie = !this.cuffie; this.scena.cuffieVisibili(!this.cuffie); if (!this.cuffie) this.audio.zitto(); this.audio.suona('clic'); this.avvisa(this.cuffie ? 'Cuffie indossate: senti le voci.' : 'Cuffie appoggiate: leggi soltanto.'); }
@@ -178,8 +217,45 @@ export class Interfaccia {
   }
 
   private linea(n: number) { const c = this.turno.linea(n); if (c && c.stato !== 'attiva') this.rispondi(c.id); else if (!c) this.audio.suona('clic'); }
-  private rispondi(id: string) { this.turno.rispondi(id); this.audio.suoneria(false); }
-  private chiudi() { this.turno.chiudi(); this.audio.suona('aggancia'); }
+  private rispondi(id: string) { const no = this.turno.rispondi(id); if (no) { this.avvisa(no + '.', 'giallo'); this.audio.suona('errore'); } else this.audio.suoneria(false); }
+  /** Chiude; se manca qualcosa prima chiede conferma, senza dire che cosa sarebbe giusto. */
+  private chiudi(sicuro = false) {
+    const a = this.turno.attiva;
+    if (!a) return;
+    this.passa = false;
+    if (!sicuro && this.turno.sospesi(a).length) { this.chiede = { t: 'chiudi' }; this.telefonoAmpio = true; return; }
+    this.chiede = null;
+    this.turno.chiudi(); this.audio.suona('aggancia');
+  }
+  private invia(sposta: boolean) {
+    const t = this.turno, c = this.corrente();
+    if (!c) return;
+    if (!sposta && [...this.mezzi].some((x) => t.mezzo(x).evento)) { this.chiede = { t: 'sposta' }; return; }
+    this.chiede = null;
+    const r = t.invia(c.id, [...this.mezzi], sposta);
+    if (r.errore) { this.messaggio = r.errore; this.audio.suona('errore'); return; }
+    if (r.esclusi.length) this.avvisa(`${r.esclusi.join(', ')}: non è partito, ora è impegnato.`, 'giallo');
+    this.mezzi.clear(); this.impara('invio');
+  }
+  /** Aggiunge o toglie un mezzo dalla scelta, da elenco o mappa. */
+  private scegliMezzo(id: string) {
+    const c = this.corrente(), m = this.turno.mezzo(id);
+    if (!c) return;
+    const no = this.turno.puoPartire(m, c, true);
+    if (no) { this.avvisa(`${id}: ${m.evento ? this.statoMezzo(m) : no}.`); return; }
+    this.chiede = null; this.messaggio = '';
+    if (this.mezzi.has(id)) this.mezzi.delete(id); else { this.mezzi.add(id); if (m.evento) this.primaVolta('altroevento'); }
+  }
+  private vaiEvento(id: string) {
+    const c = this.turno.ch(id);
+    if (c.stato === 'squilla' || c.stato === 'persa') { this.rispondi(id); return; }
+    const m = this.turno.aspetta(c);
+    this.selezione = id; this.vm.mossa = false;
+    if (this.posto === 'banco') this.scheda = 'mappa'; else this.vai('banco', 'mappa');
+    this.allinea();
+    if (m === 'indirizzo') this.cerca = 'posizione';
+    this.telefonoAmpio = false;
+  }
 
   // ---------------------------------------------------------------- azioni
   private clic(ev: Event) {
@@ -188,37 +264,51 @@ export class Interfaccia {
     this.audio.avvia();
     const a = b.dataset.a!, v = b.dataset.v ?? '', t = this.turno, c = this.corrente();
     this.messaggio = '';
+    this.allinea();
+    if (b.closest('.colonna') && !this.largo) this.telefonoAmpio = false;
     if (a === 'linea') this.linea(+v);
-    else if (a === 'scelta') { t.scegli(v); this.impara('scelta'); }
+    else if (a === 'scelta') { if (this.scheda === 'mappa') this.telefonoAmpio = false; t.scegli(v); this.impara('scelta'); }
     else if (a === 'salta') { t.salta(); this.audio.zitto(); }
     else if (a === 'attesa') t.attesa();
     else if (a === 'chiudi') this.chiudi();
-    else if (a === 'passa') this.passa = !this.passa;
+    else if (a === 'chiudi-si') this.chiudi(true);
+    else if (a === 'no') this.chiede = null;
+    else if (a === 'tel') this.telefonoAmpio = true;
+    else if (a === 'richiamach') this.rispondi(v);
+    else if (a === 'richiama') this.chiede = { t: 'richiama', mezzo: v };
+    else if (a === 'richiama-si') { this.chiede = null; t.richiama(v); }
+    else if (a === 'cerca') this.cerca = this.cerca === v ? '' : v as 'posizione';
+    else if (a === 'tutti') this.tuttiCampi = v;
+    else if (a === 'radio') { if (v) this.vaiEvento(v); else if (this.posto === 'banco') this.scheda = 'protocolli'; } // sul portatile un tocco di striscio non deve portare via dal gioco
+    else if (a === 'aiuto') this.aiutoAperto = !this.aiutoAperto;
+    else if (a === 'guida') this.azioniGioco.guida(+v);
+    else if (a.startsWith('guida-')) this.guida?.comando(a);
+    else if (a === 'passa') { this.passa = !this.passa; this.chiede = null; this.telefonoAmpio = true; }
     else if (a === 'trasferisci') { this.passa = false; t.trasferisci(v as Ente); }
     else if (a === 'inoltra' && c) t.inoltra(c.id, v as Ente);
     else if (a === 'apri') this.apri(v as NomeSchermo);
     else if (a === 'indietro') this.indietro();
-    else if (a === 'tab') { this.scheda = v as Scheda; }
-    else if (a === 'evento') { this.selezione = v; this.mezzi.clear(); }
-    else if (a === 'indirizzo' && c) { t.compila(c.id, 'indirizzo', +v); this.audio.suona('clic'); this.centraEvento(); }
+    else if (a === 'tab') { this.scheda = v as Scheda; this.cerca = ''; this.chiede = null; }
+    else if (a === 'evento') { this.selezione = v; this.vm.mossa = false; }
+    else if (a === 'indirizzo' && c) { t.compila(c.id, 'indirizzo', +v); this.audio.suona('clic'); this.vm.mossa = false; if (this.cerca) this.cerca = c.scheda.codice ? '' : 'codice'; }
     else if (a === 'tipo' && c) { t.compila(c.id, 'tipo', v); }
     else if (a === 'coscienza' && c) t.compila(c.id, 'coscienza', v);
     else if (a === 'respiro' && c) t.compila(c.id, 'respiro', v);
-    else if (a === 'codice' && c) { t.compila(c.id, 'codice', v); this.audio.suona('clic'); }
-    else if (a === 'mezzo') { if (this.mezzi.has(v)) this.mezzi.delete(v); else this.mezzi.add(v); }
-    else if (a === 'invia' && c) {
-      const err = t.invia(c.id, [...this.mezzi]);
-      if (err) { this.messaggio = err; this.audio.suona('errore'); } else { this.mezzi.clear(); this.impara('invio'); }
-    } else if (a === 'prot') { this.protScelto = v; this.protManuale = true; }
+    else if (a === 'codice' && c) { t.compila(c.id, 'codice', v); this.audio.suona('clic'); this.cerca = ''; }
+    else if (a === 'mezzo') this.scegliMezzo(v);
+    else if (a === 'invia' && c?.id === v) this.invia(false);
+    else if (a === 'sposta-si' && c?.id === v) this.invia(true);
+    else if (a === 'prot') { this.protScelto = v; this.protManuale = true; }
     else if (a === 'opzioni') this.opzioniAperte = !this.opzioniAperte;
     else if (a === 'nuovo') this.azioniGioco.nuovo();
     else if (a === 'continua') this.azioniGioco.continua();
-    else if (a === 'menu') { this.opzioniAperte = false; this.ripresa = !t.s.finito && t.s.ora > 0; this.vai('menu'); this.scena.regia.torna(); }
+    else if (a === 'menu') { this.opzioniAperte = false; if (!t.guidata) this.ripresa = !t.s.finito && t.s.ora > 0; this.vai('menu'); this.scena.regia.torna(); }
     else if (a === 'qualita') { this.opz.qualita = v as Opzioni['qualita']; this.salvaOpz(); this.azioniGioco.qualita(); }
     else if (a === 'voce') { this.opz.voce = !this.opz.voce; this.audio.voce = this.opz.voce; if (!this.opz.voce) this.audio.zitto(); this.salvaOpz(); }
     else if (a === 'mouse') { this.opz.mouse = !this.opz.mouse; this.salvaOpz(); }
     else if (a === 'faro') { if (this.faro.stato === 'pausa') this.faro.riprendi(); else this.faro.nuovo(); }
     else if (a === 'tromba') this.faro.suona();
+    this.allinea();
     this.premuto = false;
     this.disegna(true);
   }
@@ -234,7 +324,7 @@ export class Interfaccia {
     if (ev.metaKey || ev.ctrlKey || ev.altKey || (ev.target as HTMLElement).tagName === 'INPUT') return;
     const t = this.turno, k = ev.key.toLowerCase();
     if (k === 'escape') { this.indietro(); return; }
-    if (this.posto === 'menu' || this.posto === 'rapporto' || this.opzioniAperte) return;
+    if (this.posto === 'menu' || this.posto === 'rapporto' || this.opzioniAperte || this.aiutoAperto || this.guida?.tastiFermi) return;
     if (this.posto === 'pc' && this.faro.stato === 'gioco') {
       if (k === 'arrowleft' || k === 'a') this.faro.gira(-0.22);
       if (k === 'arrowright' || k === 'd') this.faro.gira(0.22);
@@ -282,16 +372,20 @@ export class Interfaccia {
     });
     const via = (ev: PointerEvent) => {
       if (dita.has(ev.pointerId) && mosso < 6 && ev.type === 'pointerup') { // tocco su un mezzo
-        const n = loc(ev), v = this.vm, cor = this.corrente();
-        const m = this.turno.s.mezzi.map((x) => ({ x, d: Math.hypot(x.pos[0] * v.k + v.x - n[0], x.pos[1] * v.k + v.y + (x.stato === 'libero' ? 18 : 0) - n[1]) })).sort((a, b) => a.d - b.d)[0];
-        if (m.d < 30 && cor && !this.turno.puoPartire(m.x, cor)) { if (this.mezzi.has(m.x.id)) this.mezzi.delete(m.x.id); else this.mezzi.add(m.x.id); this.disegna(true); }
+        const n = loc(ev), lontano = (r: Targa) => Math.hypot(Math.max(r.x - n[0], 0, n[0] - r.x - r.w), Math.max(r.y - n[1], 0, n[1] - r.y - r.h));
+        // Prima ciò che sta davvero sotto il dito (in alto l'ultimo disegnato), poi la targhetta più vicina.
+        const x = [...this.targhe].reverse().sort((p, q) => lontano(p) - lontano(q))[0];
+        if (x && lontano(x) < 16 && !this.guida?.bloccaMappa(x)) {
+          if (!this.largo) this.telefonoAmpio = false;
+          if (x.tipo === 'evento') this.selezione = x.id; else this.scegliMezzo(x.id);
+          this.allinea(); this.disegna(true);
+        }
       }
       dita.delete(ev.pointerId); dist0 = 0;
     };
     c.addEventListener('pointerup', via); c.addEventListener('pointercancel', via);
     c.addEventListener('wheel', (ev) => { ev.preventDefault(); zoom(Math.exp(-ev.deltaY * 0.0016), ...loc(ev)); }, { passive: false });
   }
-  private centraEvento() { this.vm.mossa = false; }
 
   private disegnaMappa(adesso: number) {
     const c = this.mappaTela, w = c.clientWidth, h = c.clientHeight;
@@ -306,28 +400,32 @@ export class Interfaccia {
     }
     const g = c.getContext('2d')!;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    disegnaMappa(g, w * r, h * r, this.turno, { v: { x: this.vm.x * r, y: this.vm.y * r, k: this.vm.k * r }, px: 14 * r, tempo: adesso, mezzi: this.mezzi, scelta: this.corrente()?.id });
+    this.targhe = disegnaMappa(g, w * r, h * r, this.turno, { v: { x: this.vm.x * r, y: this.vm.y * r, k: this.vm.k * r }, px: 14 * r, tempo: adesso, mezzi: this.mezzi, scelta: this.corrente()?.id }).map((x) => ({ ...x, x: x.x / r, y: x.y / r, w: x.w / r, h: x.h / r }));
   }
 
   // ---------------------------------------------------------------- disegno
   disegna(forza = false) {
     if (this.premuto && !forza) return; // non sostituire un pulsante sotto il dito
+    this.allinea();
+    const sopra = this.opzioniAperte || this.aiutoAperto;
     const t = this.turno, sala = this.posto === 'sala', adesso = performance.now();
-    this.el.hud.hidden = !(sala && this.scena.regia?.vista !== 'schermo') || this.opzioniAperte;
+    this.el.hud.hidden = !(sala && this.scena.regia?.vista !== 'schermo') || sopra;
     this.el.banco.hidden = this.posto !== 'banco';
     this.el.pc.hidden = this.posto !== 'pc';
-    this.el.menu.hidden = this.posto !== 'menu' || this.opzioniAperte;
-    this.el.rapporto.hidden = this.posto !== 'rapporto' || this.opzioniAperte;
+    this.el.menu.hidden = this.posto !== 'menu' || sopra;
+    this.el.rapporto.hidden = this.posto !== 'rapporto' || sopra;
     this.el.opzioni.hidden = !this.opzioniAperte;
+    this.el.aiuto.hidden = !this.aiutoAperto || this.opzioniAperte;
+    if (this.aiutoAperto) this.pannelloAiuto();
     if (this.posto === 'menu') this.menu();
     if (this.opzioniAperte) this.pannelloOpzioni();
     if (this.posto === 'rapporto') this.rapporto();
-    const barra = (indietro: boolean) => `${indietro ? `<button class="icona" data-a="indietro" aria-label="Torna alla sala">${ICO.indietro}</button>` : ''}<div class="ora">${orario(t.s.ora)}</div>${this.linee()}
-      <button class="icona" data-a="opzioni" aria-label="Opzioni">${ICO.opzioni}</button>`;
+    const barra = (indietro: boolean) => `${indietro ? `<button class="icona" data-a="indietro" aria-label="Torna alla sala">${ICO.indietro}</button>` : ''}<div class="ora">${orario(t.s.ora)}</div>${this.linee()}${indietro ? this.striscia(adesso) : ''}
+      <button class="icona" data-a="aiuto" aria-label="Aiuto su questa schermata">${ICO.aiuto}</button><button class="icona" data-a="opzioni" aria-label="Opzioni">${ICO.opzioni}</button>`;
+    this.avvisi = this.avvisi.filter((a) => a.fine > adesso);
     if (!this.el.hud.hidden) {
       this.metti('hudBarra', barra(false));
-      this.avvisi = this.avvisi.filter((a) => a.fine > adesso);
-      this.metti('avvisi', this.avvisi.map((a) => `<div class="avviso ${a.tono}">${e(a.testo)}</div>`).join(''));
+      this.metti('avvisi', this.avvisi.filter((a) => a.da <= adesso).slice(-3).map((a) => `<div class="avviso ${a.tono}">${e(a.testo)}</div>`).join(''));
       this.el.hudTel.hidden = !t.attiva;
       if (t.attiva) this.metti('hudTel', this.telefonata(t.attiva, false));
       this.metti('rapidi', [['scheda', 'Scheda'], ['mappa', 'Mappa'], ['protocolli', 'Protocolli'], ['portatile', 'Portatile']].map(([k, n]) => `<button class="tasto" data-a="apri" data-v="${k}">${n}</button>`).join(''));
@@ -350,7 +448,27 @@ export class Interfaccia {
     if (this.posto === 'banco' && (this.largo || this.scheda === 'mappa') && !(this.largo && this.scheda === 'protocolli')) this.disegnaMappa(adesso);
   }
 
+  /** Una riga sempre visibile fuori dalla sala: squilli, decisioni urgenti, ultimo messaggio radio. */
+  private striscia(adesso: number) {
+    const t = this.turno, riga = (tono: string, testo: string, id = '') => `<button class="striscia ${tono}" data-a="radio" data-v="${id}"><span>${e(testo)}</span></button>`;
+    const vivi = this.avvisi.filter((a) => a.da <= adesso), rosso = vivi.filter((a) => a.tono === 'rosso').at(-1), d = t.daDecidere()[0];
+    if (rosso) return riga('rosso', rosso.testo, d?.id);
+    const s = t.con('squilla')[0];
+    if (s) return riga('squillo', `Linea ${s.linea}: chiamata in arrivo. Tocca per rispondere.`, s.id);
+    const a = vivi.at(-1);
+    if (a) return riga(a.tono, a.testo, d?.id);
+    if (d) return riga('giallo', this.serve(d), d.id);
+    const l = t.s.log[0];
+    return riga('', l ? `Radio ${orario(l.ora)}: ${l.testo}` : '');
+  }
+  private serve(c: Chiamata) {
+    return `${this.turno.nome(c)}: ${{ mezzi: 'nessun mezzo assegnato. Tocca per inviarlo.', trasporto: 'serve un\'ambulanza per il trasporto.', indirizzo: 'il mezzo non trova nessuno. Correggi la posizione.', '': '' }[this.turno.aspetta(c)]}`;
+  }
+
   private suggerimento(): string {
+    if (this.guida) return '';
+    const d = this.turno.daDecidere()[0];
+    if (d) return this.serve(d);
     const t = this.turno, tocca = matchMedia('(pointer: coarse)').matches;
     if (t.con('squilla').length && !this.fatte.has('risposta')) return 'Il centralino lampeggia: tocca la linea che squilla per rispondere.';
     if (t.con('persa').some((c) => !c.esito)) return 'Una linea è caduta. Toccala per richiamare: è la procedura.';
@@ -361,7 +479,7 @@ export class Interfaccia {
 
   private linee() {
     const nome = { squilla: 'Rispondi', attiva: 'In linea', attesa: 'In attesa', persa: 'Richiama' } as Record<string, string>;
-    return `<div class="linee">${[1, 2, 3, 4].map((n) => {
+    return `<div class="linee n${[1, 2, 3, 4].filter((n) => this.turno.linea(n)).length}">${[1, 2, 3, 4].map((n) => {
       const c = this.turno.linea(n), s = c?.stato ?? '';
       return `<button class="linea ${s || 'libera'}" data-a="linea" data-v="${n}" aria-label="Linea ${n}${c ? ', ' + nome[s] : ', libera'}">${n}${c ? `<b>${nome[s]}</b>` : ''}</button>`;
     }).join('')}</div>`;
@@ -369,8 +487,9 @@ export class Interfaccia {
 
   private telefonata(c: Chiamata, completa: boolean): string {
     const t = this.turno, k = t.caso(c.id);
-    const testa = `<div class="testa"><div class="chi"><strong>${e(c.trasc.length > 2 ? k.chiamante : 'Linea ' + c.linea)}</strong><span>${k.numero}</span></div>
+    const testa = `<div class="testa"><div class="chi"><strong>${e(c.trasc.length > 2 ? k.chiamante : 'Linea ' + c.linea)}</strong><span>${t.nome(c)}</span> <span>${k.numero}</span></div>
       <button class="tasto" data-a="attesa">Attesa</button><button class="tasto ${this.passa ? 'si' : ''}" data-a="passa">Passa</button><button class="tasto chiude" data-a="chiudi">Chiudi</button></div>`;
+    if (this.chiede?.t === 'chiudi') return testa + `<div class="passa" role="alertdialog" aria-label="Conferma la chiusura"><p>Prima di chiudere: ${t.sospesi(c).join(', ')}.</p><button class="tasto primo" data-a="no">Resta in linea</button><button class="tasto chiude" data-a="chiudi-si">Chiudi comunque</button></div>`;
     if (this.passa) return testa + `<div class="passa"><p>Passa voce e scheda a un'altra centrale. La telefonata prosegue con loro.</p>${(['FFO', 'VVF', 'GM'] as Ente[]).map((x) => `<button class="tasto" data-a="trasferisci" data-v="${x}">${NOMI_ENTE[x]}</button>`).join('')}<button class="tasto" data-a="passa">Annulla</button></div>`;
     const righe = c.trasc.filter((r) => r.chi !== 'sis'), ch = righe.filter((r) => r.chi === 'ch').at(-1), op = righe.filter((r) => r.chi === 'op').at(-1);
     const corpo = `${completa ? `<div class="storia">${c.trasc.filter((r) => r !== ch).slice(-14).map((r) => `<p class="${r.chi}">${e(r.testo)}</p>`).join('')}</div>` : ''}
@@ -379,15 +498,16 @@ export class Interfaccia {
     const sotto = t.s.parla > 0 ? '<button class="ascolta" data-a="salta">Tocca per proseguire</button>'
       : sc.length ? `<div class="scelte">${sc.map((b, i) => `<button class="scelta" data-a="scelta" data-v="${b.id}"><i>${i + 1}</i><span>${e(b.op)}</span></button>`).join('')}</div>`
         : `<p class="vuoto">${'arrivati' in c.flag ? 'I soccorritori sono sul posto. Puoi chiudere.' : c.mezzi.length ? 'Resta in linea fino all\'arrivo dei mezzi.' : k.genere === 'soccorso' ? 'Compila la scheda e invia i mezzi.' : 'Classifica la chiamata nella scheda, poi chiudi o passa la linea.'}</p>`;
-    return testa + corpo + sotto;
+    return testa + corpo + (completa && sc.length && t.s.parla <= 0 ? `<button class="tasto apritel" data-a="tel">Rispondi: ${sc.length} ${sc.length === 1 ? 'frase' : 'frasi'}</button>` : '') + sotto;
   }
 
   private banco(barra: string) {
     const t = this.turno, c = this.corrente(), a = t.attiva;
     this.metti('bancoBarra', barra);
     this.el.corpo.classList.toggle('quiete', !a);
-    const coda = t.con('squilla', 'persa', 'attesa');
-    this.metti('bancoTel', a ? this.telefonata(a, true) : `<div class="vuoto"><h2>${t.con('squilla').length ? 'Chiamata in arrivo' : 'Nessuno in linea'}</h2>${coda.length ? `<div class="opz righe">${coda.map((x) => `<button class="tasto ${x.stato === 'squilla' ? 'primo' : ''}" data-a="linea" data-v="${x.linea}">Linea ${x.linea}: ${{ squilla: 'rispondi', persa: 'richiama', attesa: 'riprendi' }[x.stato as 'squilla']}</button>`).join('')}</div>` : '<p>Quando squilla, la linea lampeggia qui e in alto.</p>'}</div>`);
+    this.el.corpo.classList.toggle('stretto', !this.telefonoAmpio);
+    const coda = t.con('squilla', 'persa', 'attesa'), chiuse = t.aperti().filter((x) => x.stato === 'chiusa');
+    this.metti('bancoTel', a ? this.telefonata(a, true) : `<div class="vuoto"><h2>${t.con('squilla').length ? 'Chiamata in arrivo' : 'Nessuno in linea'}</h2>${coda.length ? `<div class="opz righe">${coda.map((x) => `<button class="tasto ${x.stato === 'squilla' ? 'primo' : ''}" data-a="linea" data-v="${x.linea}">Linea ${x.linea}: ${{ squilla: 'rispondi', persa: 'richiama', attesa: 'riprendi' }[x.stato as 'squilla']}</button>`).join('')}</div>` : chiuse.length ? '' : '<p>Quando squilla, la linea lampeggia qui e in alto.</p>'}${chiuse.length ? `<div class="opz righe chiuse">${chiuse.map((x) => `<button class="tasto" data-a="richiamach" data-v="${x.id}">Richiama ${e(t.caso(x.id).chiamante)}, evento ${x.n}</button>`).join('')}</div>` : ''}</div>`);
     // colonne: su schermi larghi scheda e mappa insieme, altrimenti una alla volta
     const L = this.largo, vista = this.scheda;
     this.el.c1.hidden = !L && vista !== 'scheda';
@@ -396,7 +516,8 @@ export class Interfaccia {
     this.el.s1.hidden = L;
     this.metti('s1', tab(['scheda', 'mappa', 'protocolli']));
     this.metti('s2', tab(L ? ['mappa', 'protocolli'] : ['scheda', 'mappa', 'protocolli']));
-    const prot = vista === 'protocolli';
+    const prot = vista === 'protocolli', con = this.contesto(c, a);
+    for (const [k, si] of [['x1', !this.el.c1.hidden], ['x2', !this.el.c2.hidden && !L && !prot]] as const) { this.el[k].hidden = !si || !con; if (si) this.metti(k, con); }
     this.el.mappa.hidden = this.el.mezzi.hidden = this.el.invio.hidden = prot;
     this.el.pProt.hidden = !prot;
     if (!this.el.c1.hidden) this.metti('pScheda', c ? this.moduloScheda(c) : '<div class="vuoto"><h2>Nessun evento aperto</h2><p>La scheda si apre da sola quando rispondi.</p></div>');
@@ -404,40 +525,81 @@ export class Interfaccia {
     if (prot) this.metti('pProt', this.protocolli(c));
   }
 
-  private eventi(c: Chiamata) {
-    const ap = this.turno.aperti();
-    if (ap.length < 2) return '';
-    return `<div class="eventi">${ap.map((x) => `<button class="tasto ${x.id === c.id ? 'si' : ''}" data-a="evento" data-v="${x.id}" ${this.turno.attiva && x.id !== c.id ? 'disabled' : ''}><span class="punto ${x.scheda.codice}"></span>Linea ${x.linea}</button>`).join('')}</div>`;
+  /** Su quale evento si sta lavorando, e un avviso se al telefono ce n'è un altro. */
+  private contesto(c: Chiamata | null, a: Chiamata | null) {
+    if (!c) return '';
+    const t = this.turno, ap = t.aperti(), nome = (x: Chiamata) => `<span class="punto ${x.scheda.codice}"></span><b>Evento ${x.n}</b>`;
+    return (ap.length < 2 ? `<p class="solo">${nome(c)}<span>${t.luogo(c)}${c.scheda.tipo ? ', ' + c.scheda.tipo : ''}</span></p>`
+      : `<div class="eventi">${ap.map((x) => `<button class="tasto ${x.id === c.id ? 'si' : ''}" data-a="evento" data-v="${x.id}" aria-pressed="${x.id === c.id}">${nome(x)}<span>${x === a ? 'al telefono' : t.aspetta(x) ? 'da decidere' : t.luogo(x)}</span></button>`).join('')}</div>`)
+      + (a && a !== c ? `<p class="diverso">Stai lavorando sull'evento ${c.n}. Al telefono c'è l'evento ${a.n}.</p>` : '');
+  }
+
+  private statoMezzo(m: Mezzo): string {
+    const ev = m.evento ? `evento ${this.turno.ch(m.evento).n}` : '', q = this.turno.mancano(m), tra = q === null ? '' : `, arriva tra ${Math.max(1, Math.round(q))} min`;
+    return { libero: 'in base', partenza: `parte per l'${ev}${tra}`, viaggio: `va all'${ev}${tra}`, cerca: `cerca il posto, ${ev}`, posto: `sul posto, ${ev}`, trasporto: `trasporta il paziente, ${ev}`, ospedale: `in ospedale, ${ev}`, rientro: 'rientra, disponibile' }[m.stato];
+  }
+  /** Mezzi dell'evento con stato, minuti e richiamo. */
+  private assegnati(c: Chiamata) {
+    return this.turno.assegnati(c).map((m) => this.chiede?.t === 'richiama' && this.chiede.mezzo === m.id
+      ? `<div class="mezzo qui conferma" role="alertdialog"><span>${m.id} lascia l'evento ${c.n} e torna in base?</span><button class="tasto primo" data-a="richiama-si" data-v="${m.id}">Sì, richiama</button><button class="tasto" data-a="no">No</button></div>`
+      : `<div class="mezzo qui"><strong>${m.id}</strong><span>${this.statoMezzo(m)}</span>${['partenza', 'viaggio', 'cerca'].includes(m.stato) ? `<button class="tasto" data-a="richiama" data-v="${m.id}">Richiama</button>` : ''}</div>`).join('');
+  }
+  private posizioni(c: Chiamata) {
+    const t = this.turno, i = c.scheda.indirizzo, b = (v: number, n: string) => `<button class="tasto ${i === v ? 'si' : ''}" data-a="indirizzo" data-v="${v}" aria-pressed="${i === v}" ${c.tArrivo ? 'disabled' : ''}>${n}</button>`;
+    const sa = 'indirizzo' in c.flag;
+    return `<div class="opz righe">${sa ? t.indirizzi(c).map((x) => b(x.i, e(x.t))).join('') : ''}${b(-1, 'Usa la posizione del telefono')}</div>${c.tArrivo ? '<p>I soccorritori sono sul posto: la posizione è confermata.</p>' : sa ? '' : '<p>Chiedi l\'indirizzo per cercarlo nello stradario.</p>'}`;
+  }
+  private codici(c: Chiamata, spiega: boolean) {
+    const s = c.scheda.codice;
+    return `<div class="codici ${spiega ? 'spiega' : ''}">${(['rosso', 'giallo', 'verde', 'bianco'] as Codice[]).map((x) => `<button class="tasto ${x} ${s === x ? 'si' : ''}" data-a="codice" data-v="${x}" aria-pressed="${s === x}"><b>${x[0].toUpperCase() + x.slice(1)}</b>${spiega ? `<span>${SPIEGA_CODICE[x]}</span>` : ''}</button>`).join('')}</div>${!spiega && s ? `<p>${SPIEGA_CODICE[s]}</p>` : ''}`;
   }
 
   private moduloScheda(c: Chiamata) {
-    const t = this.turno, k = t.caso(c.id), s = c.scheda, sa = 'indirizzo' in c.flag;
-    const opz = (a: string, v: string, n: string, si: boolean, cl = '') => `<button class="tasto ${cl} ${si ? 'si' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${si}">${n}</button>`;
-    const comune = [...t.citta.comuni].sort((p, q) => Math.hypot(p.pos[0] - k.pos[0], p.pos[1] - k.pos[1]) - Math.hypot(q.pos[0] - k.pos[0], q.pos[1] - k.pos[1]))[0].nome;
-    const nc = comune === 'VALDORO' ? 'Valdoro' : comune;
-    return `${this.eventi(c)}
-      <div class="campo"><h3>Posizione</h3><p>${k.rete === 'fisso' ? `Telefono fisso, zona di ${nc}.` : `Telefono mobile: zona di ${nc}, precisione ${k.raggio} m.`}</p>
-        <div class="opz righe">${sa ? k.indirizzi.map((x, i) => opz('indirizzo', String(i), e(x.t), s.indirizzo === i)).join('') : ''}${opz('indirizzo', '-1', 'Usa la posizione del telefono', s.indirizzo !== null && s.indirizzo < 0)}</div>
-        ${sa ? '' : '<p style="margin-top:6px">Chiedi l\'indirizzo per cercarlo nello stradario.</p>'}</div>
-      <div class="campo"><h3>Codice</h3><div class="codici">${(['bianco', 'verde', 'giallo', 'rosso'] as Codice[]).map((x) => opz('codice', x, x[0].toUpperCase() + x.slice(1), s.codice === x, x)).join('')}</div></div>
-      <div class="campo"><h3>Tipo di evento</h3><div class="opz">${TIPI.map((x) => opz('tipo', x, x, s.tipo === x)).join('')}</div></div>
-      <div class="campo"><h3>È cosciente?</h3><div class="opz">${COSCIENZA.map(([v, n]) => opz('coscienza', v, n, s.coscienza === v)).join('')}</div></div>
-      <div class="campo"><h3>Come respira?</h3><div class="opz">${RESPIRO.map(([v, n]) => opz('respiro', v, n, s.respiro === v)).join('')}</div></div>
-      <div class="campo"><h3>Manda la scheda anche a</h3><div class="opz">${(['VVF', 'FFO'] as Ente[]).map((x) => `<button class="tasto ${c.enti.includes(x) ? 'si' : ''}" data-a="inoltra" data-v="${x}" ${c.enti.includes(x) ? 'disabled' : ''}>${NOMI_ENTE[x]}${c.enti.includes(x) ? ': inviata' : ''}</button>`).join('')}</div></div>`;
+    const t = this.turno, k = t.caso(c.id), s = c.scheda, nc = t.comune(k.pos);
+    const opz = (a: string, v: string, n: string, si: boolean) => `<button class="tasto ${si ? 'si' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${si}">${n}</button>`;
+    const base = s.indirizzo !== null && s.codice && s.tipo, tutti = base || this.tuttiCampi === c.id || s.coscienza || s.respiro || c.enti.length, miei = this.assegnati(c);
+    return `${c.stato === 'chiusa' ? `<div class="campo"><button class="tasto" data-a="richiamach" data-v="${c.id}">Richiama ${e(k.chiamante)}</button></div>` : ''}
+      <div class="campo c-posizione"><h3>Posizione</h3><p>${k.rete === 'fisso' ? `Telefono fisso, zona di ${nc}.` : `Telefono mobile: zona di ${nc}, precisione ${k.raggio} m.`}</p>${this.posizioni(c)}</div>
+      <div class="campo c-codice"><h3>Codice</h3>${this.codici(c, false)}</div>
+      <div class="campo c-tipo"><h3>Tipo di evento</h3><div class="opz">${TIPI.map((x) => opz('tipo', x, x, s.tipo === x)).join('')}</div></div>
+      ${tutti ? `<div class="campo c-coscienza"><h3>È cosciente?</h3><div class="opz">${COSCIENZA.map(([v, n]) => opz('coscienza', v, n, s.coscienza === v)).join('')}</div></div>
+      <div class="campo c-respiro"><h3>Come respira?</h3><div class="opz">${RESPIRO.map(([v, n]) => opz('respiro', v, n, s.respiro === v)).join('')}</div></div>
+      <div class="campo"><h3>Mezzi assegnati</h3>${miei || `<p>${c.mezzi.length ? 'Hanno finito: ' + c.mezzi.join(', ') + '.' : 'Nessuno. Si inviano da Mappa e mezzi.'}</p>`}</div>
+      <div class="campo"><h3>Manda la scheda anche a</h3><div class="opz">${(['VVF', 'FFO'] as Ente[]).map((x) => `<button class="tasto ${c.enti.includes(x) ? 'si' : ''}" data-a="inoltra" data-v="${x}" ${c.enti.includes(x) ? 'disabled' : ''}>${NOMI_ENTE[x]}${c.enti.includes(x) ? ': inviata' : ''}</button>`).join('')}</div></div>`
+    : `<button class="tasto altri" data-a="tutti" data-v="${c.id}">Mostra coscienza, respiro e altre centrali</button>`}`;
   }
 
   private elencoMezzi(c: Chiamata | null) {
     const t = this.turno, tipo = t.citta.tipi_mezzo;
-    const stato: Record<string, string> = { libero: 'in base', partenza: 'in partenza', viaggio: 'verso l\'evento', cerca: 'cerca il posto', posto: 'sul posto', trasporto: 'trasporta', ospedale: 'in ospedale', rientro: 'rientra' };
-    const righe = t.s.mezzi.map((m: Mezzo) => ({ m, no: c ? t.puoPartire(m, c) : m.stato === 'libero' ? '' : 'impegnato', min: c ? t.stima(m, c) : null }))
-      .sort((a, b) => Number(!!a.no) - Number(!!b.no) || (a.min ?? 99) - (b.min ?? 99) || a.m.id.localeCompare(b.m.id));
-    this.metti('mezzi', (c ? this.eventi(c) : '') + righe.map(({ m, no, min }) => `<button class="mezzo ${this.mezzi.has(m.id) ? 'si' : ''}" data-a="mezzo" data-v="${m.id}" aria-pressed="${this.mezzi.has(m.id)}" ${no || !c ? 'disabled' : ''}>
-      <i class="q"></i><strong>${m.id}</strong><span>${tipo[m.tipo].nome}${m.stato !== 'libero' ? ', ' + stato[m.stato] : no ? ', ' + no : ''}</span><em>${!no && min !== null ? Math.round(min) + ' min' : ''}</em></button>`).join(''));
-    const n = this.mezzi.size;
-    this.metti('invio', !c ? '<p>I mezzi si inviano quando c\'è un evento aperto.</p>'
-      : this.messaggio ? `<p role="alert" style="color:#ffb3ac">${e(this.messaggio)}.</p><button class="tasto" data-a="tab" data-v="scheda">Apri la scheda</button>`
-        : n ? `<button class="tasto primo" data-a="invia">Invia ${n === 1 ? [...this.mezzi][0] : n + ' mezzi'}${c.scheda.codice ? ` in codice ${c.scheda.codice}` : ''}</button>`
-          : `<p>${c.mezzi.length ? 'Inviati: ' + c.mezzi.join(', ') + '.' : t.destinazione(c) ? 'Scegli i mezzi dall\'elenco o dalla mappa.' : 'Prima scegli la posizione nella scheda.'}</p>`);
+    const vista = [c?.id, this.cerca, c?.mezzi.length].join(); // cambiato evento o scelta: l'elenco riparte dall'alto
+    if (vista !== this.vistaMezzi) { this.vistaMezzi = vista; this.el.mezzi.scrollTop = 0; }
+    if (!c) {
+      this.metti('mezzi', t.s.mezzi.map((m) => `<div class="mezzo qui"><strong>${m.id}</strong><span>${tipo[m.tipo].nome}, ${this.statoMezzo(m)}</span></div>`).join(''));
+      this.metti('invio', '<p>I mezzi si inviano quando c\'è un evento aperto.</p>');
+      return;
+    }
+    if (this.cerca) this.metti('mezzi', `<div class="campo c-${this.cerca}"><h3>${this.cerca === 'posizione' ? 'Posizione' : 'Codice'} dell'evento ${c.n}</h3>${this.cerca === 'posizione' ? this.posizioni(c) : this.codici(c, true)}</div>`);
+    else {
+      const righe = t.s.mezzi.filter((m) => m.evento !== c.id).map((m) => ({ m, no: t.puoPartire(m, c, true), min: t.stima(m, c) }))
+        .sort((a, b) => Number(!!a.no) - Number(!!b.no) || Number(!!a.m.evento) - Number(!!b.m.evento) || (a.min ?? 99) - (b.min ?? 99) || a.m.id.localeCompare(b.m.id));
+      const liberi = righe.some((x) => !x.no && !x.m.evento);
+      this.metti('mezzi', (!this.fatte.has('invio') && !this.guida ? '<p class="guida-invio">Scegli posizione e codice, tocca un mezzo, poi premi Invia.</p>' : '') + this.assegnati(c)
+        + (liberi ? '' : '<p class="guida-invio">Nessun mezzo libero: aspetta un rientro, o sposta un mezzo da un altro evento.</p>')
+        + righe.map(({ m, no, min }) => `<button class="mezzo ${this.mezzi.has(m.id) ? 'si' : ''}" data-a="mezzo" data-v="${m.id}" aria-pressed="${this.mezzi.has(m.id)}" ${no ? 'disabled' : ''}>
+      <i class="q"></i><strong>${m.id}</strong><span>${tipo[m.tipo].nome}${m.stato !== 'libero' ? ', ' + this.statoMezzo(m) : no ? ', ' + no : ''}</span><em>${!no && min !== null ? Math.max(1, Math.round(min)) + ' min' : ''}</em></button>`).join(''));
+    }
+    // Posizione e codice restano accanto a Invia e si cambiano lì.
+    const s = c.scheda, i = s.indirizzo, dove = i === null ? 'manca' : i < 0 ? 'del telefono' : t.caso(c.id).indirizzi[i].t;
+    const dato = (k: string, n: string, v: string, manca: boolean) => `<button class="tasto dato ${manca ? 'manca' : ''} ${this.cerca === k ? 'si' : ''}" data-a="cerca" data-v="${k}" aria-expanded="${this.cerca === k}"><span>${n}</span><b>${e(v)}</b></button>`;
+    const chi = [...this.mezzi], elenco = chi.length < 3 ? chi.join(' e ') : `${chi.length} mezzi`, presi = chi.filter((x) => t.mezzo(x).evento);
+    const manca = i === null ? 'posizione' : !s.codice ? 'codice' : '';
+    const verso = `all'evento ${c.n}, ${t.luogo(c)}, codice ${s.codice}`;
+    this.metti('invio', `<div class="dati">${dato('posizione', 'Posizione', dove, i === null)}${dato('codice', 'Codice', s.codice || 'manca', !s.codice)}</div>`
+      + (this.messaggio ? `<p role="alert" class="errore">${e(this.messaggio)}.</p>` : '')
+      + (this.chiede?.t === 'sposta' && presi.length ? `<div class="sposta" role="alertdialog"><p>${presi.map((x) => { const o = t.ch(t.mezzo(x).evento); return `${x} sta andando all'evento ${o.n}, ${t.luogo(o)}${o.mezzi.length === 1 ? ', che resterebbe senza mezzi' : ''}.`; }).join(' ')} Lo sposti ${verso}?</p><button class="tasto primo" data-a="sposta-si" data-v="${c.id}">Sì, sposta</button><button class="tasto" data-a="no">No</button></div>`
+        : manca && !this.cerca ? `<button class="tasto primo" data-a="cerca" data-v="${manca}">${manca === 'posizione' ? 'Scegli la posizione' : 'Scegli il codice'}</button>`
+          : chi.length ? `<button class="tasto primo" data-a="invia" data-v="${c.id}" ${manca ? 'disabled' : ''}>${presi.length ? 'Sposta' : 'Invia'} ${elenco}${manca ? '' : ' ' + verso}</button>`
+            : `<p>${manca ? 'Poi scegli i mezzi.' : c.mezzi.length ? `Evento ${c.n}: ${c.mezzi.join(', ')}. Puoi aggiungere altri mezzi.` : 'Tocca un mezzo nell\'elenco o sulla mappa.'}</p>`));
   }
 
   private protocolli(c: Chiamata | null) {
@@ -454,12 +616,22 @@ export class Interfaccia {
     return this.prot.find((x) => x.id === this.protScelto)!;
   }
 
+  private pannelloAiuto() {
+    const k = this.posto === 'banco' ? this.scheda : this.posto === 'pc' ? 'pc' : 'sala', q = [AIUTI[k], ...(this.turno.attiva ? [AIUTI.telefono] : [])];
+    this.metti('aiuto', `<div class="foglio"><header><h2>${q[0].titolo}</h2><button class="icona" data-a="aiuto" aria-label="Chiudi l'aiuto">${ICO.chiudi}</button></header>${q.map((x, i) => `${i ? `<h3>${x.titolo}</h3>` : ''}<ul>${x.righe.map((r) => `<li>${r}</li>`).join('')}</ul>`).join('')}<button class="tasto primo" data-a="aiuto">Ho capito</button></div>`);
+  }
+
   progresso(f: number) { const b = this.radice.querySelector<HTMLElement>('.progresso i'); if (b) b.style.width = `${Math.round(f * 100)}%`; }
   errore(m: string) { this.metti('menu', `<div><h1>112<small>Turno di notte</small></h1><p class="nota">La sala non si è caricata: ${e(m)}</p><p class="nota">Controlla la connessione e ricarica la pagina.</p></div>`); }
 
   private menu() {
     const az = !this.caricato ? '<p class="nota">Preparo la sala operativa</p><div class="progresso"><i></i></div>'
-      : `<div class="azioni">${this.ripresa ? `<button class="tasto primo" data-a="continua">Riprendi il turno, ${orario(this.turno.s.ora)}</button><button class="tasto" data-a="nuovo">Nuovo turno</button>` : '<button class="tasto primo" data-a="nuovo">Inizia il turno</button>'}<button class="tasto" data-a="opzioni">Opzioni</button></div>`;
+      : (() => {
+        const cap = this.guidaCapitolo, primoTurno = this.ripresa || this.guidaFatta;
+        const g = `<button class="tasto ${primoTurno ? '' : 'primo'}" data-a="guida" data-v="${Math.max(0, cap)}">${cap > 0 ? `Notte guidata, capitolo ${cap + 1}` : 'Notte guidata'}</button>`;
+        const n = this.ripresa ? `<button class="tasto primo" data-a="continua">Riprendi il turno, ${orario(this.oraSalvata)}</button><button class="tasto" data-a="nuovo">Nuovo turno</button>` : `<button class="tasto ${primoTurno ? 'primo' : ''}" data-a="nuovo">Inizia il turno</button>`;
+        return `${primoTurno ? '' : '<p class="nota">Prima volta? La Notte guidata ti mostra le cose base in sei minuti, con una collega accanto.</p>'}<div class="azioni">${primoTurno ? n + g : g + n}<button class="tasto" data-a="opzioni">Opzioni</button></div>`;
+      })();
     this.metti('menu', `<div><h1>112<small>Turno di notte</small></h1><p class="nota">Dalle 22 alle 6 rispondi tu. Ascolta, trova il posto, manda i mezzi giusti, resta in linea.</p>${az}<p class="nota">È un gioco, non formazione sanitaria. In un'emergenza vera chiama il 112.</p></div>`);
   }
 
@@ -476,6 +648,7 @@ export class Interfaccia {
   }
 
   private rapporto() {
+    if (this.guida) { this.metti('rapporto', this.guida.rapporto()); return; }
     const t = this.turno, cs = t.s.chiamate, p = Math.round(cs.reduce((a, c) => a + (c.esito?.punti ?? 0), 0) / cs.length);
     const n = (l: string) => cs.filter((c) => c.esito?.livello === l).length;
     const ris = cs.filter((c) => c.esito?.risposta != null).map((c) => c.esito!.risposta!), med = ris.length ? Math.round(ris.reduce((a, b) => a + b, 0) / ris.length) : 0;
@@ -487,10 +660,10 @@ export class Interfaccia {
     this.metti('rapporto', `<div class="foglio"><header><h2>Rapporto di fine turno</h2><button class="tasto primo" data-a="nuovo">Nuovo turno</button></header>
       <div class="somma"><div><strong>${p}</strong><span>su 100</span></div><div><strong>${ris.length}/${cs.length}</strong><span>risposte</span></div><div><strong>${med} s</strong><span>attesa media</span></div><div><strong>${n('bene')} · ${n('parziale')} · ${n('male')}</strong><span>bene, in parte, male</span></div>${this.faro.record ? `<div><strong>${this.faro.record}</strong><span>record Guardafaro</span></div>` : ''}</div>
       <p class="voto">${voto}</p>
-      ${cs.map((c) => { const k = t.caso(c.id), x = c.esito; if (!x) return ''; return `<details class="caso"><summary><span class="punto esito-${x.livello}"></span><time>${k.ora}</time><span>${e(k.titolo)}</span><span class="p">${x.punti}</span></summary>
+      ${cs.map((c) => { const k = t.caso(c.id), x = c.esito; if (!x) return ''; return `<details class="caso"><summary><span class="punto esito-${x.livello}"></span><time>${k.ora}</time><span>${c.n ? `<b>Evento ${c.n}</b> ` : ''}${e(k.titolo)}</span><span class="p">${x.punti}</span></summary>
         <div class="corpo-caso"><p>${e(x.testo)}</p>
         <p class="nota">Risposta ${min(x.risposta)}${k.genere === 'soccorso' ? `, invio ${min(x.invio)}, arrivo ${min(x.arrivo)}` : ''}</p>
-        <table>${x.voci.map((v) => `<tr><td>${v.nome}</td><td>${v.punti}/${v.max}</td><td>${e(v.nota)}</td></tr>`).join('')}</table>
+        ${c.mezzi.length || c.scheda.codice ? `<p class="nota">${[c.scheda.codice && `Codice ${c.scheda.codice}`, c.mezzi.length && `mezzi: ${c.mezzi.join(', ')}`].filter(Boolean).join(', ')}</p>` : ''}<table>${x.voci.map((v) => `<tr><td>${v.nome}</td><td>${v.punti}/${v.max}</td><td>${e(v.nota)}</td></tr>`).join('')}</table>
         ${x.errori.map((q) => `<p>${e(q)}</p>`).join('')}<p class="impara">${e(k.impara)}</p></div></details>`; }).join('')}
       <p class="nota" style="padding:18px 0">Casi, persone e luoghi sono inventati. È un gioco, non formazione sanitaria.</p></div>`);
   }

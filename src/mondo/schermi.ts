@@ -14,6 +14,8 @@ export class Schermi {
   private g = {} as Record<NomeSchermo, CanvasRenderingContext2D>;
   private prossimo = 0;
   private giro = 0;
+  /** Evento su cui sta lavorando l'operatore. */
+  evento = '';
   gioco: HTMLCanvasElement | null = null;
   protocollo = { titolo: 'Ogni chiamata', righe: [] as string[] };
 
@@ -47,8 +49,8 @@ export class Schermi {
   }
 
   private scheda(g: CanvasRenderingContext2D, w: number, h: number, t: Turno) {
-    this.base(g, w, h, 'SCHEDA EVENTO', t);
-    const c = t.attiva ?? t.aperti().at(-1);
+    const c = t.aperti().find((x) => x.id === this.evento) ?? t.attiva ?? t.aperti().at(-1);
+    this.base(g, w, h, c ? `EVENTO ${c.n} · ${t.luogo(c).toUpperCase()}` : 'SCHEDA EVENTO', t);
     if (!c) {
       g.fillStyle = '#6f858f'; g.font = `24px ${F}`; g.fillText('In attesa di chiamate', 28, 100);
       return;
@@ -68,7 +70,7 @@ export class Schermi {
   }
 
   private mappa(g: CanvasRenderingContext2D, w: number, h: number, t: Turno, a: number) {
-    disegnaMappa(g, w, h, t, { v: inquadra(w, h), px: 15, tempo: a, veloce: true, scelta: t.s.attiva });
+    disegnaMappa(g, w, h, t, { v: inquadra(w, h), px: 15, tempo: a, veloce: true, scelta: this.evento });
   }
 
   private protocolli(g: CanvasRenderingContext2D, w: number, h: number, t: Turno) {

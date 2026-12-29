@@ -83,7 +83,11 @@ function fondo(citta: Citta, w: number, h: number, v: Vista, px: number): HTMLCa
   return c;
 }
 
-export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, t: Turno, o: { v: Vista; px: number; scelta?: string; mezzi?: Set<string>; tempo: number; veloce?: boolean }) {
+/** Un'etichetta disegnata: serve a capire che cosa si tocca. */
+export interface Targa { tipo: 'mezzo' | 'evento'; id: string; x: number; y: number; w: number; h: number }
+
+export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, t: Turno, o: { v: Vista; px: number; scelta?: string; mezzi?: Set<string>; tempo: number; veloce?: boolean }): Targa[] {
+  const targhe: Targa[] = [];
   const { v, px } = o;
   g.save();
   g.beginPath(); g.rect(0, 0, w, h); g.clip();
@@ -117,6 +121,7 @@ export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, 
     const tw = g.measureText(testo).width + px * 0.7, urta = () => occupati.some((b) => Math.abs(b[0] - x) < b[2] + tw / 2 && Math.abs(b[1] - y) < b[3] + px * 0.62);
     for (let i = 0; i < 24 && urta(); i++) y += px * 0.3;
     occupati.push([x, y, tw / 2, px * 0.62]);
+    targhe.push({ tipo: 'mezzo', id: m.id, x: x - tw / 2, y: y - px * 0.6, w: tw, h: px * 1.2 });
     const attivo = m.stato !== 'libero';
     g.beginPath(); g.roundRect(x - tw / 2, y - px * 0.6, tw, px * 1.2, px * 0.25);
     g.fillStyle = scelto ? '#ffffff' : attivo ? COL_MEZZO[m.tipo] : '#14232a'; g.fill();
@@ -136,8 +141,11 @@ export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, 
     if (scelto) { g.beginPath(); g.arc(p[0], p[1], px * (1 + ((o.tempo * 0.8) % 1) * 1.6), 0, 7); g.strokeStyle = col; g.globalAlpha = 1 - ((o.tempo * 0.8) % 1); g.lineWidth = 2.5; g.stroke(); g.globalAlpha = 1; }
     g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] - px * 0.6, p[1] - px * 1.15); g.arc(p[0], p[1] - px * 1.35, px * 0.68, Math.PI * 0.85, Math.PI * 0.15); g.closePath();
     g.fillStyle = col; g.fill(); g.strokeStyle = '#0a1013'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#0a1013'; g.font = `bold ${px * 0.95}px "B612", sans-serif`; g.textAlign = 'center'; g.fillText(String(c.n), p[0], p[1] - px * 1.3);
+    targhe.push({ tipo: 'evento', id: c.id, x: p[0] - px * 0.7, y: p[1] - px * 2.05, w: px * 1.4, h: px * 2.05 });
   }
   g.restore();
+  return targhe;
 }
 
 const cache3D = new Map<string, HTMLCanvasElement>();

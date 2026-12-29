@@ -13,7 +13,7 @@ export interface Caso {
   id: string; titolo: string; ora: string; genere: 'soccorso' | 'impropria' | 'ente'; voce: string; chiamante: string; numero: string;
   rete: string; pos: Punto; raggio: number; pazienza: number; max_attesa: number; elisuperficie?: boolean;
   indirizzi: { t: string; ok?: boolean; pos?: Punto }[]; apertura: string; battute: Battuta[]; eventi?: EventoCaso[]; arrivo?: string;
-  soluzione: Soluzione; esiti: { bene: string; parziale: string; male: string }; impara: string;
+  trasporti?: number; soluzione: Soluzione; esiti: { bene: string; parziale: string; male: string }; impara: string;
 }
 export interface Citta {
   nome: string; nodi: Record<string, Punto>; strade: [string, string, number][]; comuni: { nome: string; pos: Punto; raggio: number }[];
@@ -30,9 +30,11 @@ export interface Esito {
   risposta: number | null; invio: number | null; arrivo: number | null;
 }
 export interface Chiamata {
-  id: string; stato: StatoChiamata; linea: number; tSquillo: number; tRisposta: number; tStato: number; tChiusa: number;
+  id: string; /** numero stabile dell'evento, 0 finché nessuno risponde */ n: number; stato: StatoChiamata; linea: number; tSquillo: number; tRisposta: number; tStato: number; tChiusa: number;
   usate: string[]; flag: Record<string, number>; eventi: number[]; trasc: Riga[]; scheda: Scheda; mezzi: string[]; enti: Ente[];
-  trasferita: Ente | ''; tInvio: number; tArrivo: number; errori: string[]; richiami: number; indirizzoSbagliato: boolean; esito: Esito | null;
+  trasferita: Ente | ''; tInvio: number; tArrivo: number; errori: string[]; richiami: number; indirizzoSbagliato: boolean; trasportati: number; tAspetta: number;
+  /** Tempo di missione prima dell'arrivo, e quanto di quel tempo con codice e posizione validi. */
+  missione: { t: number; codice: number; posizione: number }; esito: Esito | null;
 }
 export type StatoMezzo = 'libero' | 'partenza' | 'viaggio' | 'cerca' | 'posto' | 'trasporto' | 'ospedale' | 'rientro';
 export interface Mezzo {

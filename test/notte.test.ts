@@ -41,11 +41,15 @@ function notte(stile: Stile, reazione = 2.5) {
           .sort((x, y) => t.stima(x, a)! - t.stima(y, a)!)[0];
         if (m) scelti.push(m.id);
       }
-      const e = t.invia(a.id, scelti);
+      const e = t.invia(a.id, scelti).errore;
       controlla(!e, `${a.id}: invio rifiutato: ${e} (${orario(t.s.ora)})`);
       for (const x of s.enti ?? []) t.inoltra(a.id, x as Ente);
       pausa = reazione * 3; // tempo per compilare
       continue;
+    }
+    if (t.aspetta(a) === 'trasporto' && stile !== 'maldestro') {
+      const m = t.s.mezzi.filter((x) => x.tipo !== 'AUTO' && !t.puoPartire(x, a)).sort((x, y) => t.stima(x, a)! - t.stima(y, a)!)[0];
+      if (m) { t.invia(a.id, [m.id]); pausa = reazione; continue; }
     }
     const scelte = t.scelte();
     if (t.s.parla > 0) continue;

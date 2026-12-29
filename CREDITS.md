@@ -23,7 +23,7 @@ Motore grafico: [three.js](https://threejs.org), licenza MIT.
 
 ## Fatto per questo gioco
 
-- Sala, scrivania, monitor, centralino, telefono, cuffie, tastiera, mouse, lampada, tazza, sedia, portatile, pianta, persone: `blender/genera_modelli.py`.
+- Sala, scrivania, monitor, centralino, telefono, cuffie, tastiera, mouse, lampada, tazza, sedia, portatile da gaming (con alimentatore e mouse), pianta, persone: `blender/genera_modelli.py`.
 - Luci precalcolate: `blender/componi_sala.py`, con Blender 5.3.1.
 - Suoni: generati dal codice in `src/audio.ts`. Le voci sono quelle di sistema del dispositivo.
 - Casi, dialoghi, provincia di Valdoro, minigioco Guardafaro.
