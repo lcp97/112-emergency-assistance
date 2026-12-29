@@ -102,7 +102,7 @@ export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, 
     g.beginPath(); m.via.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...P(p))); g.stroke();
     g.setLineDash([]); g.globalAlpha = 1;
   }
-  // mezzi: le targhette scendono finché non coprono un'altra targhetta o il nome di un comune
+  // mezzi (sulle mappe strette solo la sigla, B4 per BRAVO 4): le targhette scendono finché non coprono un'altra targhetta o il nome di un comune
   const occupati: [number, number, number, number][] = t.citta.comuni.map((co) => {
     const q = P([co.pos[0], co.pos[1] - Math.min(co.raggio, 60)]);
     return [q[0], q[1] - px * 0.6, co.nome.length * px * 0.36, px * 0.6];
@@ -111,7 +111,7 @@ export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, 
   for (const m of t.s.mezzi) {
     const p = P(m.pos), x = p[0];
     let y = p[1] + (m.stato === 'libero' ? px * 1.3 : 0);
-    const testo = m.id, scelto = o.mezzi?.has(m.id);
+    const testo = w < px * 18 ? m.id[0] + m.id.slice(-1) : m.id, scelto = o.mezzi?.has(m.id);
     g.font = `bold ${px * 0.86}px "B612", sans-serif`;
     g.textAlign = 'center';
     const tw = g.measureText(testo).width + px * 0.7, urta = () => occupati.some((b) => Math.abs(b[0] - x) < b[2] + tw / 2 && Math.abs(b[1] - y) < b[3] + px * 0.62);

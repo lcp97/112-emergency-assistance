@@ -4,6 +4,7 @@
 npm test                                            # quattro notti simulate, senza grafica
 node test/foto.mjs dist cartella_foto               # scatti della sala
 node test/scatti.mjs dist cartella_foto             # schermate con molte risposte, opzioni
+node test/robustezza.mjs dist cartella_foto         # ripresa, contesto grafico perso, rotazione, tastiera, rete lenta
 node test/gioca.mjs dist cartella_foto pc           # una notte intera con clic veri
 node test/gioca.mjs dist cartella_foto verticale webkit
 node test/gioca.mjs dist cartella_foto orizzontale chrome telaio
