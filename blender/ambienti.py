@@ -609,8 +609,8 @@ def bagno():
     o = box("plaf", (1.26, 0.10, 0.045), (sx - 0.55, -5.75, h - 0.023), "plastica_chiara", 0.006, 1)
     o.name = "PlafBagno"
     # filo d'acqua: il gioco lo mostra solo a rubinetto aperto
-    o = cil("Acqua", 0.0045, 0.212, (0, 0, 0), "filo_acqua", r2=0.0060, lati=16, smusso=0)
-    o.location = (sx, sy + 0.170, 0.959)
+    o = cil("Acqua", 0.0045, 0.196, (0, 0, 0), "filo_acqua", r2=0.0060, lati=16, smusso=0)
+    o.location = (sx, sy + 0.170, 0.967)
     # leva del rubinetto
     c = Vector((sx + 0.018, sy + 0.030, 0.985))
     o = unisci("Rubinetto", [cil("mozzo", 0.011, 0.030, c, "alluminio", rot=(0, math.pi / 2, 0), lati=22), box("leva", (0.010, 0.013, 0.070), c + Vector((0.016, 0.012, 0.030)), "alluminio", 0.004, 2, rot=(-0.35, 0, 0))])

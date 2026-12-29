@@ -23,6 +23,18 @@ for (const n of r.listNodes()) {
   }
 }
 for (const m of r.listMaterials()) { m.setNormalTexture(null); m.setMetallicRoughnessTexture(null); m.setOcclusionTexture(null); m.setEmissiveTexture(null); } // resta solo il colore
+// La quantizzazione porta l'origine del nodo al centro dell'oggetto: a chi si muove serve il perno vero, quindi lo si rimette alla fine.
+const perni = new Map(r.listNodes().filter((n) => /^(caffe|bagno)_/.test(n.getName())).map((n) => [n, n.getTranslation()]));
 await doc.transform(dedup({ keepUniqueNames: true }), weld(), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 16, quantizationVolume: 'mesh' }), prune({ keepAttributes: true }));
+for (const [n, t] of perni) {
+  const [x, y, z] = n.getTranslation(), s = n.getScale();
+  for (const p of n.getMesh().listPrimitives()) {
+    const a = p.getAttribute('POSITION'), v = new Float32Array(a.getCount() * 3), e = [];
+    for (let i = 0; i < a.getCount(); i++) { a.getElement(i, e); v.set([e[0] * s[0] + x - t[0], e[1] * s[1] + y - t[1], e[2] * s[2] + z - t[2]], i * 3); }
+    p.setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(v).setBuffer(r.listBuffers()[0]));
+  }
+  n.setTranslation(t).setScale([1, 1, 1]);
+}
+await doc.transform(prune({ keepAttributes: true }));
 for (const n of r.listNodes()) if (n.getMesh()) for (const p of n.getMesh().listPrimitives()) console.log(n.getName().padEnd(24), (p.getMaterial()?.getName() ?? '').padEnd(28), p.getAttribute('POSITION').getCount(), p.listSemantics().join(' '));
 await io.write(process.argv[3], doc);
