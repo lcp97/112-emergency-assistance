@@ -1,4 +1,7 @@
 import type { StatoBisogni } from './bisogni.ts';
+import type { StatoManovra } from './manovre.ts';
+import type { Programma } from './notti.ts';
+import type { StatoRadio } from './radio.ts';
 
 export type Punto = [number, number];
 export type Codice = 'bianco' | 'verde' | 'giallo' | 'rosso';
@@ -6,7 +9,8 @@ export type TipoMezzo = 'MSB' | 'MSI' | 'MSA' | 'AUTO' | 'ELI';
 export type Cura = 'ps' | 'cuore' | 'ictus' | 'trauma' | 'parto';
 export type Ente = 'FFO' | 'VVF' | 'GM';
 
-export interface Battuta { id: string; op: string; r: string; se?: string[]; no?: string[]; da?: string[]; p?: number; nota?: string }
+export interface Battuta { id: string; op: string; r: string; se?: string[]; no?: string[]; da?: string[]; p?: number; nota?: string;
+  /** battuta sarcastica: sveglia chi la dice, ma la capoturno può sentire */ sarcasmo?: boolean; /** chi chiama riattacca */ chiude?: boolean; /** avvia una manovra di data/manovre.json */ manovra?: string }
 export interface EventoCaso { dopo: string[]; no?: string[]; sec: number; r: string; da?: string[] }
 export interface Soluzione {
   tipo: string; codici?: Partial<Record<Codice, number>>; mezzi?: TipoMezzo[][]; extra?: number; enti?: Ente[]; ente?: Ente;
@@ -17,6 +21,7 @@ export interface Caso {
   rete: string; pos: Punto; raggio: number; pazienza: number; max_attesa: number; elisuperficie?: boolean; /** reparto che serve al paziente più grave */ cura?: Cura;
   indirizzi: { t: string; ok?: boolean; pos?: Punto }[]; apertura: string; battute: Battuta[]; eventi?: EventoCaso[]; arrivo?: string;
   trasporti?: number; soluzione: Soluzione; esiti: { bene: string; parziale: string; male: string }; impara: string;
+  /** solo in queste notti */ notti?: string[]; assurda?: boolean; /** sembra una scemenza e non lo è */ nascosta?: boolean; /** detti in sala a telefonata chiusa */ commenti?: string[]; /** l'equipaggio dal posto, se glielo chiedi */ radio?: string;
 }
 /** Geografia vera, costruita da strumenti/geografia.py. 1 unità = 100 metri. */
 export interface Citta {
@@ -40,6 +45,7 @@ export interface Chiamata {
   trasferita: Ente | ''; tInvio: number; tArrivo: number; errori: string[]; richiami: number; indirizzoSbagliato: boolean; trasportati: number; tAspetta: number;
   /** Tempo di missione prima dell'arrivo, e quanto di quel tempo con codice e posizione validi. */
   missione: { t: number; codice: number; posizione: number }; esito: Esito | null;
+  /** manovre guidate al telefono; `manovra` è quella in corso */ manovra?: string; manovre?: Record<string, StatoManovra>; /** battute sentite dalla capoturno */ sentite?: number;
 }
 export type StatoMezzo = 'libero' | 'partenza' | 'viaggio' | 'cerca' | 'posto' | 'trasporto' | 'ospedale' | 'rientro';
 export interface Mezzo {
@@ -47,5 +53,5 @@ export interface Mezzo {
 }
 export interface Stato {
   versione: number; ora: number; chiamate: Chiamata[]; attiva: string; mezzi: Mezzo[]; log: { ora: number; testo: string; tono: string }[];
-  parla: number; finito: boolean; record: number; bisogni?: StatoBisogni;
+  parla: number; finito: boolean; record: number; bisogni?: StatoBisogni; notte?: string; intensita?: string; /** per i sorteggi della notte */ seme?: number; programma?: Programma[]; stat?: Record<string, number>; radio?: StatoRadio;
 }

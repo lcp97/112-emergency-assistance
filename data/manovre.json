@@ -1,0 +1,9 @@
+[
+ { "id": "rcp", "tipo": "ritmo", "titolo": "Dai il ritmo del massaggio", "tasto": "Spingi", "partenza": 84, "zona": [100, 120], "riposo": 70,
+   "frasi": { "inizio": "Tocca a tempo: due volte al secondo, poco meno.", "piano": ["Rallenta. Più veloce: ha le braccia, non un ferro da stiro.", "Così è una carezza. Più svelto."], "forte": ["Troppo in fretta: il cuore non fa in tempo a riempirsi.", "Calma. È un massaggio, non un frullato."],
+     "bene": ["Così. Il ritmo è «Stayin' Alive». Non cantarla al telefono.", "Perfetto. Anche «Another One Bites the Dust» va a tempo. Quella proprio non cantarla.", "Bene così. Non si ferma finché non arrivano."] } },
+ { "id": "colpi", "tipo": "serie", "titolo": "Cinque colpi alla schiena", "tasto": "Colpo", "colpi": 5, "frasi": { "inizio": "Conta con chi chiama: un tocco, un colpo. Decisi, uno alla volta.", "bene": ["Forte, tra le scapole. Le buone maniere dopo."] } },
+ { "id": "spinte", "tipo": "serie", "titolo": "Cinque spinte alla pancia", "tasto": "Spinta", "colpi": 5, "frasi": { "inizio": "Un tocco, una spinta. Verso di sé e verso l'alto.", "bene": ["Ancora. Meglio una costola rotta che una bara intera."] } },
+ { "id": "premi", "tipo": "tieni", "titolo": "Tieni premuto sulla ferita", "tasto": "Premi", "sec": 7, "frasi": { "inizio": "Tieni premuto: finché premi tu, preme anche chi è al telefono.", "bene": ["Non si guarda sotto. Non è un gratta e vinci."], "piano": ["Ha mollato! Il sangue riparte."] } },
+ { "id": "soffi", "tipo": "onda", "titolo": "Guida le spinte", "tasto": "Spinga", "sec": 4.6, "colpi": 3, "frasi": { "inizio": "Tieni premuto quando arriva la contrazione, lascia quando deve soffiare.", "su": "Arriva: spinga!", "giu": "Adesso soffi. Anche il papà." } }
+]

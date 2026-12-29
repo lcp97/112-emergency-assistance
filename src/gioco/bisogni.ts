@@ -74,6 +74,9 @@ export class Bisogni {
     segnala({ t: 'bisogno', id: b.id, che: 'fine', volta: this.s.conti[b.id] });
   }
 
+  /** Una battuta cattiva tiene svegli. */
+  sfoga() { if (this.attivi) for (const b of BISOGNI) if (b.pieno === 'dorme') this.metti(b.id, this.livello(b.id) - 0.05); }
+
   private metti(id: string, v: number) {
     this.s.livelli[id] = Math.min(1, Math.max(0, v));
     this.s.pieno[id] = 0;

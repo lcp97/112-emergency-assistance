@@ -59,6 +59,12 @@
     "da": [
      "congedo"
     ]
+   },
+   {
+    "id": "elicottero",
+    "op": "Per il collirio le mando l'elicottero. Atterra sul balcone?",
+    "r": "Ho i gerani! ...Ah. Scherzava. Ha una voce così seria.",
+    "sarcasmo": true
    }
   ],
   "soluzione": {
@@ -73,10 +79,14 @@
    "parziale": "La telefonata si è chiusa, ma la linea è rimasta occupata più del necessario o la scheda è incompleta.",
    "male": "Una richiesta di informazioni è stata trattata come un'emergenza, o chiusa male."
   },
-  "impara": "Il disciplinare del 112 prevede che, senza emergenza, l'operatore indichi il numero giusto, classifichi il contatto e chiuda."
+  "impara": "Il disciplinare del 112 prevede che, senza emergenza, l'operatore indichi il numero giusto, classifichi il contatto e chiuda.",
+  "commenti": [
+   "Gianni: «Farmacia di turno. Vent'anni fa era il numero del meccanico.»"
+  ]
  },
  {
   "id": "caduta",
+  "radio": "Femore. La signora ci ha offerto i biscotti, da terra. Ne abbiamo presi due.",
   "titolo": "Caduta in casa",
   "ora": "22:31",
   "genere": "soccorso",
@@ -169,6 +179,12 @@
     ],
     "p": -1,
     "nota": "Con una sospetta frattura d'anca non si fa alzare nessuno: il movimento aumenta dolore e danno."
+   },
+   {
+    "id": "tappeto",
+    "op": "Al tappeto cosa diciamo, che ha vinto lui?",
+    "r": "Ha vinto lui, sì. Ma ai punti.",
+    "sarcasmo": true
    }
   ],
   "eventi": [
@@ -468,7 +484,8 @@
     ],
     "da": [
      "rcp"
-    ]
+    ],
+    "manovra": "rcp"
    },
    {
     "id": "dae",
@@ -641,6 +658,12 @@
     "r": "Uuuh, che paura! Ragazzi, sentite questo! (risate)",
     "p": -1,
     "nota": "Arrabbiarsi allunga la telefonata. Verifica che non ci sia un'emergenza, classifica, chiudi."
+   },
+   {
+    "id": "pattuglia",
+    "op": "Quaranta minuti. Ve la porta una pattuglia, va bene?",
+    "r": "(Risate. Poi meno risate.) ...Pattuglia in che senso?",
+    "sarcasmo": true
    }
   ],
   "soluzione": {
@@ -655,10 +678,14 @@
    "parziale": "Lo scherzo è stato chiuso, ma con una verifica incompleta: a volte chi ordina una pizza sta chiedendo aiuto.",
    "male": "Lo scherzo ha tenuto occupata la centrale in un momento critico."
   },
-  "impara": "Una domanda da sì o no va sempre fatta: «ordinare una pizza» può essere l'unico modo di chiedere aiuto."
+  "impara": "Una domanda da sì o no va sempre fatta: «ordinare una pizza» può essere l'unico modo di chiedere aiuto.",
+  "commenti": [
+   "Debora: «Comunque adesso ho voglia di pizza.»"
+  ]
  },
  {
   "id": "soffoca",
+  "radio": "Respira, parla, e dice che il risotto era buono. Lo portiamo a controllare.",
   "titolo": "Cena del personale",
   "ora": "00:37",
   "genere": "soccorso",
@@ -713,7 +740,8 @@
     ],
     "da": [
      "colpi"
-    ]
+    ],
+    "manovra": "colpi"
    },
    {
     "id": "heimlich",
@@ -725,7 +753,8 @@
     "da": [
      "compressioni",
      "libero"
-    ]
+    ],
+    "manovra": "spinte"
    },
    {
     "id": "dopo",
@@ -888,6 +917,15 @@
     "r": "Ma siamo al bar!",
     "p": -1,
     "nota": "Nessuno è in pericolo: un mezzo mandato qui manca a chi ne ha bisogno. Si verifica, si indica chi può rispondere, si chiude."
+   },
+   {
+    "id": "remata",
+    "op": "Risolvetela da gentiluomini: a remate.",
+    "r": "I remi non li abbiamo, siamo velisti. È una questione di classe.",
+    "se": [
+     "verificato"
+    ],
+    "sarcasmo": true
    }
   ],
   "soluzione": {
@@ -1107,7 +1145,8 @@
     ],
     "da": [
      "emorragia"
-    ]
+    ],
+    "manovra": "premi"
    },
    {
     "id": "collo",
@@ -1414,7 +1453,7 @@
    {
     "id": "bocca",
     "op": "Non lo tenga fermo e non gli metta niente in bocca. Guardi l'orologio con me.",
-    "r": "Niente in bocca. Ok. Sono... le tre e ventitré. Ti prego Sami.",
+    "r": "Niente in bocca. Ok. Sono... {ora}. Ti prego Sami.",
     "da": [
      "niente_bocca"
     ]
@@ -1523,6 +1562,7 @@
  },
  {
   "id": "alcol",
+  "radio": "Freddo come un sorbetto, ma risponde. Ha chiesto se può avere i cinque euro.",
   "titolo": "Ha bevuto troppo",
   "ora": "03:23",
   "genere": "soccorso",
@@ -1626,6 +1666,15 @@
     ],
     "p": -1,
     "nota": "Caffè e camminate non smaltiscono l'alcol, e fanno cadere."
+   },
+   {
+    "id": "scommessa",
+    "op": "E la scommessa chi l'ha vinta, il pronto soccorso?",
+    "r": "...Tommi. Cinque euro. Li ha già spesi.",
+    "se": [
+     "sostanze"
+    ],
+    "sarcasmo": true
    }
   ],
   "arrivo": "Arrivano! Tommi li ha fatti entrare. Lui... ok, lo caricano. Grazie che non hai urlato.",
@@ -1859,7 +1908,7 @@
   "battute": [
    {
     "id": "sta",
-    "op": "Quasi le cinque anche qui, signor Ettore. Lei come sta? Dolori, affanno, è caduto?",
+    "op": "Sono {ora} anche qui, signor Ettore. Lei come sta? Dolori, affanno, è caduto?",
     "r": "No, no. Il cuore va, le gambe pure. È la casa che è troppo zitta, da quando non c'è più l'Adele.",
     "da": [
      "verificato"
@@ -1916,10 +1965,14 @@
    "parziale": "Ettore ha riattaccato. Non aveva un'emergenza, ma nemmeno il numero giusto per la prossima volta.",
    "male": "Ettore ha riattaccato chiedendo scusa. Forse, la prossima volta che starà male davvero, non chiamerà."
   },
-  "impara": "Una chiamata impropria non è una chiamata inutile: si verifica, si orienta, si saluta."
+  "impara": "Una chiamata impropria non è una chiamata inutile: si verifica, si orienta, si saluta.",
+  "commenti": [
+   "Nessuno dice niente per un po'. Poi Gianni: «Domani lo chiamo io.»"
+  ]
  },
  {
   "id": "parto",
+  "radio": "Mamma e bimba a posto. Il papà è svenuto adesso, con calma, a cose fatte.",
   "titolo": "Non aspetta",
   "ora": "05:17",
   "genere": "soccorso",
@@ -1993,7 +2046,8 @@
     ],
     "da": [
      "nato"
-    ]
+    ],
+    "manovra": "soffi"
    },
    {
     "id": "asciuga",
@@ -2039,6 +2093,15 @@
     ],
     "p": -1,
     "nota": "Un parto in corso non si può e non si deve fermare."
+   },
+   {
+    "id": "papa",
+    "op": "Giorgio, se sviene cada dal lato opposto.",
+    "r": "Sono già seduto. Per terra. Da prima.",
+    "se": [
+     "imminente"
+    ],
+    "sarcasmo": true
    }
   ],
   "arrivo": "Sono qui, sono sulle scale! Venite, venite, è una femmina! Come si chiama lei, al telefono? ...No, così, per sapere.",
@@ -2084,7 +2147,7 @@
    "persone": 2
   },
   "esiti": {
-   "bene": "Tre chili e due, alle 5 e qualcosa del mattino. Mamma e figlia stanno bene. Il papà un po' meno, ma si riprenderà.",
+   "bene": "Tre chili e due, nata in camera da letto. Mamma e figlia stanno bene. Il papà un po' meno, ma si riprenderà.",
    "parziale": "Mamma e bambina stanno bene, con qualche spavento di troppo: la piccola era fredda.",
    "male": "La bambina è in terapia intensiva neonatale per il freddo e la mancanza di ossigeno."
   },

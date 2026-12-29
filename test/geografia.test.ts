@@ -4,7 +4,7 @@ import { Strade, dist } from '../src/gioco/strade.ts';
 import type { Caso, Citta, Punto } from '../src/gioco/tipi.ts';
 const leggi = (f: string) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
 interface Via { comune?: string; nome?: string; strada?: string; tra?: string[]; osm: number[]; pos: Punto; punti: Punto[] }
-const casi: Caso[] = leggi('casi'), guida: Caso[] = leggi('guida').casi, citta: Citta = leggi('citta'), vie: Via[] = leggi('osm/vie').vie;
+const casi: Caso[] = [...leggi('casi'), ...leggi('casi_notte')], guida: Caso[] = leggi('guida').casi, citta: Citta = leggi('citta'), vie: Via[] = leggi('osm/vie').vie;
 let errori = 0, n = 0;
 const ok = (v: unknown, msg: string) => { n++; if (!v) { errori++; console.error('  ERRORE', msg); } };
 const comune = (p: Punto) => [...citta.comuni].sort((a, b) => dist(a.pos, p) - dist(b.pos, p))[0].nome;

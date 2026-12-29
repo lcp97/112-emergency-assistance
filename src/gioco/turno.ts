@@ -1,5 +1,9 @@
 import type { Battuta, Caso, Chiamata, Citta, Codice, Ente, Mezzo, Punto, Stato } from './tipi.ts';
 import { Bisogni, type SegnaleBisogno } from './bisogni.ts';
+import voci from '../../data/voci_sala.json' with { type: 'json' };
+import { avanzaManovra, lunga, nuovaManovra, premi, seguita, tocca, type StatoManovra } from './manovre.ts';
+import { fattore, notte, type Notte } from './notti.ts';
+import { CHIAMATE, TU, ZITTO, chiamata, radioNuova, type Domanda } from './radio.ts';
 import { Strade } from './strade.ts';
 import { valoreCodice, valorePosizione, valuta } from './valuta.ts';
 
@@ -7,7 +11,7 @@ import { valoreCodice, valorePosizione, valuta } from './valuta.ts';
 export const DURATA = 8 * 3600;
 export const VERSIONE = 3;
 // Quanto corre l'orologio rispetto al tempo reale.
-export const RITMO = { libero: 40, chiamata: 3, persa: 10, accompagna: 12, decisione: 4, pausa: 14, sonno: 25 };
+export const RITMO = { libero: 40, chiamata: 3, persa: 10, accompagna: 12, decisione: 4, pausa: 14, sonno: 25, manovra: 8, gesto: 2, radio: 6 };
 // Velocità medie in unità da 100 m al secondo: 54 km/h con sirena, 43 senza, 220 in volo.
 const SIRENA = 0.15, NORMALE = 0.12, VOLO = 0.61, IN_CITTA = 0.55; // in città si va più piano
 const PARTENZA = 120, IN_MOTO = 30, ELICOTTERO = 300, SUL_POSTO = 900, IN_OSPEDALE = 600;
@@ -30,7 +34,7 @@ const hash = (s: string) => [...s].reduce((a, x) => (a * 31 + x.charCodeAt(0)) %
 
 export type Segnale =
   | { t: 'squilla'; id: string } | { t: 'battuta'; id: string; chi: 'op' | 'ch' | 'sis'; testo: string }
-  | { t: 'stato'; id: string } | { t: 'radio'; testo: string; tono: string } | { t: 'arrivo'; id: string } | { t: 'fine' } | SegnaleBisogno;
+  | { t: 'stato'; id: string } | { t: 'radio'; testo: string; tono: string } | { t: 'arrivo'; id: string } | { t: 'fine' } | { t: 'sala'; testo: string; tono: string; umore?: 'ride' | 'scuote' } | { t: 'equipaggio'; mezzo: string } | SegnaleBisogno;
 
 export class Turno {
   s: Stato;
@@ -44,7 +48,10 @@ export class Turno {
   fermo = false;
   ritmoGuidato = 0;
 
-  constructor(casi: Caso[], citta: Citta, salvato?: Stato | null) {
+  /** Che notte è: meteo, velocità dei mezzi, elicottero. */
+  notte: Notte;
+
+  constructor(casi: Caso[], citta: Citta, salvato?: Stato | null, idNotte = '') {
     this.casi = new Map(casi.map((c) => [c.id, c]));
     this.citta = citta;
     this.strade = new Strade(citta);
@@ -61,6 +68,12 @@ export class Turno {
         ...m, stato: 'libero', pos: [...citta.luoghi[m.nodo]] as Punto, via: [], fatto: 0, t: 0, vel: 0, evento: '',
       })),
     };
+    this.s.notte ??= idNotte;
+    this.s.programma ??= casi.map((c) => ({ id: c.id, ora: c.ora }));
+    this.s.stat ??= {};
+    this.s.seme ??= 0;
+    this.s.radio ??= radioNuova();
+    this.notte = notte(this.s.notte);
     this.bisogni = new Bisogni(this.s.bisogni);
     this.s.bisogni = this.bisogni.s;
   }
@@ -76,11 +89,31 @@ export class Turno {
 
   scelte(): Battuta[] {
     const c = this.attiva;
-    if (!c || this.s.parla > 0) return [];
+    if (!c || this.s.parla > 0 || (this.manovra && !lunga(this.manovra))) return [];
     const ok = this.disponibili(c);
-    const giuste = ok.filter((b) => (b.p ?? 0) >= 0).slice(0, 3);
-    const sbagliate = ok.filter((b) => (b.p ?? 0) < 0).slice(0, 1);
-    return [...giuste, ...sbagliate].sort((a, b) => hash(a.id + c.id) - hash(b.id + c.id));
+    const giuste = ok.filter((b) => (b.p ?? 0) >= 0 && !b.sarcasmo).slice(0, 3);
+    // La battuta cattiva prende il posto di quella sbagliata, finché c'è: mai più di quattro frasi.
+    const cattive = 'arrivati' in c.flag || !giuste.length ? [] : ok.filter((b) => b.sarcasmo).slice(0, 1);
+    const sbagliate = ok.filter((b) => (b.p ?? 0) < 0).slice(0, cattive.length && giuste.length > 2 ? 0 : 1);
+    return [...giuste, ...sbagliate, ...cattive].sort((a, b) => hash(a.id + c.id) - hash(b.id + c.id));
+  }
+
+  /** La manovra che si sta guidando al telefono. */
+  get manovra(): StatoManovra | null { const c = this.attiva; return c?.manovra ? c.manovre![c.manovra] : null; }
+  batti() { if (this.manovra) tocca(this.manovra); }
+  tieni(giu: boolean) { if (this.manovra) premi(this.manovra, giu); }
+
+  /** La capoturno gira per la sala: a tratti sente quello che dici, a tratti no. */
+  get martaSente(): boolean { return (Math.floor(this.s.ora / 170) * 7919 + this.s.seme! * 31 + (this.s.chiamate[0]?.id.length ?? 0)) % 11 < 5; }
+  private sfogo(c?: Chiamata) {
+    const k = this.s.stat!, M = voci.marta;
+    k.sarcasmi = (k.sarcasmi ?? 0) + 1;
+    this.bisogni.sfoga();
+    if (this.martaSente) {
+      k.richiami = (k.richiami ?? 0) + 1;
+      if (c) c.sentite = (c.sentite ?? 0) + 1;
+      this.ascolta({ t: 'sala', testo: M.sente[Math.min(k.richiami, M.sente.length) - 1], tono: 'giallo', umore: 'scuote' });
+    } else this.ascolta({ t: 'sala', testo: M.sfuggita[k.sarcasmi % M.sfuggita.length], tono: 'verde', umore: 'ride' });
   }
 
   private disponibili(c: Chiamata) {
@@ -140,13 +173,15 @@ export class Turno {
     if (m.stato !== 'partenza' && m.stato !== 'viaggio') return null;
     return ((m.stato === 'partenza' ? m.t : 0) + Math.max(0, Strade.lunghezza(m.via) - m.fatto) / m.vel) / 60;
   }
-  private avvio(m: Mezzo) { return m.stato === 'partenza' ? m.t : m.stato !== 'libero' ? IN_MOTO : m.tipo === 'ELI' ? ELICOTTERO : PARTENZA; }
+  private avvio(m: Mezzo) { return m.stato === 'partenza' ? m.t : m.stato !== 'libero' ? IN_MOTO : m.tipo === 'ELI' ? ELICOTTERO : PARTENZA - 12 * (this.s.radio?.morale[m.id] ?? 0); }
 
   /** '' se il mezzo può essere inviato all'evento; con `sposta` anche se sta già andando a un altro. */
   puoPartire(m: Mezzo, c: Chiamata, sposta = false): string {
     if (m.evento === c.id && m.stato !== 'rientro') return 'già inviato qui';
     if (m.stato !== 'libero' && m.stato !== 'rientro' && !(sposta && IN_STRADA.includes(m.stato))) return 'impegnato';
+    if ((this.s.radio!.fermi[m.id] ?? 0) > this.s.ora) return 'in pausa, con il tuo permesso';
     if (m.tipo === 'ELI' && !this.caso(c.id).elisuperficie) return 'nessuna elisuperficie notturna';
+    if (m.tipo === 'ELI' && this.notte.elicottero) return this.notte.elicottero;
     return '';
   }
 
@@ -156,18 +191,20 @@ export class Turno {
     const km = (o: Citta['ospedali'][number]) => Strade.lunghezza(this.via(m, this.citta.luoghi[o.nodo]));
     return this.citta.ospedali.filter((o) => o.cure.includes(cura)).sort((a, b) => km(a) - km(b))[0];
   }
-  private velocita(m: Mezzo, cod: Codice | '', via: Punto[]) { return m.tipo === 'ELI' ? VOLO : (cod === 'rosso' || cod === 'giallo' ? SIRENA : NORMALE) * (Strade.lunghezza(via) < 40 ? IN_CITTA : 1); }
+  private velocita(m: Mezzo, cod: Codice | '', via: Punto[]) { return m.tipo === 'ELI' ? VOLO : fattore(this.notte, via.at(-1) ?? m.pos) * (cod === 'rosso' || cod === 'giallo' ? SIRENA : NORMALE) * (Strade.lunghezza(via) < 40 ? IN_CITTA : 1); }
   private via(m: Mezzo, d: Punto): Punto[] { return m.tipo === 'ELI' ? [[...m.pos] as Punto, d] : this.strade.percorso(m.pos, d); }
 
   ritmo(): number {
     if (this.ritmoGuidato) return this.s.parla > 0 ? RITMO.chiamata : this.ritmoGuidato;
     if (this.bisogni.dorme > 0) return RITMO.sonno; // chi dorme non sente: il telefono squilla e il tempo corre
-    const c = this.attiva;
+    const c = this.attiva, man = this.manovra;
+    if (man && !this.con('squilla', 'attesa').length) { if (!lunga(man)) return RITMO.gesto; if (seguita(man) && this.s.parla <= 0) return RITMO.manovra; }
     if (c) {
-      const finite = this.disponibili(c).every((b) => (b.p ?? 0) < 0);
+      const finite = this.disponibili(c).every((b) => (b.p ?? 0) < 0 || b.sarcasmo);
       return finite && !this.aspetta(c) && this.s.parla <= 0 && this.con('squilla', 'attesa').length === 0 ? RITMO.accompagna : RITMO.chiamata;
     }
     if (this.con('squilla', 'attesa').length) return RITMO.chiamata;
+    if (this.s.radio!.attesa) return RITMO.radio;
     if (this.bisogni.pausa) return RITMO.pausa;
     if (this.daDecidere().length) return RITMO.decisione;
     return this.con('persa').some((x) => !x.esito) ? RITMO.persa : RITMO.libero;
@@ -261,6 +298,9 @@ export class Turno {
     if ((b.p ?? 0) < 0) c.errori.push(b.nota ?? '');
     this.dici(c, 'op', b.op);
     this.dici(c, 'ch', b.r);
+    if (b.manovra) { (c.manovre ??= {})[b.manovra] ??= nuovaManovra(b.manovra); c.manovra = b.manovra; }
+    if (b.sarcasmo) this.sfogo(c);
+    if (b.chiude) c.flag.riattacca = this.s.ora;
   }
 
   salta() { this.s.parla = 0; }
@@ -336,6 +376,62 @@ export class Turno {
     return true;
   }
 
+  // ---------------------------------------------------------------- radio con gli equipaggi
+  /** Ogni tanto un equipaggio chiama con una domanda. Se nessuno risponde, si arrangia. */
+  private ascoltaRadio() {
+    const s = this.s.radio!, ora = this.s.ora;
+    if (s.attesa) {
+      const m = this.mezzo(s.attesa.mezzo), k = chiamata(s.attesa.id);
+      if (ora - s.attesa.da > 420) { s.attesa = null; this.radio(`${m.id}: ${ZITTO[s.n % ZITTO.length]}`, ''); }
+      else if (m.stato !== k.quando) s.attesa = null; // la domanda è superata dai fatti
+      return;
+    }
+    if (ora - s.ultima < 1900 || s.n >= 7) return;
+    for (const m of this.s.mezzi) {
+      if (m.tipo === 'ELI' || !['viaggio', 'posto', 'trasporto', 'rientro'].includes(m.stato)) continue;
+      const chiave = `${m.id} ${m.stato} ${m.evento || Math.floor(ora / 2400)}`;
+      if (s.provate.includes(chiave) || (m.stato === 'viaggio' && (this.mancano(m) ?? 0) < 2.5) || (m.stato === 'posto' && m.t < 200)) continue;
+      s.provate.push(chiave);
+      if (s.provate.length > 60) s.provate.shift();
+      const possibili = CHIAMATE.filter((k) => k.quando === m.stato && !s.fatte.includes(k.id) && (!k.meteo || k.meteo === this.notte.meteo) && (!k.dopo || ora >= secondi(k.dopo)));
+      if (!possibili.length || hash(chiave + this.s.seme) % 100 > 45) continue;
+      const k = possibili[hash(chiave) % possibili.length];
+      s.attesa = { mezzo: m.id, id: k.id, da: ora };
+      s.fatte.push(k.id); s.ultima = ora; s.n++;
+      this.radio(`${m.id}: ${k.testo}`, 'nota');
+      this.ascolta({ t: 'equipaggio', mezzo: m.id });
+      return;
+    }
+  }
+  /** Il ritardo o l'anticipo si vede davvero: sulla strada, sul posto o prima di partire. */
+  private ritarda(m: Mezzo, sec: number) {
+    if (m.stato === 'viaggio' || m.stato === 'trasporto') m.fatto = Math.max(0, m.fatto - sec * m.vel);
+    else m.t = Math.max(5, m.t + sec);
+  }
+  private umore(mid: string, d = 0) { const s = this.s.radio!; s.morale[mid] = Math.max(-3, Math.min(3, (s.morale[mid] ?? 0) + d)); }
+  rispondiRadio(i: number): string {
+    const s = this.s.radio!, a = s.attesa, x = a && chiamata(a.id).risposte[i];
+    if (!a || !x) return '';
+    const m = this.mezzo(a.mezzo);
+    s.attesa = null; s.ultima = this.s.ora;
+    if (x.tempo) this.ritarda(m, x.tempo);
+    if (x.fermo) s.fermi[m.id] = this.s.ora + x.fermo;
+    this.umore(m.id, x.morale);
+    this.radio(`${m.id}: ${x.r}`, '');
+    if (x.sarcasmo) this.sfogo();
+    return x.r;
+  }
+  chiedi(mid: string, q: Domanda): string {
+    const s = this.s.radio!, m = this.mezzo(mid), k = TU[q], c = m.evento ? this.ch(m.evento) : null, n = (this.s.stat!.radio = (this.s.stat!.radio ?? 0) + 1);
+    const min = this.mancano(m), v = Array.isArray(k.r) ? k.r : k.r[m.stato] ?? ['Ricevuto.'];
+    if (q === 'svelti') { s.sollecitati.push(mid + m.evento); this.ritarda(m, k.tempo!); }
+    this.umore(mid, k.morale);
+    const detto = q === 'paziente' && c && this.caso(c.id).radio ? this.caso(c.id).radio! : v[n % v.length];
+    const r = detto.replace('{min}', min === null ? 'Ci siamo quasi' : `Ancora ${Math.max(1, Math.round(min))} min`);
+    this.radio(`${mid}: ${r}`, '');
+    return r;
+  }
+
   private rientra(m: Mezzo) {
     const base = this.citta.luoghi[m.nodo];
     const via = this.via(m, base);
@@ -348,6 +444,7 @@ export class Turno {
     if (this.s.finito) return;
     if (this.s.parla > 0) this.s.parla = Math.max(0, this.s.parla - dt);
     if (this.fermo) return;
+    this.guidaManovre(dt);
     const passo = dt * this.ritmo();
     this.s.ora += passo;
     const ora = this.s.ora;
@@ -369,6 +466,7 @@ export class Turno {
       }
     }
     for (const m of this.s.mezzi) this.muovi(m, passo);
+    if (!this.guidata) this.ascoltaRadio();
     for (const c of this.s.chiamate) {
       const a = c.stato === 'attiva' ? '' : this.aspetta(c);
       if (!a) c.tAspetta = 0;
@@ -383,6 +481,19 @@ export class Turno {
     if (!this.guidata && ora >= DURATA && this.s.chiamate.every((c) => c.esito)) {
       this.s.finito = true;
       this.ascolta({ t: 'fine' });
+    }
+  }
+
+  /** Tempo reale: il ritmo lo dà il giocatore, non l'orologio della notte. */
+  private guidaManovre(dt: number) {
+    for (const c of this.s.chiamate) {
+      const m = c.manovra ? c.manovre![c.manovra] : null;
+      if (!m) continue;
+      const lung = lunga(m);
+      if (!lung && c.stato === 'attiva' && this.s.parla > 0) continue; // prima si lascia finire la frase
+      if (c.stato !== 'attiva' && c.stato !== 'attesa') m.giu = false;
+      avanzaManovra(m, dt);
+      if (m.finita || c.esito || (lung && (c.tArrivo || c.stato === 'chiusa'))) c.manovra = '';
     }
   }
 
@@ -407,6 +518,7 @@ export class Turno {
 
   private eventi(c: Chiamata, caso: Caso) {
     if (this.s.parla > 0) return;
+    if ('riattacca' in c.flag) { delete c.flag.riattacca; this.s.attiva = ''; this.perdi(c, 'Ha riattaccato'); return; }
     if ('arrivati' in c.flag) {
       if (this.s.ora - c.flag.arrivati > 90 && this.con('squilla').length) this.termina(c, 'Il chiamante ha chiuso: i soccorritori sono sul posto');
       else if (this.s.ora - c.flag.arrivati > 300) this.termina(c, 'Il chiamante ha chiuso: i soccorritori sono sul posto');
@@ -496,7 +608,7 @@ export class Turno {
     m.t = caso.genere === 'soccorso' ? SUL_POSTO : 420;
     if (!c.tArrivo) c.tArrivo = this.s.ora;
     this.radio(`${m.id}: sul posto, evento ${c.n}.`, 'verde');
-    if (this.aspetta(c) === 'trasporto') this.radio(`${m.id}, evento ${c.n}: serve ${c.mezzi.some((x) => this.mezzo(x).tipo !== 'AUTO') ? 'un\'altra ambulanza, i feriti sono due' : 'un\'ambulanza, l\'automedica non trasporta'}.`, 'rosso');
+    if (this.aspetta(c) === 'trasporto') this.radio(`${m.id}, evento ${c.n}: serve ${c.mezzi.some((x) => this.mezzo(x).tipo !== 'AUTO') ? 'un\'altra ambulanza, i feriti sono di più' : 'un\'ambulanza, l\'automedica non trasporta'}.`, 'rosso');
     this.ascolta({ t: 'arrivo', id: c.id });
   }
 

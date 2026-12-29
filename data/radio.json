@@ -1,0 +1,53 @@
+{
+ "chiamate": [
+  { "id": "livello", "quando": "viaggio", "testo": "Passaggio a livello chiuso. Aspettiamo o facciamo il giro?", "risposte": [
+    { "op": "Fate il giro.", "r": "Ricevuto. Era il treno delle ventidue e dieci. È in anticipo, su quello di domani.", "tempo": 50 },
+    { "op": "Aspettate, passa subito.", "r": "È un merci. Sessanta vagoni. Li stiamo contando.", "tempo": 150 },
+    { "op": "Saltatelo, come nei film.", "r": "L'autista ha sorriso. Ho avuto paura. Giro largo.", "tempo": 70, "morale": 1, "sarcasmo": true }] },
+  { "id": "cinghiali", "quando": "viaggio", "testo": "Sette cinghiali in mezzo alla strada. Ci guardano.", "risposte": [
+    { "op": "Fari bassi, clacson, avanti piano.", "r": "Si spostano. Uno ha scosso la testa.", "tempo": 20 },
+    { "op": "Aspettate che passino.", "r": "Si sono seduti.", "tempo": 120 },
+    { "op": "Hanno la precedenza: loro pagano le tasse.", "r": "Uno assomiglia al mio commercialista. Passiamo.", "tempo": 35, "morale": 1, "sarcasmo": true }] },
+  { "id": "riso", "quando": "viaggio", "testo": "Il navigatore dice di girare a destra. A destra c'è una risaia.", "risposte": [
+    { "op": "Restate sulla provinciale, vi guido io.", "r": "Provinciale, ricevuto. Il navigatore si è offeso.", "tempo": 0, "morale": 1 },
+    { "op": "Seguite il navigatore.", "r": "Siamo nella risaia. Ripeto: NELLA risaia. ...Le rane ci hanno sentito.", "tempo": 260, "morale": -1 }] },
+  { "id": "nebbia", "quando": "viaggio", "meteo": "nebbia", "testo": "Non vediamo più la strada. Stiamo seguendo un furgone.", "risposte": [
+    { "op": "Rallentate, e state sulla riga di destra.", "r": "Riga trovata. Che bella riga.", "tempo": 40 },
+    { "op": "Continuate a seguirlo.", "r": "Il furgone è arrivato a casa sua. Siamo nel suo garage.", "tempo": 200 }] },
+  { "id": "cognato", "quando": "posto", "testo": "C'è un cognato che ci spiega come si fa. Ha visto tutte le puntate.", "risposte": [
+    { "op": "Dategli un compito: tenga aperta la porta.", "r": "La tiene con una fierezza che non ti dico.", "tempo": -40, "morale": 1 },
+    { "op": "Ignoratelo.", "r": "Sta parlando più forte.", "tempo": 60 },
+    { "op": "Intubate lui.", "r": "Gliel'ho detto. È andato in cucina.", "tempo": -40, "morale": 2, "sarcasmo": true }] },
+  { "id": "scale", "quando": "posto", "testo": "Quinto piano, niente ascensore, centoquaranta chili. E vuole portare la televisione.", "risposte": [
+    { "op": "Sedia portantina, con calma. La televisione resta.", "r": "Ricevuto. La televisione no. Il telecomando sì, non lo molla.", "tempo": 60 },
+    { "op": "Fatevi aiutare dai vicini.", "r": "Ne abbiamo sei. Uno si è fatto male alla schiena. Adesso sono due pazienti.", "tempo": 180, "morale": -1 },
+    { "op": "Che pollici?", "r": "Cinquantacinque. Ce la farebbe stare sulla barella, dice.", "tempo": 70, "morale": 1, "sarcasmo": true }] },
+  { "id": "firma", "quando": "posto", "testo": "Il paziente vuole firmare e restare a casa. Dice che gli brucia il sugo.", "risposte": [
+    { "op": "Spegnete il gas e spiegategli i rischi un'altra volta.", "r": "Fornello spento, viene. Vuole che assaggiamo.", "tempo": 45, "morale": 1 },
+    { "op": "Se vuole restare, che resti.", "r": "Ha firmato. Poi è svenuto sul foglio. Lo carichiamo.", "tempo": 150 }] },
+  { "id": "fila", "quando": "trasporto", "testo": "Avvisano che in pronto soccorso ci sono undici barelle in corridoio.", "risposte": [
+    { "op": "Avvisate il triage e proseguite.", "r": "Avvisato. Hanno risposto con un sospiro.", "tempo": 0 },
+    { "op": "Siete la dodicesima. Fate dozzina.", "r": "Portiamo le uova, allora.", "tempo": 0, "morale": 1, "sarcasmo": true }] },
+  { "id": "canta", "quando": "trasporto", "testo": "Il paziente canta. Da mezz'ora. Sempre la stessa.", "risposte": [
+    { "op": "Se canta, respira. Lasciatelo cantare.", "r": "Adesso la canta anche l'autista. Aiuto.", "tempo": 0 },
+    { "op": "Abbiamo un protocollo sedativo?", "r": "Per lui o per noi?", "tempo": 0, "morale": 1, "sarcasmo": true }] },
+  { "id": "kebab", "quando": "rientro", "testo": "Siamo davanti a un kebab aperto. Chiediamo dieci minuti per motivi umanitari.", "risposte": [
+    { "op": "Concessi dieci minuti.", "r": "Sei una bella persona. Senza cipolla, promesso.", "fermo": 600, "morale": 2 },
+    { "op": "Negativo, rientrate.", "r": "Ricevuto. (Silenzio radio carico di significato.)", "morale": -2 },
+    { "op": "Solo se ne arriva uno anche qui.", "r": "Piccante? ...Gianni lo vuole doppio, l'ho sentito.", "fermo": 720, "morale": 2, "sarcasmo": true }] },
+  { "id": "lavaggio", "quando": "rientro", "testo": "Il vano sanitario va lavato. Non chiedere.", "risposte": [
+    { "op": "Quanto vi serve?", "r": "Un quarto d'ora. E un prete.", "fermo": 900, "morale": 1 },
+    { "op": "Adesso no: serve il mezzo.", "r": "Va bene. Il prossimo paziente si lamenterà. Il primo dei suoi problemi.", "morale": -1 },
+    { "op": "Che cosa è successo?", "r": "Avevamo detto di non chiedere. ...Era coda alla vaccinara.", "fermo": 900, "morale": 1 }] },
+  { "id": "alba", "quando": "rientro", "dopo": "04:00", "testo": "Da qui si vede il Rosa con la luna. Volevamo solo dirlo a qualcuno.", "risposte": [
+    { "op": "Guardatelo anche per me.", "r": "Fatto. È ancora lì. Rientriamo.", "morale": 2 },
+    { "op": "Mi commuovo. Rientrate.", "r": "Ecco. Hai rovinato tutto.", "morale": 0, "sarcasmo": true }] }
+ ],
+ "zitto": ["Silenzio in radio. Va bene, facciamo noi.", "Centrale? ...Centrale? Niente, dormono."],
+ "tu": {
+  "dove": { "op": "A che punto siete?", "r": { "partenza": ["Stiamo allacciando le scarpe. {min}.", "L'autista ha perso le chiavi. Trovate. {min}."], "viaggio": ["{min}, se il semaforo ci vuole bene.", "{min}. Più di così vola solo l'elicottero."], "cerca": ["Giriamo in tondo. Qui non c'è nessuno, e quel nessuno ci guarda male."], "posto": ["Siamo dal paziente."], "trasporto": ["Andiamo in ospedale. Il paziente chiede se c'è il wifi."], "ospedale": ["In pronto soccorso, a riprenderci la barella. È una guerra."], "rientro": ["Rientriamo. Siamo disponibili, moralmente un po' meno."] } },
+  "svelti": { "op": "Muovetevi!", "tempo": -45, "morale": -1, "r": ["Ricevuto. Se vuoi guidare tu, il volante è qui.", "Più veloce di così facciamo il giro del paziente e torniamo indietro."] },
+  "paziente": { "op": "Com'è il paziente?", "r": ["Vivo e polemico. Quindi bene.", "Stabile. Lui. La moglie no.", "Ha chiesto se siamo gli stessi dell'altra volta. Siamo gli stessi dell'altra volta."] },
+  "bravi": { "op": "Ottimo lavoro.", "morale": 1, "r": ["...È uno scherzo? C'è Marta lì vicino?", "Non ce lo diceva nessuno dal 2009. Grazie."] }
+ }
+}

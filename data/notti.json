@@ -1,0 +1,22 @@
+[
+ { "id": "qualunque", "nome": "Una notte qualunque", "sotto": "Piove. Di tutto un po'.", "meteo": "pioggia", "soccorsi": 8, "leggere": 6,
+   "inizio": ["Marta: «Notte tranquilla.» Gianni: «Ecco. L'ha detto. Adesso moriamo tutti.»", "Gianni: «Io ho portato la schiscetta. Quindi stanotte non mangerò.»"] },
+ { "id": "sabato", "nome": "Sabato sera", "sotto": "Bevono, litigano, si amano. Rumorosamente.", "meteo": "luna", "soccorsi": 7, "leggere": 8,
+   "fisse": [{ "id": "alcol" }, { "id": "ex" }, { "id": "vicini" }, { "id": "mole" }, { "id": "scherzo" }],
+   "inizio": ["Gianni: «Sabato. Fino a mezzanotte li feriscono gli altri. Dopo fanno da soli.»", "Debora: «Sabato sera, e siamo qui.» Gianni: «Almeno qui il parcheggio si trova.»"] },
+ { "id": "nebbia", "nome": "Nebbia padana", "sotto": "Mezzi più lenti, elicottero a terra.", "meteo": "nebbia", "velocita": 0.74, "nord": 0.9, "elicottero": "non vola con la nebbia", "soccorsi": 8, "leggere": 5,
+   "fisse": [{ "id": "tamponamento", "ora": "00:44" }, { "id": "giardino", "ora": "22:09" }, { "id": "fantasma" }],
+   "inizio": ["Marta: «Fuori non si vede niente.» Gianni: «Neanche dentro, se guardi l'organico.»", "Matteo: «Ma il parcheggio c'è ancora?» Gianni: «Lo scopriamo alle sei.»"] },
+ { "id": "neve", "nome": "Neve in Ossola", "sotto": "Verbano, Cusio e Ossola imbiancati: lì si arriva tardi.", "meteo": "neve", "velocita": 0.84, "nord": 0.6, "elicottero": "non vola con la neve", "soccorsi": 8, "leggere": 5,
+   "fisse": [{ "id": "spalatore", "ora": "05:08" }, { "id": "catene" }],
+   "inizio": ["Marta: «A Domodossola ne sono venuti quaranta centimetri.» Debora: «Beata Domodossola.»", "Gianni: «Ogni anno nevica e ogni anno sono sorpresi. Sono le Alpi, non un complotto.»"] },
+ { "id": "capodanno", "nome": "Capodanno", "sotto": "Più chiamate, più prosecco, meno dita.", "meteo": "botti", "soccorsi": 8, "leggere": 6,
+   "fisse": [{ "id": "auguri", "ora": "00:01" }, { "id": "botto", "ora": "00:07" }, { "id": "trenino", "ora": "00:35" }, { "id": "alcol" }, { "id": "ex" }],
+   "inizio": ["Marta: «A mezzanotte brindiamo con l'acqua frizzante.» Gianni: «Che vita spericolata.»", "Debora: «Scommettiamo sul primo dito?» Gianni: «Mezzanotte e sette. Come ogni anno.»"] },
+ { "id": "maxi", "nome": "Maxi-emergenza", "sotto": "A un certo punto si rovescia tutto. Letteralmente.", "meteo": "pioggia", "soccorsi": 8, "leggere": 6, "vuoto": ["00:55", "02:00"],
+   "fisse": [{ "id": "pullman", "ora": "01:10" }, { "id": "diretta", "ora": "01:19" }, { "id": "pentole", "ora": "04:26" }],
+   "inizio": ["Marta: «Stanotte mezzi al completo, per una volta.» Gianni: «Allora succede qualcosa di grosso. È matematica.»"] },
+ { "id": "luna", "nome": "Luna piena", "sotto": "Chiamano tutti. Quasi nessuno sta male. Quasi.", "meteo": "luna", "soccorsi": 5, "leggere": 10,
+   "fisse": [{ "id": "frigo" }, { "id": "suocera" }, { "id": "fantasma" }, { "id": "mole" }],
+   "inizio": ["Gianni: «Non c'è nessuna prova scientifica che con la luna piena chiamino di più.» Debora: «C'è luna piena, Gianni.» Gianni: «Cristo.»"] }
+]
