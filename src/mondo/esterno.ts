@@ -13,7 +13,7 @@ float soffio(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 vec4 tempo(vec4 c, vec2 u){
   vec2 p = vec2(u.x * ${(W / H).toFixed(3)}, u.y);
   if (aria.w > 0.5) { // luna piena
-    float d = length(p - vec2(${((W / H) * 0.5).toFixed(3)} + 0.26, 0.60)), L = smoothstep(0.023, 0.0218, d); vec2 q = p * 95.0;
+    float d = length(p - vec2(${((W / H) * 0.5).toFixed(3)} + 0.40, 0.60)), L = smoothstep(0.023, 0.0218, d); vec2 q = p * 95.0;
     vec3 m = vec3(1.0, 0.95, 0.84) * (0.78 + 0.22 * smoothstep(0.3, 0.7, soffio(q))) * 1.5; float al = 0.20 * exp(-d * 16.0) + 0.5 * exp(-d * 60.0);
     c.rgb = mix(mix(c.rgb, vec3(0.75, 0.8, 0.95), al * (1.0 - alba)), m, L * (1.0 - c.a) ); c.a = max(c.a, max(L, al) * (1.0 - 0.8 * alba)); }
   if (aria.z > 0.0) for (int i = 0; i < 4; i++) { // fuochi d'artificio
