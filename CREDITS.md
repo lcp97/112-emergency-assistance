@@ -21,6 +21,8 @@ Di [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com), lic
 | Mela | [food_apple_01](https://polyhaven.com/a/food_apple_01) |
 | Portablocco | [clipboard](https://polyhaven.com/a/clipboard) |
 
+Colleghi: corpi, volti, vestiti e capelli di [MakeHuman](http://www.makehumancommunity.org), licenza CC0, generati con [MPFB2](https://github.com/makehumancommunity/mpfb2) e i pacchetti di [MH2_Asset_Repository_CCO](https://github.com/Makehuman-2/MH2_Asset_Repository_CCO). Persone inventate. Divise ricolorate, cuffie, espressioni e movimenti sono fatti in `blender/colleghi.py`.
+
 Mappa, vie e coordinate: **© collaboratori di [OpenStreetMap](https://www.openstreetmap.org/copyright)**, dati con licenza [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Sono opere derivate da quei dati, con la stessa licenza: `data/citta.json` (parte geografica) e `data/osm/`. Le richieste usate sono in `strumenti/osm/`, la trasformazione in `strumenti/geografia.py`.
 
 Caratteri: [B612 e B612 Mono](https://github.com/polarsys/b612), SIL Open Font License 1.1, disegnati per gli schermi degli aerei. Scritte a mano su lavagna e fogli: [Caveat](https://github.com/googlefonts/caveat) e [Kalam](https://github.com/itfoundry/kalam), SIL Open Font License 1.1; [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker), Apache License 2.0.
