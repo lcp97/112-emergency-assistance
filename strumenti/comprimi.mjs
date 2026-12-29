@@ -1,0 +1,26 @@
+// Riduce sala.glb senza decoder da caricare nel browser: vertici uniti e quantizzati (KHR_mesh_quantization).
+// Uso: node strumenti/comprimi.mjs ingresso.glb uscita.glb   (richiede @gltf-transform/{core,extensions,functions})
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const req = createRequire(pathToFileURL(process.cwd() + '/'));
+const imp = (m) => import(pathToFileURL(req.resolve(m)).href);
+const { NodeIO } = await imp('@gltf-transform/core');
+const { ALL_EXTENSIONS } = await imp('@gltf-transform/extensions');
+const { weld, quantize, prune, dedup } = await imp('@gltf-transform/functions');
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const doc = await io.read(process.argv[2]);
+const r = doc.getRoot();
+for (const n of r.listNodes()) {
+  const m = n.getMesh();
+  if (!m) continue;
+  for (const p of m.listPrimitives()) {
+    const nome = n.getName();
+    if (nome !== 'FissoL') p.setAttribute('TEXCOORD_1', null);
+    const mat = p.getMaterial()?.getName() ?? '';
+    // Le UV servono solo dove c'è una texture
+    if (nome !== 'FissoL' && !/schermo|led|rovere|pannello|tessuto|pelle_nera/.test(mat) && !p.getMaterial()?.getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null);
+  }
+}
+await doc.transform(dedup(), weld(), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 16, quantizationVolume: 'mesh' }), prune({ keepAttributes: true }));
+for (const n of r.listNodes()) if (n.getMesh()) for (const p of n.getMesh().listPrimitives()) console.log(n.getName().padEnd(24), (p.getMaterial()?.getName() ?? '').padEnd(28), p.getAttribute('POSITION').getCount(), p.listSemantics().join(' '));
+await io.write(process.argv[3], doc);

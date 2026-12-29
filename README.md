@@ -1,0 +1,64 @@
+# 112, turno di notte
+
+Un gioco in prima persona: una notte, dalle 22 alle 6, da centralinista del 112. Si gioca nel browser, da computer e da telefono.
+
+**È un gioco, non formazione sanitaria.** In un'emergenza vera chiama il 112.
+
+## Giocare
+
+```sh
+npm ci
+npm run build
+npm run preview
+```
+
+Serve Node 22.18 o successivo. `dist/` è un sito statico con soli percorsi relativi: funziona in qualunque cartella di un server e dentro un iframe chiuso. Non si apre con un doppio clic su `index.html`, serve un server.
+
+Se la cartella è su Google Drive, usa `strumenti/prepara_mac.sh`: compila in `~/Library/Caches/112-emergency-assistance/lavoro`.
+
+| | Computer | Telefono |
+|---|---|---|
+| Guardarsi intorno | trascina col mouse | trascina |
+| Usare un oggetto | clic | tocco |
+| Rispondere | R, o clic sulla linea che lampeggia | tocco sulla linea |
+| Scegliere una frase | 1–4 | tocco |
+| Scheda, mappa, protocolli | S, M, P | pulsanti in basso |
+| Tornare alla sala | Esc | freccia in alto |
+
+## Com'è fatto
+
+| Cartella | Contenuto |
+|---|---|
+| `data/` | casi, città e protocolli: per aggiungere una chiamata basta `casi.json` |
+| `src/gioco/` | simulazione del turno e valutazione, senza grafica |
+| `src/mondo/` | sala 3D con three.js |
+| `src/ui/` | schermate, mappa, minigioco |
+| `blender/` | script che creano modelli e luci |
+| `public/mondo/` | sala, luci e texture già pronte per il browser |
+| `test/` | prove automatiche |
+| `docs/` | [realismo e fonti](docs/realismo.md), [prove](docs/prove.md), schermate |
+
+Crediti e licenze: [CREDITS.md](CREDITS.md).
+
+## Mettere Alessandro nel gioco
+
+Il protagonista è separato dalla telecamera. Con un modello GLB:
+
+```sh
+Blender -b --factory-startup -P blender/importa_personaggio.py -- alessandro_originale.glb 1.80
+```
+
+Lo script sistema altezza, orientamento, peso e texture, e scrive `public/mondo/alessandro.glb`. Poi si indica il file in `MODELLO_PROTAGONISTA`, dentro `src/mondo/persona.ts`. Il tasto F3 mostra la terza persona, ancora sperimentale. Per farlo sedere serve un modello con scheletro o già in posa seduta.
+
+## Rifare modelli e luci
+
+Serve Blender 5.3.1. Non occorre per compilare il gioco.
+
+```sh
+python3 strumenti/scarica_asset.py
+Blender -b --factory-startup -P blender/genera_modelli.py
+Blender -b --factory-startup -P blender/componi_sala.py -- 384 2048
+node strumenti/comprimi.mjs public/mondo/sala.glb sala_ridotta.glb
+```
+
+L'ultimo comando richiede `@gltf-transform/core`, `extensions` e `functions`; il file ridotto prende il posto di `sala.glb`.

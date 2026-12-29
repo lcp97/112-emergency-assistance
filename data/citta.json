@@ -1,0 +1,40 @@
+{
+  "nota": "Territorio inventato. 1 unità = 25 metri. x cresce verso est, y verso sud.",
+  "nome": "Provincia di Valdoro",
+  "nodi": {
+    "centro": [480, 430], "nord": [470, 330], "est": [590, 420], "sud": [500, 530], "ovest": [370, 440],
+    "stazione": [548, 486], "sanluca": [415, 372], "a1": [680, 385], "borgo": [765, 350], "a2": [825, 262],
+    "montelupara": [872, 165], "zi": [612, 560], "ponte": [722, 632], "b1": [382, 602], "castelfosco": [252, 655],
+    "c1": [302, 332], "c2": [236, 262], "rocca": [186, 178], "c3": [232, 520]
+  },
+  "strade": [
+    ["centro","nord",2],["centro","est",2],["centro","sud",2],["centro","ovest",2],["nord","ovest",1],["nord","est",1],
+    ["sud","est",1],["sud","ovest",1],["centro","sanluca",1],["sanluca","nord",1],["sanluca","ovest",1],["est","stazione",1],
+    ["sud","stazione",1],["est","a1",3],["a1","borgo",3],["borgo","a2",1],["a2","montelupara",1],["sud","zi",3],["zi","ponte",3],
+    ["ponte","borgo",1],["sud","b1",3],["b1","castelfosco",3],["ovest","c1",1],["c1","c2",1],["c2","rocca",1],["castelfosco","c3",1],["c3","ovest",1]
+  ],
+  "comuni": [
+    {"nome": "VALDORO", "pos": [480, 430], "raggio": 105}, {"nome": "Borgo Sant'Alvise", "pos": [765, 350], "raggio": 46},
+    {"nome": "Montelupara", "pos": [872, 165], "raggio": 30}, {"nome": "Ponte Ranieri", "pos": [722, 632], "raggio": 50},
+    {"nome": "Castelfosco", "pos": [252, 655], "raggio": 42}, {"nome": "Rocca Ventosa", "pos": [186, 178], "raggio": 28}
+  ],
+  "fiume": [[1000, 90], [930, 230], [850, 330], [842, 470], [770, 560], [690, 690], [560, 700], [430, 690], [330, 740], [200, 800]],
+  "ospedali": [
+    {"nome": "Osp. San Luca (DEA II, stroke unit, emodinamica)", "sigla": "H SAN LUCA", "nodo": "sanluca"},
+    {"nome": "Osp. di Ponte Ranieri (PS)", "sigla": "H PONTE R.", "nodo": "ponte"}
+  ],
+  "mezzi": [
+    {"id": "ALFA 1", "tipo": "MSA", "nodo": "sanluca"}, {"id": "ALFA 2", "tipo": "MSA", "nodo": "ponte"},
+    {"id": "MIKE 1", "tipo": "AUTO", "nodo": "nord"}, {"id": "INDIA 1", "tipo": "MSI", "nodo": "borgo"},
+    {"id": "BRAVO 1", "tipo": "MSB", "nodo": "stazione"}, {"id": "BRAVO 2", "tipo": "MSB", "nodo": "ovest"},
+    {"id": "BRAVO 3", "tipo": "MSB", "nodo": "castelfosco"}, {"id": "BRAVO 4", "tipo": "MSB", "nodo": "c1"},
+    {"id": "ELI 1", "tipo": "ELI", "nodo": "sanluca"}
+  ],
+  "tipi_mezzo": {
+    "MSB": {"nome": "Ambulanza di base", "sigla": "MSB", "equip": "autista e soccorritori"},
+    "MSI": {"nome": "Ambulanza infermieristica", "sigla": "MSI", "equip": "con infermiere"},
+    "MSA": {"nome": "Ambulanza medicalizzata", "sigla": "MSA", "equip": "con medico e infermiere"},
+    "AUTO": {"nome": "Automedica", "sigla": "AUTOM.", "equip": "medico e infermiere, non trasporta"},
+    "ELI": {"nome": "Elisoccorso", "sigla": "ELI", "equip": "équipe avanzata, solo elisuperfici notturne"}
+  }
+}

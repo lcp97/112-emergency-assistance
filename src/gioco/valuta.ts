@@ -1,0 +1,73 @@
+import type { Caso, Chiamata, Codice, Esito, Mezzo, TipoMezzo, VoceEsito } from './tipi.ts';
+
+const ORDINE: Codice[] = ['bianco', 'verde', 'giallo', 'rosso'];
+const quota = (chi: string[], c: Chiamata) => (chi.length ? chi.filter((f) => f in c.flag).length / chi.length : 1);
+const stretto = (x: number) => Math.max(0, Math.min(1, x));
+
+/** Confronta quello che è stato fatto con la soluzione del caso: 100 punti e un livello di esito. */
+export function valuta(caso: Caso, c: Chiamata, flotta: Mezzo[]): Esito {
+  const s = caso.soluzione, voci: VoceEsito[] = [];
+  const voce = (nome: string, frazione: number, max: number, nota = '') => voci.push({ nome, punti: Math.round(stretto(frazione) * max), max, nota });
+  const errori = [...new Set(c.errori.filter(Boolean))];
+  const risposto = c.tRisposta > 0;
+  const penale = Math.min(0.6, c.errori.length * 0.3);
+  let tetto = 100;
+
+  if (!risposto) {
+    voci.push({ nome: 'Risposta', punti: 0, max: 100, nota: 'Nessuno ha risposto e nessuno ha richiamato.' });
+  } else if (caso.genere === 'impropria') {
+    voce('Domande e tatto', quota(s.chiave, c) - penale, 50, quota(s.chiave, c) < 1 ? 'Mancano una verifica o un\'indicazione utile.' : '');
+    voce('Classificazione', c.scheda.tipo === s.tipo ? 1 : 0, 25, c.scheda.tipo === s.tipo ? '' : 'La scheda andava classificata «Non emergenza».');
+    const sprechi = c.mezzi.length + c.enti.length + (c.trasferita ? 1 : 0);
+    voce('Risorse', sprechi ? 0 : 1, 25, sprechi ? 'Mezzi o centrali impegnati per una chiamata senza emergenza.' : '');
+  } else if (caso.genere === 'ente') {
+    voce('Ascolto e domande', quota(s.chiave, c) - penale, 45);
+    const giusto = c.trasferita === s.ente || (s.ente !== undefined && c.enti.includes(s.ente));
+    voce('Centrale competente', giusto ? 1 : 0, 35, giusto ? '' : 'Andavano allertate le forze dell\'ordine.');
+    voce('Posizione', c.scheda.indirizzo !== null ? 1 : 0, 10, c.scheda.indirizzo !== null ? '' : 'La posizione non è stata inserita nella scheda.');
+    voce('Classificazione', c.scheda.tipo === s.tipo ? 1 : 0, 10);
+    if (!giusto) tetto = 35;
+  } else {
+    const okPos = c.scheda.indirizzo !== null && !c.indirizzoSbagliato;
+    const precisa = okPos && (c.scheda.indirizzo as number) >= 0;
+    voce('Localizzazione', okPos ? (precisa || caso.raggio <= 30 ? 1 : 0.7) : 0, 15,
+      c.indirizzoSbagliato ? 'I mezzi sono andati all\'indirizzo sbagliato.' : okPos ? '' : 'Nessuna posizione valida.');
+    const cod = c.scheda.codice, atteso = ORDINE.reduce((a, k) => ((s.codici?.[k] ?? 0) > (s.codici?.[a] ?? 0) ? k : a), 'verde' as Codice);
+    const sopra = cod !== '' && ORDINE.indexOf(cod) > ORDINE.indexOf(atteso);
+    voce('Codice', cod ? s.codici?.[cod] ?? (sopra ? 0.5 : 0) : 0, 10, !cod ? 'Codice mai assegnato.' : (s.codici?.[cod] ?? 0) === 1 ? '' : `Codice atteso: ${atteso}.`);
+
+    // Mezzi: ogni requisito va coperto da un mezzo diverso; quelli in più oltre la tolleranza costano.
+    const tipi = c.mezzi.map((id) => flotta.find((m) => m.id === id)!.tipo);
+    const resto = [...tipi];
+    let coperti = 0;
+    for (const r of [...(s.mezzi ?? [])].sort((a, b) => a.length - b.length)) {
+      const k = resto.findIndex((t) => r.includes(t as TipoMezzo));
+      if (k >= 0) { coperti++; resto.splice(k, 1); }
+    }
+    const inPiu = Math.max(0, resto.length - (s.extra ?? 0));
+    const enti = s.enti ?? [], entiOk = enti.filter((e) => c.enti.includes(e) || c.trasferita === e).length;
+    const parti = (s.mezzi?.length ?? 0) + enti.length;
+    voce('Mezzi ed enti', (coperti + entiOk) / parti - inPiu * 0.25, 20,
+      !tipi.length ? 'Nessun mezzo inviato.' : coperti < (s.mezzi?.length ?? 0) ? 'Mancava un mezzo adatto alla gravità.'
+        : entiOk < enti.length ? 'Mancavano vigili del fuoco o forze dell\'ordine.' : inPiu ? 'Troppi mezzi: il territorio resta scoperto.' : '');
+
+    const [bene, tardi] = s.tempi!;
+    const min = c.tArrivo ? (c.tArrivo - c.tSquillo) / 60 : Infinity;
+    voce('Tempi', c.tArrivo ? 1 - (min - bene) / (tardi - bene) : 0, 20, !c.tArrivo ? 'Nessun soccorso è arrivato.' : min > bene ? `Obiettivo: ${bene} minuti.` : '');
+    voce('Istruzioni al telefono', quota(s.ipa ?? [], c) - penale, 20, quota(s.ipa ?? [], c) < 1 ? 'Istruzioni incomplete.' : '');
+    voce('Domande', quota(s.chiave, c), 10, quota(s.chiave, c) < 1 ? 'Alcune domande importanti non sono state fatte.' : '');
+    const campi = [c.scheda.tipo === s.tipo, c.scheda.coscienza === s.coscienza, c.scheda.respiro === s.respiro];
+    voce('Scheda', campi.filter(Boolean).length / 3, 5, campi.every(Boolean) ? '' : 'Tipo, coscienza o respiro non corretti.');
+
+    if (!c.tArrivo) tetto = 25;
+    else if (min > tardi) tetto = 55;
+    if (!(s.vitali ?? []).every((f) => f in c.flag)) tetto = Math.min(tetto, min <= bene ? 55 : 35);
+    if (coperti === 0) tetto = Math.min(tetto, 50);
+  }
+  const punti = Math.min(tetto, voci.reduce((a, v) => a + v.punti, 0));
+  const livello = punti >= 72 ? 'bene' : punti >= 42 ? 'parziale' : 'male';
+  return {
+    punti, livello, testo: caso.esiti[livello], voci, errori,
+    risposta: risposto ? c.tRisposta - c.tSquillo : null, invio: c.tInvio ? c.tInvio - c.tSquillo : null, arrivo: c.tArrivo ? c.tArrivo - c.tSquillo : null,
+  };
+}
