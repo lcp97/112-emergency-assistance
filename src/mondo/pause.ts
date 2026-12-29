@@ -28,8 +28,8 @@ const SCENE: Record<string, (a: Attrezzi) => Passo[]> = {
       { tocco: 'Premi il pulsante' },
       { sec: 4.6, inizio: () => { audio.suona('clic'); audio.suona('macchina'); }, durante: (k) => {
         muovi('caffe_Led', k, (o, q) => { o.visible = q >= 1 || Math.floor(q * 14) % 2 === 0; });
-        muovi('caffe_Liquido', k, (o, q) => { o.visible = q > 0.16; o.scale.setScalar(0.72 + 0.28 * fra(q, 0.16, 0.95)); o.position.y += (fra(q, 0.16, 0.95) - 1) * 0.026; });
-        muovi('caffe_Getto', k, (o, q) => { o.visible = q > 0.14 && q < 0.96; o.scale.x = o.scale.z = 0.85 + 0.15 * Math.sin(q * 160); });
+        muovi('caffe_Liquido', k, (o, q) => { o.visible = q > 0.16; o.scale.multiplyScalar(0.72 + 0.28 * fra(q, 0.16, 0.95)); o.position.y += (fra(q, 0.16, 0.95) - 1) * 0.026; });
+        muovi('caffe_Getto', k, (o, q) => { o.visible = q > 0.14 && q < 0.96; { const s = 0.85 + 0.15 * Math.sin(q * 160); o.scale.x *= s; o.scale.z *= s; } });
       } },
       { tocco: 'Bevi il caffè' },
       { sec: 2.6, inizio: () => { setTimeout(() => audio.suona('sorso'), 950); setTimeout(() => audio.suona('sorso'), 1650); }, durante: (k) => {
