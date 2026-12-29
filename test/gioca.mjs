@@ -75,6 +75,28 @@ await premi('[data-a=indietro]'); await pausa(700); await foto('06-sala-squilla'
 const sbagli = !!process.env.ERRORI, corretti = new Set();
 const mezzo = async (id) => { const x = `.mezzo[data-v="${id}"]`; if (!(await f.locator(x).filter({ visible: true }).count())) await premi('[data-a=tutti-mezzi]'); await premi(x); };
 const rispondi = async (id) => { if (!(await f.locator(`[data-a=scelta][data-v="${id}"]`).filter({ visible: true }).count())) await premi('[data-a=tel]').catch(() => {}); await premi(`[data-a=scelta][data-v="${id}"]`); };
+/** Quando il telefono tace e una barra sale: ci si alza davvero, con i pulsanti, e si torna al posto. Vero se qualcosa è successo. */
+const pause = { caffe: 0, bagno: 0 };
+const inPausa = async () => {
+  const q = await f.evaluate(() => { const g = window.__112, b = g.turno.bisogni; return { dorme: b.dorme > 0, posto: g.I.posto, cosa: b.livello('vescica') > 0.6 ? 'bagno' : b.livello('sonno') > 0.55 ? 'caffe' : '' }; });
+  if (q.dorme) { problemi.push('addormentato nonostante le pause'); await velocita(12); await pausa(300); return true; }
+  if (!q.cosa) return false;
+  await velocita(1);
+  if (q.posto !== 'sala') await premi('[data-a=indietro]').catch(() => {});
+  await f.waitForFunction(() => { const g = window.__112; return g.turno.con('squilla').length || (g.I.posto === 'sala' && g.scena.regia.vista === 'libera'); }, null, { timeout: 5000 });
+  if ((await stato()).coda.length) return true;
+  const eraA = await f.evaluate((c) => window.__112.turno.bisogni.livello(c === 'bagno' ? 'vescica' : 'sonno'), q.cosa);
+  await premi(`[data-a=pausa][data-v=${q.cosa}]`);
+  await pausa(200);
+  for (let i = 0; i < 160; i++) {
+    const w = await f.evaluate(() => ({ p: !!window.__112.I.pause.pausa, q: window.__112.turno.con('squilla').length }));
+    if (!w.p) { if (await f.evaluate((c) => window.__112.turno.bisogni.livello(c === 'bagno' ? 'vescica' : 'sonno'), q.cosa) >= eraA) problemi.push(`${q.cosa}: nessun effetto`); else pause[q.cosa]++; break; }
+    if (w.q) break; // squilla: si risponde da dove si è
+    if (await f.locator('[data-a=pausa-fai]').filter({ visible: true }).count()) { await scatta(`21-${q.cosa}`); await premi('[data-a=pausa-fai]').catch(() => {}); }
+    await pausa(150);
+  }
+  return true;
+};
 let fatte = new Set(), scatti = new Set(), giri = 0;
 const scatta = async (n) => { if (!scatti.has(n)) { scatti.add(n); await foto(n); await misura(n); } };
 while (giri++ < 20000 && Date.now() - t0 < 400000) {
@@ -83,7 +105,7 @@ while (giri++ < 20000 && Date.now() - t0 < 400000) {
   if (process.env.TRACCIA) console.log(giri, Math.round((Date.now() - t0) / 1000), Math.round(q.ora), q.attiva?.id, q.parla.toFixed(1), q.coda.map((x) => x.id + ':' + x.stato).join(), q.scelte.length);
   if (!q.attiva) {
     const c = q.coda.find((x) => x.stato === 'squilla') ?? q.coda.find((x) => x.stato === 'attesa') ?? q.coda[0];
-    if (!c) { await velocita(12); await pausa(80); continue; }
+    if (!c) { if (await inPausa()) continue; await velocita(12); await pausa(80); continue; }
     await velocita(1);
     await premi(`.linea[data-v="${c.linea}"]`).catch(() => {}); await pausa(250);
     fatte.add(c.id);
@@ -134,6 +156,8 @@ console.log(`\n== ${nome}${telaio ? ' in iframe sandbox' : ''}: ${Math.round((Da
 console.log(es.map((x) => x.join(' ')).join(', '));
 if (sbagli) { for (const x of ['indirizzo', 'trasporto', 'chiudi', 'richiama']) if (!corretti.has(x)) problemi.push('errore voluto non provato: ' + x); if (es.find((x) => x[0] === 'caduta')[1] >= 100) problemi.push('l\'indirizzo sbagliato non è costato nulla'); } else if (es.some((x) => x[2] !== 'bene')) problemi.push('casi non finiti bene');
 if (fatte.size !== 15) problemi.push(`risposte ${fatte.size}/15`);
+if (!pause.caffe || !pause.bagno) problemi.push(`pause fatte: ${JSON.stringify(pause)}`);
+console.log('pause:', JSON.stringify(pause));
 if (fuori.length) problemi.push('richieste esterne: ' + fuori);
 console.log('problemi:', [...new Set(problemi)].join('\n  ') || 'nessuno'); console.log('console:', [...new Set(errori)].join('\n  ') || 'pulita');
 await b.close(); s.chiudi();

@@ -46,7 +46,7 @@ POSTAZIONI = [
 ]
 LUOGHI = {
     "caffe": {"occhi": [-3.70, 1.58, 3.35], "guarda": [-3.70, 1.05, 4.25], "via": [[-1.00, 1.45, 2.95], [-2.10, 1.58, 3.20]]},
-    "bagno": {"occhi": [4.30, 1.58, 6.10], "guarda": [4.30, 1.25, 7.00],
+    "bagno": {"occhi": [4.30, 1.58, 6.10], "guarda": [4.30, 1.06, 7.00],
               "via": [[-0.20, 1.45, 3.05], [1.00, 1.58, 3.45], [2.80, 1.58, 3.60], [3.58, 1.58, 4.10], [3.62, 1.58, 5.15]]},
 }
 gruppi = {"L": [], "V": []}
@@ -152,8 +152,8 @@ for nome in ("Appendiabiti", "Erogatore"):  # forme morbide: luce sui vertici
         gruppi["V"].append(o)
         o["gruppo"] = "V"
 metti(A.caffe, nome="caffe", gruppo="L", unico=True, dens=0.45)
-metti(A.bagno, nome="bagno", gruppo="L", unico=True, dens=0.34)
-metti(A.porta_bagno, nome="bagno", unico=True, fitto=0.16)
+metti(A.bagno, nome="bagno", gruppo="L", unico=True, dens=0.34, fitto_ruoli=0.03)
+metti(A.porta_bagno, nome="bagno", unico=True, fitto=0.06)
 S = SCR
 su = lambda x, y, z=0.74: (S.x + x, S.y + y, z)  # noqa: E731  coordinate sul piano del giocatore
 
@@ -279,7 +279,7 @@ for y in (0.4, 1.8, 3.2):
     luce("AREA", "corridoio", (A.X + 1.0, y, 2.67), (0, 0, -1), (1.0, 0.87, 0.70), 26, (0.55, 1.1))
 luce("AREA", "uscita", (A.X - 0.075, sum(A.PORTA) / 2, 2.52), (-1, 0, -0.25), (0.05, 1.0, 0.35), 1.7, (0.36, 0.14))
 a, b = A.CAFFE
-luce("AREA", "caffe", ((a + b) / 2, -A.Y + 0.30, 1.49), (0, -0.12, -1), CALDO, 15, (b - a - 0.1, 0.03))
+luce("AREA", "caffe", ((a + b) / 2, -A.Y + 0.30, 1.49), (0, -0.12, -1), CALDO, 8, (b - a - 0.1, 0.03))
 luce("AREA", "neon", (3.75, -5.75, 2.50), (0, 0, -1), (0.88, 0.97, 1.0), 9, (1.15, 0.05))
 luce("AREA", "specchio", (4.30, -7.0, 2.03), (0, 0.6, -1), (0.90, 0.97, 1.0), 4, (0.86, 0.03))
 for y in A.FINESTRE:  # cielo coperto e lampioni della strada

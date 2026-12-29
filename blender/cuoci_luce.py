@@ -98,8 +98,8 @@ for m in OL.data.materials:
     n.image = img
     m.node_tree.nodes.active = n
 bk.target, bk.margin, bk.margin_type = "IMAGE_TEXTURES", 0, "EXTEND"
-MIE = [o for n, (g, o, r) in oggetti.items() if n.startswith("cuffie_")]
-for o in MIE:  # le cuffie si portano in testa: niente ombra sul piano
+MIE = [o for n, (g, o, r) in oggetti.items() if n.startswith("cuffie_") or n in ("caffe_Cialda", "caffe_Getto", "bagno_Acqua")]
+for o in MIE:  # cose che si spostano o spariscono: niente ombra fissa
     o.hide_render = True
 bpy.ops.object.bake(type="DIFFUSE")
 for o in MIE:

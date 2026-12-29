@@ -427,7 +427,9 @@ export class Scena {
 
   ridimensiona(forza = false) {
     const w = Math.max(1, this.contenitore.clientWidth), h = Math.max(1, this.contenitore.clientHeight);
-    const r = Math.min(window.devicePixelRatio || 1, this.qualita === 'alta' ? 2 : 1.5) * this.scalaRis;
+    // In alta un tetto ai pixel: gli schermi fitti ne chiederebbero quasi sei milioni, senza differenze visibili.
+    const tetto = this.qualita === 'alta' ? Math.min(2, Math.sqrt(2.4e6 / (w * h))) : 1.5;
+    const r = Math.min(window.devicePixelRatio || 1, tetto) * this.scalaRis;
     if (!forza && w === this.ultimo.w && h === this.ultimo.h && r === this.ultimo.r) return;
     this.ultimo = { w, h, r };
     this.renderer.setPixelRatio(r);
