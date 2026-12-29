@@ -1,6 +1,6 @@
 {
 "rovere": { "c": "#e6d6c4", "r": 0.62, "tex": "rovere", "mappe": "col nor", "scala": 1.6, "nor": 0.4 },
-"piano": { "c": "#ffffff", "r": 1, "tex": "piano", "mappe": "col nor ruv", "scala": 1.0, "nor": 0.12, "riflessi": 1.0, "medio": "#2e3032" },
+"piano": { "c": "#ffffff", "r": 1, "tex": "piano", "mappe": "col nor ruv", "scala": 1.0, "nor": 0.12, "riflessi": 1.0, "medio": "#58544f" },
 "intonaco": { "c": "#cfcdc4", "r": 0.88, "tex": "intonaco", "mappe": "col nor", "scala": 0.55, "nor": 0.16, "riflessi": 0.5 },
 "vernice": { "c": "#24505a", "r": 0.62, "tex": "intonaco", "mappe": "col nor", "scala": 0.55, "nor": 0.16, "riflessi": 0.7 },
 "moquette": { "c": "#5a626c", "r": 1, "tex": "moquette", "mappe": "col nor", "scala": 1, "nor": 1, "riflessi": 0.12, "medio": "#2c3036" },

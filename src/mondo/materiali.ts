@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import TABELLA from './materiali.json';
+import type { Postazione } from './colleghi.ts';
 
 /**
  * Luce precalcolata. Le superfici grandi leggono l'irradianza da una lightmap (UV1), gli oggetti minuti dal colore dei vertici:
@@ -37,9 +38,8 @@ export interface Luci { scalaLuce: number; scalaVertici: number; scalaAmbiente: 
   stanza: { min: number[]; max: number[] }; centralino: { gradi: number; inclinazione: number };
   portatile: number[]; gradiPortatile: number; legende: string[]; celle: number;
   schermi: Record<string, { c: number[]; n: number[]; w: number; h: number }>;
-  /** Posti dei colleghi: punto della seduta, rotazione attorno a Y in gradi, luce all'altezza della testa (per THREE.LightProbe, 9 x RGB). */
-  postazioni: { nome: string; posa: string; pos: number[]; gradi: number; sonda: number[] }[];
-  luoghi: Record<string, { occhi: number[]; guarda: number[]; via: number[][]; porta?: { aperta: number } }> }
+  postazioni: Postazione[]; /** 1 o -1: il verso in cui la porta del bagno si apre verso l'interno. */ versoPorta?: number;
+  luoghi?: Record<string, { occhi: number[]; guarda: number[]; via: number[][] }> }
 
 export class Materiali {
   private cache = new Map<string, THREE.MeshStandardMaterial>();
@@ -134,9 +134,13 @@ export class Materiali {
     const k = (Math.PI * this.luci.scalaVertici).toFixed(4);
     m.onBeforeCompile = (s) => {
       if (vertici) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '')
-        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\nvec3 lv = vColor.rgb * vColor.rgb * vColor.rgb * ${k}; irradiance += lv * RILIEVO;`);
+        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\nvec3 lv = clamp( vColor.rgb, 0.0, 1.0 ); lv = lv * lv * lv * ${k}; irradiance += lv * RILIEVO;`);
+      const li = vertici ? 'lv' : 'lightMapIrradiance';
       s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>',
-        `#include <aomap_fragment>\nreflectedLight.indirectSpecular *= clamp(sqrt(dot(${vertici ? 'lv' : 'lightMapIrradiance'}, vec3(0.333))) * 1.9 + 0.05, 0.0, 1.15);`);
+        `#include <aomap_fragment>
+        reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 1.2 ) );
+        { vec3 pm = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+          if ( pm.z > ${(this.luci.stanza.max[2] + 0.05).toFixed(2)} || pm.x > ${(this.luci.stanza.max[0] + 0.05).toFixed(2)} ) { vec3 su = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ); reflectedLight.indirectSpecular = material.specularColor * ${li} * 0.32 * ( 0.75 + 0.75 * smoothstep( -0.3, 0.9, su.y ) ); } }\nreflectedLight.indirectSpecular *= clamp(sqrt(dot(${li}, vec3(0.333))) * 1.9 + 0.05, 0.0, 1.15);`);
       if (usura) {
         s.uniforms.usura = { value: usura };
         s.fragmentShader = 'uniform sampler2D usura;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>

@@ -41,18 +41,18 @@ OCCHI = Vector((-0.9, -2.42, 1.27))
 GRADI_PORTATILE = -48
 # colleghi, in coordinate del gioco (x, y, z) = (x, z, -y) di Blender
 POSTAZIONI = [
-    {"nome": "sinistra", "posa": "seduta", "pos": [-3.6, 0, -0.9], "gradi": -60}, {"nome": "destra", "posa": "seduta", "pos": [2.0, 0, -1.0], "gradi": 60},
-    {"nome": "profilo", "posa": "seduta", "pos": [3.3, 0, 1.3], "gradi": 0}, {"nome": "caposala", "posa": "in piedi", "pos": [-3.0, 0, -3.55], "gradi": -70},
+    {"nome": "sinistra", "posa": "seduto", "pos": [-3.6, 0, -0.9], "gradi": -60}, {"nome": "destra", "posa": "seduto", "pos": [2.0, 0, -1.0], "gradi": 60},
+    {"nome": "profilo", "posa": "seduto", "pos": [3.3, 0, 1.3], "gradi": 0}, {"nome": "caposala", "posa": "in piedi", "pos": [-3.0, 0, -3.55], "gradi": -70},
 ]
 LUOGHI = {
     "caffe": {"occhi": [-3.70, 1.58, 3.35], "guarda": [-3.70, 1.05, 4.25], "via": [[-1.00, 1.45, 2.95], [-2.10, 1.58, 3.20]]},
     "bagno": {"occhi": [4.30, 1.58, 6.10], "guarda": [4.30, 1.25, 7.00],
-              "via": [[-0.20, 1.45, 3.05], [1.00, 1.58, 3.45], [2.80, 1.58, 3.60], [3.58, 1.58, 4.10], [3.62, 1.58, 5.15]], "porta": {"aperta": 1.55}},
+              "via": [[-0.20, 1.45, 3.05], [1.00, 1.58, 3.45], [2.80, 1.58, 3.60], [3.58, 1.58, 4.10], [3.62, 1.58, 5.15]]},
 }
 gruppi = {"L": [], "V": []}
 interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno",
                "Cuffie", "Tazza", "Rgb", "Legende", "Bandiere", "Fischietto", "Barca", "Calendario", "Pagina",
-               "Macchina", "Leva", "Cialda", "Tazzina", "Liquido", "Porta", "Rubinetto"}
+               "Macchina", "Leva", "Cialda", "Tazzina", "Liquido", "Getto", "Porta", "Rubinetto", "Acqua"}
 SENZA_LUCE = {"Schermo", "Display", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno", "Rgb", "Legende", "Led"}
 
 
@@ -69,7 +69,7 @@ def infittisci(o, passo):
     bm.free()
 
 
-def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False, dens=0.35, fitto=0.0, cambia=None):
+def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False, dens=0.35, fitto=0.0, cambia=None, fitto_ruoli=0.0):
     """Costruisce un modello, lo sposta e lo registra in un gruppo di illuminazione. dens = nitidezza della lightmap."""
     prima = set(bpy.data.objects)
     f()
@@ -95,6 +95,8 @@ def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False, dens=0.
         o["gioco"], o["dens"] = nome or "", dens
         g = "V" if o["ruolo"] else gruppo
         o["gruppo"] = g
+        if fitto_ruoli and g == "V" and base not in SENZA_LUCE:
+            infittisci(o, fitto_ruoli)
         gruppi[g].append(o)
 
 
@@ -144,7 +146,7 @@ metti(A.corridoio, nome="corridoio", gruppo="L", unico=True, dens=0.20)
 metti(A.lavagna, gruppo="L", dens=0.45)
 for f, g in ((A.arredi, "L"),):
     metti(f, gruppo=g, dens=0.40)
-for nome in ("Appendiabiti", "Acqua"):  # forme morbide: luce sui vertici
+for nome in ("Appendiabiti", "Erogatore"):  # forme morbide: luce sui vertici
     for o in [o for o in gruppi["L"] if o.name.split(".")[0] == nome]:
         gruppi["L"].remove(o)
         gruppi["V"].append(o)
@@ -156,11 +158,11 @@ S = SCR
 su = lambda x, y, z=0.74: (S.x + x, S.y + y, z)  # noqa: E731  coordinate sul piano del giocatore
 
 metti(P.scrivania, S, gruppo="L", dens=0.85)
-metti(lambda: P.monitor(0, (0.06, 0.19)), su(0, 0.20), 0, "scheda", unico=True, fitto=0.12)
-metti(lambda: P.monitor(24, (0.07, 0.27)), su(-0.645, 0.10), 24, "mappa", unico=True, fitto=0.12)
-metti(lambda: P.monitor(-24, (-0.02, 0.27)), su(0.645, 0.10), -24, "protocolli", unico=True, fitto=0.12)
-metti(P.centralino, su(-0.52, -0.23), P.GRADI_CENTRALINO, "centralino", unico=True, fitto=0.06)
-metti(P.telefono, su(-0.93, -0.17), 32, "telefono", unico=True, fitto=0.05)
+metti(lambda: P.monitor(0, (0.06, 0.19)), su(0, 0.20), 0, "scheda", unico=True, gruppo="L", dens=0.7)
+metti(lambda: P.monitor(24, (0.07, 0.27)), su(-0.645, 0.10), 24, "mappa", unico=True, gruppo="L", dens=0.7)
+metti(lambda: P.monitor(-24, (-0.02, 0.27)), su(0.645, 0.10), -24, "protocolli", unico=True, gruppo="L", dens=0.7)
+metti(P.centralino, su(-0.52, -0.23), P.GRADI_CENTRALINO, "centralino", unico=True, gruppo="L", dens=1.3, fitto_ruoli=0.02)
+metti(P.telefono, su(-0.93, -0.17), 32, "telefono", unico=True, gruppo="L", dens=1.1)
 metti(P.tastiera, su(0.05, -0.24), 0)
 metti(P.mouse, su(0.42, -0.23), 0, fitto=0.05)
 metti(P.cavi, S)

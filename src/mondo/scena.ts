@@ -11,6 +11,7 @@ import { Esterno } from './esterno.ts';
 import { componiSala } from './sala.ts';
 import { Regia } from './camera.ts';
 import { fasciaTazza, paginaCalendario } from './vela.ts';
+import { Colleghi } from './colleghi.ts';
 import { LAYER_PROTAGONISTA, Protagonista } from './persona.ts';
 
 /** Superfici che fanno luce: colore e intensità. */
@@ -20,7 +21,7 @@ export type Qualita = 'alta' | 'leggera';
 export const NOMI_SCHERMI = ['scheda', 'mappa', 'protocolli', 'portatile', 'videowall', 'centralino', 'telefono'] as const;
 export type NomeSchermo = (typeof NOMI_SCHERMI)[number];
 export type Bersaglio = { tipo: 'schermo'; nome: NomeSchermo } | { tipo: 'linea'; n: number } | { tipo: 'tasto'; nome: string }
-  | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'barca' } | { tipo: 'calendario' };
+  | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'barca' } | { tipo: 'calendario' } | { tipo: 'pausa'; id: string };
 
 /** Ultimo passaggio in alta qualità: grana leggera (toglie anche le bande nei toni scuri) e bordi appena più scuri. */
 const PELLICOLA = {
@@ -29,6 +30,7 @@ const PELLICOLA = {
   fragmentShader: `uniform sampler2D tDiffuse; uniform float t; varying vec2 u;
     float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main(){ vec3 c = texture2D(tDiffuse, u).rgb; vec2 d = u - 0.5; float l = dot(c, vec3(0.3, 0.59, 0.11));
+      c = mix(vec3(l), c, 1.10); c = mix(c, c * c * (3.0 - 2.0 * c), 0.20);
       c *= 1.0 - 0.42 * smoothstep(0.18, 0.62, dot(d, d) * 1.25);
       c += (h(gl_FragCoord.xy + fract(t) * 917.0) - 0.5) * mix(0.022, 0.008, l); gl_FragColor = vec4(c, 1.0); }`,
 };
@@ -39,6 +41,7 @@ export class Scena {
   regia!: Regia;
   persona!: Protagonista;
   esterno!: Esterno;
+  colleghi = new Colleghi();
   private rgb!: Rgb;
   schermi = new Map<NomeSchermo, THREE.CanvasTexture>();
   private nodi = new Map<string, THREE.Object3D>();
@@ -52,6 +55,9 @@ export class Scena {
   private paralume: THREE.MeshStandardMaterial | null = null;
   private tasti = new Map<string, THREE.MeshStandardMaterial>();
   accesa = true;
+  /** Come sta il protagonista: 1 = testa sul tavolo; 1 = gambe che ballano. */
+  stanco = 0;
+  fretta = 0;
   perso = false;
   qualita: Qualita;
   private raggio = new THREE.Raycaster();
@@ -64,7 +70,7 @@ export class Scena {
     this.qualita = qualita;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
     this.renderer.toneMapping = THREE.AgXToneMapping;
-    this.renderer.toneMappingExposure = 1.65;
+    this.renderer.toneMappingExposure = 1.85;
     this.renderer.domElement.setAttribute('aria-label', 'Sala operativa');
     contenitore.appendChild(this.renderer.domElement);
     const c = this.renderer.domElement;
@@ -90,7 +96,7 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 2.5e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6 };
+    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 2.5e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6, 'mondo/colleghi.glb': 6.7e6 };
     const fatti = new Map<string, number>();
     const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
@@ -128,7 +134,7 @@ export class Scena {
 
     this.luci = JSON.parse(new TextDecoder().decode(await scarica('mondo/luci.json')));
     const aniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualita === 'alta' ? 8 : 4);
-    const [sala, luce, pano, notte, giorno] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture(this.qualita === 'alta' ? 'mondo/luce.webp' : 'mondo/luce_leggera.webp'), texture('mondo/ambiente.webp'), texture('mondo/paese_notte.webp'), texture('mondo/paese_alba.webp')]);
+    const [sala, luce, pano, notte, giorno, gente] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture(this.qualita === 'alta' ? 'mondo/luce.webp' : 'mondo/luce_leggera.webp'), texture('mondo/ambiente.webp'), texture('mondo/paese_notte.webp'), texture('mondo/paese_alba.webp'), scarica('mondo/colleghi.glb')]);
     pano.colorSpace = THREE.SRGBColorSpace;
     luce.channel = 1;
     luce.flipY = false;
@@ -204,6 +210,8 @@ export class Scena {
     this.persona = new Protagonista(this.luci.sedia, this.luci.occhi);
     this.scena.add(this.persona.gruppo);
     this.regia = new Regia(this.persona.occhi);
+    await this.colleghi.carica(gente, this.luci.postazioni, aniso);
+    this.scena.add(this.colleghi.gruppo);
 
     // Uniche luci in tempo reale: lampada da tavolo (ombra calcolata una volta) e bagliore del centralino.
     const lp = new THREE.Vector3();
@@ -280,6 +288,8 @@ export class Scena {
     agg('fischietto_Fischietto', { tipo: 'fischietto' }, 0.03);
     agg('barca_Barca', { tipo: 'barca' }, 0.1);
     agg('calendario_Pagina', { tipo: 'calendario' }, 0.05);
+    agg('caffe_Macchina', { tipo: 'pausa', id: 'caffe' }, 0.18);
+    agg('bagno_Porta', { tipo: 'pausa', id: 'bagno' }, 0.05);
   }
 
   /** Cosa c'è sotto un punto dello schermo (coordinate CSS). */
@@ -323,6 +333,37 @@ export class Scena {
     this.ritorno = setTimeout(() => this.lontano(), 9000);
   }
   lontano() { clearTimeout(this.ritorno); if (this.vicino) { this.vicino = false; this.regia.torna(); } }
+
+  /** Dopo un incidente: ti volti verso i colleghi, e loro verso di te. */
+  scandalo() { this.colleghi.scandalo(); const c = this.colleghi.centro(); if (c) this.regia.verso(c); }
+
+  // ---- pause: oggetti che si muovono e tornano al loro posto
+  nodo(n: string) { return this.nodi.get(n) ?? null; }
+  private case = new Map<THREE.Object3D, { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3; v: boolean }>();
+  private aCasa(o: THREE.Object3D) {
+    let c = this.case.get(o);
+    if (!c) this.case.set(o, c = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone(), v: o.visible });
+    return c;
+  }
+  casa(o: THREE.Object3D) { return this.aCasa(o).p; }
+  /** Applica `come` partendo sempre dalla posizione di riposo. */
+  muovi(n: string, k: number, come: (o: THREE.Object3D, k: number) => void) {
+    const o = this.nodi.get(n);
+    if (!o) return;
+    const c = this.aCasa(o);
+    o.position.copy(c.p); o.quaternion.copy(c.q); o.scale.copy(c.s); o.visible = c.v;
+    come(o, k);
+    o.updateMatrix();
+  }
+  rimetti() { for (const n of this.nodi.keys()) if (this.case.has(this.nodi.get(n)!)) this.muovi(n, 0, () => {}); }
+  scatola(n: string) { const o = this.nodi.get(n); return o ? new THREE.Box3().setFromObject(o) : new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); }
+  luogo(n: string) {
+    const l = this.luci.luoghi?.[n], v = (a: number[]) => new THREE.Vector3().fromArray(a);
+    return l ? { occhi: v(l.occhi), guarda: v(l.guarda), via: l.via.map(v) } : null;
+  }
+  get versoPorta() { return this.luci.versoPorta ?? 1; }
+  /** 1 quando la telecamera è a un passo dall'oggetto, 0 da lontano. */
+  vicinanza(n: string) { const o = this.nodi.get(n); if (!o) return 0; const c = this.aCasa(o).p, q = this.regia.camera.position; return 1 - THREE.MathUtils.smoothstep(Math.hypot(c.x - q.x, c.z - q.z), 1.0, 1.7); }
 
   accendi(si: boolean) {
     this.accesa = si;
@@ -407,7 +448,9 @@ export class Scena {
     if (this.perso) return;
     this.ridimensiona();
     this.regia.applica(dt);
+    this.regia.corpo(this.stanco, this.fretta, t, dt);
     this.esterno.aggiorna(t, ore);
+    this.colleghi.aggiorna(dt, this.regia.camera.position);
     this.rgb.livello(!!this.composer);
     this.rgb.aggiorna(t);
     if (this.pellicola) this.pellicola.uniforms.t.value = t;

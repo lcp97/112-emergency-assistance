@@ -153,12 +153,12 @@ def srgb(x):
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - 0.055)
 
 
-for _ in range(2):  # puntini luminosi: un punto non può essere molto più chiaro dei vicini della stessa isola
+for _ in range(2):  # puntini luminosi: e buchi: un punto non può essere molto diverso dai vicini della stessa isola
     vicini = np.stack([np.where(np.roll(pieno, d, (0, 1)), np.roll(px.mean(2), d, (0, 1)), np.nan) for d in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1), (0, 2), (0, -2), (2, 0), (-2, 0))])
     vicini.sort(axis=0)  # i nan finiscono in fondo
     n = np.isfinite(vicini).sum(0)
     med = np.take_along_axis(vicini, np.maximum(n // 2 - (n % 2 == 0), 0)[None], 0)[0]
-    k = np.where((n > 2) & np.isfinite(med), np.minimum(1, (med * 1.25 + 0.0015) / np.maximum(px.mean(2), 1e-6)), 1)
+    k = np.where((n > 2) & np.isfinite(med), np.clip(1, (med * 0.8 - 0.0015) / np.maximum(px.mean(2), 1e-6), (med * 1.25 + 0.0015) / np.maximum(px.mean(2), 1e-6)), 1)
     px *= k[..., None].astype(np.float32)
     del vicini
 if CAMPIONI < 1500:
@@ -236,7 +236,7 @@ def armoniche(a):
 
 
 for c in POSTAZIONI:
-    c["sonda"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduta" else 1.62)), 256, 96))
+    c["sonda"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduto" else 1.62)), 256, 96))
 pa = panorama(OCCHI + Vector((0, 0.1, 0.15)), 2048, max(64, CAMPIONI))
 scala_a = float(np.percentile(pa.max(2), 99.7))
 salva_webp(srgb(pa / scala_a), "ambiente", 88)
@@ -289,6 +289,6 @@ json.dump({
     "portatile": gl(su(1.09, -0.17)), "gradiPortatile": GRADI_PORTATILE, "legende": G.LEGENDE, "celle": G.CELLE,
     "centralino": {"gradi": P.GRADI_CENTRALINO, "inclinazione": round(P.INCL_CENTRALINO, 4)},
     "schermi": {k: {"c": gl(v["c"]), "n": gl(v["n"]), "w": round(v["w"], 4), "h": round(v["h"], 4)} for k, v in schermi.items()},
-    "postazioni": POSTAZIONI, "luoghi": LUOGHI,
+    "postazioni": POSTAZIONI, "luoghi": LUOGHI, "versoPorta": 1,
 }, open(os.path.join(USCITA, "luci.json"), "w"), indent=1)
 print("FATTO in", round(time.time() - T0), "s", {f: os.path.getsize(os.path.join(USCITA, f)) // 1024 for f in sorted(os.listdir(USCITA)) if "." in f}, "KB; grezza", os.path.getsize(grezza) // 1024)

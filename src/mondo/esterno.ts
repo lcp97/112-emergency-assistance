@@ -61,17 +61,17 @@ export class Esterno {
         void main(){
           vec3 d = normalize(w - cameraPosition), n = vec3(1.0, 0.0, 0.0);
           vec2 p = w.zy;
-          vec3 a = gocce(p + 3.7, 62.0, 0.42, 0.0), b = gocce(p, 25.0, 0.34, 0.0), c = gocce(p + 9.1, 13.0, 0.20, 0.55);
+          vec3 a = gocce(p + 3.7, 85.0, 0.20, 0.0), b = gocce(p, 38.0, 0.13, 0.0), c = gocce(p + 9.1, 21.0, 0.10, 0.75);
           vec3 g = c.z > 0.4 ? c : b.z > 0.3 ? b : a * 0.8;
-          vec3 col = vec3(0.0); float al = 0.05;
+          vec3 col = vec3(0.0); float al = 0.04;
           if (g.z > 0.02) { col = fuori(normalize(d + vec3(0.0, g.y * 0.34, g.x * 0.34))) * (0.75 + 0.5 * max(0.0, g.y)) * 1.15; al = 0.92 * clamp(g.z, 0.0, 1.0); col *= al; }
-          else col = mix(vec3(0.010, 0.011, 0.014), vec3(0.05), alba) * 0.6; // velo di vapore
+          else col = mix(vec3(0.004, 0.005, 0.007), vec3(0.03), alba) * 0.6; // velo di vapore
           // la sala riflessa nel vetro
           vec3 r = reflect(d, n), pm = clamp(w, mi + 0.01, ma - 0.01), q = max((ma - pm) / r, (mi - pm) / r);
           r = normalize(pm + r * min(min(q.x, q.y), q.z) - occhi);
           vec2 e = vec2(atan(r.z, r.x) * 0.15915494 + 0.5, asin(clamp(r.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-          float fr = 0.055 + 0.75 * pow(1.0 - abs(d.x), 5.0);
-          col += texture2D(sala, e).rgb * forza * fr * (1.0 - 0.6 * g.z) * 1.6;
+          float fr = 0.035 + 0.7 * pow(1.0 - abs(d.x), 5.0);
+          col += texture2D(sala, e).rgb * forza * fr * (1.0 - 0.6 * g.z) * 0.9;
           gl_FragColor = vec4(col, al);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>

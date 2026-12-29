@@ -122,7 +122,7 @@ def piano():
     """Laminato scuro: grana fine, aloni e ditate nella ruvidità, qualche graffio."""
     L = 1024
     grana = rng.random((L, L)) * 0.5 + rumore(L, 256, 11) * 0.5
-    col = 60 + 16 * (grana - 0.5) + 8 * (rumore(L, 6, 12) - 0.5)
+    col = 84 + 18 * (grana - 0.5) + 8 * (rumore(L, 6, 12) - 0.5)
     dita = grigio(apri("impronte_ruv"))
     dita = np.clip((dita - np.percentile(dita, 5)) / (np.percentile(dita, 95) - np.percentile(dita, 5)), 0, 1)
     ruv = 0.46 + 0.10 * (grana - 0.5) - 0.13 * (1 - dita) * np.clip(rumore(L, 5, 13) * 2 - 0.6, 0, 1) + 0.05 * rumore(L, 9, 14)
@@ -137,7 +137,7 @@ def piano():
     for cx, cy in ((690, 300), (735, 345)):
         r = np.hypot(xx - cx, yy - cy)
         ruv -= 0.10 * np.exp(-((r - 34) / 2.2) ** 2) * (0.5 + 0.5 * rumore(L, 24, 15))
-    salva(np.repeat((col + gr * 22)[..., None], 3, 2) * np.array([1.0, 1.01, 1.04]), "piano_col", 80)
+    salva(np.repeat((col + gr * 22)[..., None], 3, 2) * np.array([1.05, 1.0, 0.95]), "piano_col", 80)
     salva(np.repeat((np.clip(ruv + gr * 0.2, 0.2, 0.9) * 255)[..., None], 3, 2), "piano_ruv", 74)
     salva(normali(grana, 0.55), "piano_nor", 66)
 
@@ -262,7 +262,7 @@ def fogli():
         x, y = 26 + (i // 11) * 190, 88 + (i % 11) * 43
         d.text((x, y), v[0], font=font("B612-Bold", 30), fill=(28, 84, 92))
         d.text((x + 40, y + 5), v, font=font("B612", 23 if len(v) < 10 else 20), fill=(50, 52, 56))
-    posa("alfabeto", im)
+    posa("alfabeto", im.resize((396, 560)))
     # blocco appunti con riga e scrittura
     im, d = foglio("blocco", 400, 560, (247, 243, 224))
     for y in range(84, 560, 34):
@@ -275,7 +275,7 @@ def fogli():
     for i in range(16):  # scarabocchi mentre si aspetta in linea
         a = i * 0.9
         d.arc([300 + 5 * math.cos(a), 478 + 5 * math.sin(a), 372 - i, 540 - i], 20 * i, 20 * i + 300, fill=(34, 48, 108), width=1)
-    posa("blocco", im)
+    posa("blocco", im.resize((394, 552)))
     # post-it
     for i, (c, t) in enumerate([((250, 226, 104), "Interno 4\n= IO"), ((250, 226, 104), "password:\nNO qui!"), ((246, 160, 178), "chiama\nmamma"), ((168, 218, 150), "turno\nsabato?"), ((150, 206, 232), "luce posto\n3 sfarfalla"), ((250, 226, 104), "respira\nanche tu")]):
         im, d = foglio("p", 190, 190, c)
@@ -334,6 +334,23 @@ def fogli():
     im, d = foglio("tirare", 220, 60, (232, 234, 234))
     d.text((34, 10), "TIRARE", font=font("B612-Bold", 36), fill=(44, 48, 52))
     posa("tirare", im)
+    # specchio del bagno: non riflette davvero, è appannato e macchiato di calcare
+    w, h = 380, 300
+    im, d = foglio("specchio", w, h, (150, 160, 162))
+    y = np.linspace(0, 1, h)[:, None, None]
+    a = np.array([176, 188, 190]) * (1 - y) ** 0.7 + np.array([104, 116, 118]) * y ** 0.8
+    a = np.repeat(a, w, 1) * (0.94 + 0.12 * np.asarray(Image.fromarray(rumore(512, 5, 41)).resize((w, h))))[..., None]
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    d.rectangle([150, 120, 236, 300], fill=(92, 106, 112))  # la porta alle spalle, sfocata
+    im = im.filter(ImageFilter.GaussianBlur(9))
+    d = ImageDraw.Draw(im, "RGBA")
+    for _ in range(260):
+        x, yy, q = caso.random() * w, h - abs(caso.gauss(0, 0.33)) * h, caso.uniform(0.4, 1.9)
+        d.ellipse([x - q, yy - q, x + q, yy + q * 1.3], fill=(225, 232, 230, 70))
+    for x, yy, l in ((92, 170, 30), (300, 90, 46), (246, 214, 24)):
+        d.line([(x, yy), (x + 2, yy + l)], fill=(214, 224, 224, 60), width=2)
+    posa("specchio", im.resize((253, 200)))
     # etichette e confezioni, tutte inventate
     im, d = foglio("fazzoletti", 420, 160, (92, 148, 168))
     for i in range(9):

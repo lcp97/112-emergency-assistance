@@ -388,7 +388,7 @@ def arredi():
         p.append(box("leva", (0.022, 0.018, 0.010), (sx + dx, sy + 0.190, 0.822), c, 0.003, 1))
     p.append(box("griglia", (0.17, 0.07, 0.010), (sx, sy + 0.165, 0.655), "metallo_nero", 0.002, 1))
     p.append(tornito("boccione", [(0, 0.965), (0.050, 0.970), (0.060, 1.000), (0.128, 1.045), (0.133, 1.060), (0.133, 1.120), (0.128, 1.130), (0.133, 1.140), (0.133, 1.215), (0.128, 1.225), (0.133, 1.235), (0.133, 1.310), (0.120, 1.330), (0, 1.335)], "acqua", (sx, sy, 0), 40))
-    unisci("Acqua", p)
+    unisci("Erogatore", p)
 
     # cestini, cassetta di pronto soccorso, cartelli
     p = []
@@ -537,8 +537,10 @@ def macchina(pos):
     _tazzina(t, (0, 0, 0), 0.5)
     o = unisci("Tazzina", t)
     o.location = M @ Vector((0, 0.070, 0.0530))
-    o = tornito("Liquido", [(0, 0.0335), (0.0215, 0.0335), (0.0262, 0.0340), (0.0266, 0.0335)], "caffe_crema", lati=32, angolo=80)
-    o.location = M @ Vector((0, 0.070, 0.0530))
+    o = tornito("Liquido", [(0, 0), (0.0215, 0), (0.0262, 0.0005), (0.0266, 0)], "caffe_crema", lati=32, angolo=80)
+    o.location = M @ Vector((0, 0.070, 0.0865))
+    o = cil("Getto", 0.0016, 0.050, (0, 0, 0), "caffe_crema", lati=12, smusso=0)
+    o.location = M @ Vector((0, 0.070, 0.1060))
     o = cil("Led", 0.0050, 0.0016, (0, 0, 0), "led", lati=18, smusso=0)
     o.location = M @ Vector((0, 0.066, 0.2590))
 
@@ -592,7 +594,8 @@ def bagno():
     p.append(cil("base", 0.022, 0.012, (sx, sy + 0.030, 0.846), "alluminio", lati=26))
     # specchio satinato da calcare e impronte, con cornice e luce sopra
     p.append(box("cornice", (0.98, 0.020, 0.78), (sx, sy + 0.011, 1.62), "metallo_nero", 0.004, 1))
-    p.append(parete("specchio", "y", sy + 0.0225, sx - 0.47, sx + 0.47, 1.25, 1.99, 1, "specchio"))
+    p.append(parete("specchio", "y", sy + 0.0225, sx - 0.47, sx + 0.47, 1.25, 1.99, 1, "gomma"))
+    p.append(carta("specchio", 0.94, 0.74, (sx, sy + 0.0232, 1.62), (math.pi / 2, 0, math.pi), materiale="carta_lucida"))
     # dispenser, asciugamani, cestino, scopino
     p.append(box("sapone", (0.095, 0.085, 0.19), (x1 - 0.045, sy + 0.30, 1.16), "plastica_chiara", 0.016, 3))
     p.append(box("spia", (0.004, 0.030, 0.07), (x1 - 0.094, sy + 0.30, 1.19), "acqua", 0))
@@ -606,6 +609,9 @@ def bagno():
     unisci("LuceBagno", [cil("neon", 0.013, 1.15, (sx - 0.55, -5.75, h - 0.075), "luce_neon", rot=(0, math.pi / 2, 0), lati=18, smusso=0), box("strip", (0.86, 0.030, 0.026), (sx, sy + 0.040, 2.045), "luce_neon", 0)])
     o = box("plaf", (1.26, 0.10, 0.045), (sx - 0.55, -5.75, h - 0.023), "plastica_chiara", 0.006, 1)
     o.name = "PlafBagno"
+    # filo d'acqua: il gioco lo mostra solo a rubinetto aperto
+    o = cil("Acqua", 0.0045, 0.212, (0, 0, 0), "acqua", r2=0.0060, lati=16, smusso=0)
+    o.location = (sx, sy + 0.170, 0.959)
     # leva del rubinetto
     c = Vector((sx + 0.018, sy + 0.030, 0.985))
     o = unisci("Rubinetto", [cil("mozzo", 0.011, 0.030, c, "alluminio", rot=(0, math.pi / 2, 0), lati=22), box("leva", (0.010, 0.013, 0.070), c + Vector((0.016, 0.012, 0.030)), "alluminio", 0.004, 2, rot=(-0.35, 0, 0))])

@@ -276,7 +276,7 @@ mondo = bpy.data.worlds.new("m")
 sc.world = mondo
 mondo.use_nodes = True
 fondo = next(n for n in mondo.node_tree.nodes if n.type == "BACKGROUND")
-for nome, cielo, nebbia, esp, notte in (("notte", (0.010, 0.014, 0.026), (0.021, 0.021, 0.029), 0.55, True), ("alba", (0.62, 0.60, 0.66), (0.50, 0.47, 0.50), -0.2, False)):
+for nome, cielo, nebbia, esp, notte in (("notte", (0.010, 0.014, 0.026), (0.011, 0.012, 0.018), 1.25, True), ("alba", (0.62, 0.60, 0.66), (0.50, 0.47, 0.50), -0.2, False)):
     fondo.inputs[0].default_value = (*cielo, 1)
     for e in NEBBIA.values():
         e.inputs[0].default_value = (*nebbia, 1)

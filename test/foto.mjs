@@ -19,7 +19,7 @@ await Promise.all((process.env.VISTE ?? 'pc,orizzontale,verticale').split(',').m
     await f.evaluate(async ([l, ap]) => {
       const s = window.__112.scena, r = s.regia, q = s.luci.luoghi, v = l === 'porta' ? { occhi: q.bagno.via[4], guarda: q.bagno.guarda } : q[l], c = r.camera.clone();
       c.position.fromArray(v.occhi); c.lookAt(...v.guarda);
-      const p = s.nodi.get('bagno_Porta'); p.rotation.y = ap ? q.bagno.porta.aperta : 0; p.updateMatrix();
+      const p = s.nodi.get('bagno_Porta'); p.rotation.y = ap ? s.versoPorta * 1.45 : 0; p.updateMatrix();
       r.vista = 'schermo'; r.a.p.copy(c.position); r.a.q.copy(c.quaternion); r.a.f = 56;
     }, [luogo, porta]);
     await p.waitForTimeout(700);

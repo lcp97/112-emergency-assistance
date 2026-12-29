@@ -1,4 +1,5 @@
 import type { Battuta, Caso, Chiamata, Citta, Codice, Ente, Mezzo, Punto, Stato } from './tipi.ts';
+import { Bisogni, type SegnaleBisogno } from './bisogni.ts';
 import { Strade } from './strade.ts';
 import { valoreCodice, valorePosizione, valuta } from './valuta.ts';
 
@@ -6,7 +7,7 @@ import { valoreCodice, valorePosizione, valuta } from './valuta.ts';
 export const DURATA = 8 * 3600;
 export const VERSIONE = 3;
 // Quanto corre l'orologio rispetto al tempo reale.
-export const RITMO = { libero: 40, chiamata: 3, persa: 10, accompagna: 12, decisione: 4 };
+export const RITMO = { libero: 40, chiamata: 3, persa: 10, accompagna: 12, decisione: 4, pausa: 14, sonno: 25 };
 // Velocità medie in unità da 100 m al secondo: 54 km/h con sirena, 43 senza, 220 in volo.
 const SIRENA = 0.15, NORMALE = 0.12, VOLO = 0.61, IN_CITTA = 0.55; // in città si va più piano
 const PARTENZA = 120, IN_MOTO = 30, ELICOTTERO = 300, SUL_POSTO = 900, IN_OSPEDALE = 600;
@@ -29,13 +30,14 @@ const hash = (s: string) => [...s].reduce((a, x) => (a * 31 + x.charCodeAt(0)) %
 
 export type Segnale =
   | { t: 'squilla'; id: string } | { t: 'battuta'; id: string; chi: 'op' | 'ch' | 'sis'; testo: string }
-  | { t: 'stato'; id: string } | { t: 'radio'; testo: string; tono: string } | { t: 'arrivo'; id: string } | { t: 'fine' };
+  | { t: 'stato'; id: string } | { t: 'radio'; testo: string; tono: string } | { t: 'arrivo'; id: string } | { t: 'fine' } | SegnaleBisogno;
 
 export class Turno {
   s: Stato;
   casi: Map<string, Caso>;
   strade: Strade;
   citta: Citta;
+  bisogni: Bisogni;
   ascolta: (e: Segnale) => void = () => {};
   /** Notte guidata: le telefonate partono a comando e l'orologio si può fermare. */
   guidata = false;
@@ -59,6 +61,8 @@ export class Turno {
         ...m, stato: 'libero', pos: [...citta.luoghi[m.nodo]] as Punto, via: [], fatto: 0, t: 0, vel: 0, evento: '',
       })),
     };
+    this.bisogni = new Bisogni(this.s.bisogni);
+    this.s.bisogni = this.bisogni.s;
   }
 
   // ---------------------------------------------------------------- letture
@@ -157,12 +161,14 @@ export class Turno {
 
   ritmo(): number {
     if (this.ritmoGuidato) return this.s.parla > 0 ? RITMO.chiamata : this.ritmoGuidato;
+    if (this.bisogni.dorme > 0) return RITMO.sonno; // chi dorme non sente: il telefono squilla e il tempo corre
     const c = this.attiva;
     if (c) {
       const finite = this.disponibili(c).every((b) => (b.p ?? 0) < 0);
       return finite && !this.aspetta(c) && this.s.parla <= 0 && this.con('squilla', 'attesa').length === 0 ? RITMO.accompagna : RITMO.chiamata;
     }
     if (this.con('squilla', 'attesa').length) return RITMO.chiamata;
+    if (this.bisogni.pausa) return RITMO.pausa;
     if (this.daDecidere().length) return RITMO.decisione;
     return this.con('persa').some((x) => !x.esito) ? RITMO.persa : RITMO.libero;
   }
@@ -372,6 +378,8 @@ export class Turno {
       }
     }
     for (const c of this.s.chiamate) this.concludi(c);
+    this.s.bisogni = this.bisogni.s;
+    if (!this.guidata) this.bisogni.avanza(passo, ora, !this.con('squilla', 'attiva', 'attesa').length, (x) => this.ascolta(x));
     if (!this.guidata && ora >= DURATA && this.s.chiamate.every((c) => c.esito)) {
       this.s.finito = true;
       this.ascolta({ t: 'fine' });

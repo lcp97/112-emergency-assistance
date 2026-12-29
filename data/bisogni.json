@@ -1,0 +1,30 @@
+{
+  "bisogni": [
+    {
+      "id": "sonno", "nome": "Sonno", "icona": "sonno", "pausa": "caffe", "pieno": "dorme",
+      "ore": 4.2, "partenza": 0.08, "notte": [{ "dalle": "02:00", "alle": "05:00", "per": 1.35 }],
+      "avviso": 0.6, "allarme": 0.86, "tregua": 420, "durata": 480, "dopo": 0.5,
+      "testi": {
+        "avviso": "Gli occhi si fanno pesanti. Un caffè aiuterebbe.",
+        "allarme": "Stai crollando: vai a farti un caffè.",
+        "pieno": ["Ti sei addormentato. Tocca per svegliarti."],
+        "fine": ["Ti svegli di colpo. Nessuno ha visto. Forse.", "Un collega ti ha tossito accanto. Sei di nuovo sveglio.", "Hai il segno della tastiera sulla guancia."]
+      }
+    },
+    {
+      "id": "vescica", "nome": "Vescica", "icona": "vescica", "pausa": "bagno", "pieno": "incidente",
+      "ore": 5, "partenza": 0.12,
+      "avviso": 0.62, "allarme": 0.88, "tregua": 420, "dopo": 0,
+      "testi": {
+        "avviso": "Ti scappa. Il bagno è in fondo alla sala.",
+        "allarme": "Adesso scappa davvero: corri in bagno.",
+        "pieno": ["Troppo tardi: te la sei fatta addosso. Il servizio non ne risente, la sedia sì.", "È successo di nuovo. I colleghi stanno facendo una colletta per la sedia.", "Terza volta. Hanno messo un cartello con il tuo nome."],
+        "colleghi": ["Una collega: «Ma sei serio? Il bagno è a dieci metri.»", "Il collega davanti apre la finestra. Senza dire niente.", "La caposala: «Lo scrivo nel rapporto o lo scrivi tu?»"]
+      }
+    }
+  ],
+  "pause": [
+    { "id": "caffe", "nome": "Caffè", "luogo": "caffe", "effetti": { "sonno": -0.72, "vescica": 0.16 }, "fatto": "Ristretto e bollente. Per un po' reggi." },
+    { "id": "bagno", "nome": "Bagno", "luogo": "bagno", "effetti": { "vescica": -1 }, "fatto": "Molto meglio. Mani lavate, si torna al telefono." }
+  ]
+}
