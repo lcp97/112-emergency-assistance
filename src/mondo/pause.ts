@@ -38,7 +38,7 @@ const SCENE: Record<string, (a: Attrezzi) => Passo[]> = {
         if (!t) return;
         mano.set(0.015, -0.085, -0.2).applyQuaternion(cam.quaternion).add(cam.position);
         const casa = scena.casa(t), delta = mano.clone().sub(casa).multiplyScalar(su);
-        for (const n of ['caffe_Tazzina', 'caffe_Liquido']) muovi(n, k, (o, q) => { o.position.add(delta); if (n === 'caffe_Tazzina') o.rotation.x += su * 0.5 * fra(q, 0.3, 0.45); else o.visible = q < 0.42; });
+        for (const n of ['caffe_Tazzina', 'caffe_Liquido']) muovi(n, k, (o, q) => { o.position.add(delta); if (n === 'caffe_Tazzina') o.rotation.x += su * 0.5 * fra(q, 0.3, 0.45); else o.visible = q < 0.3; });
       } },
       { sec: 0.5 },
     ];

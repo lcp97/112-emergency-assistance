@@ -139,7 +139,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 1099px) { #banco .telefonata { overflow-y: auto; overscroll-behavior: contain; } #banco .telefonata .testa { position: sticky; top: 0; z-index: 1; background: var(--fondo); } #banco .telefonata .voce, #banco .telefonata .scelte { flex: none; overflow: visible; max-height: none; } .storia { display: none; } .schede .lungo { display: none; } .linea b { display: none; } .linea.squilla b { display: inline; } }
 @media (max-height: 480px) {
   .barra { padding-top: calc(4px + var(--st)); padding-bottom: 4px; } .voce { padding: 8px 12px; font-size: 17px; min-height: 0; } .testa { padding: 4px 6px 4px 12px; } .scelta { min-height: 44px; padding: 1px 10px; line-height: 1.18; align-items: center; } #banco .scelte { gap: 4px; padding: 2px 8px 4px; } #banco .voce { padding: 3px 12px; font-size: 16px; line-height: 1.24; } #banco .testa .chi span:last-child { display: none; }
-  #hud .telefonata { max-height: 74vh; } .mappa { flex-basis: 45%; min-height: 110px; }
+  #hud .telefonata { max-height: 74vh; } #hud .scelte { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 2px 8px 6px; } #hud .avvisi { position: absolute; z-index: 2; top: calc(4px + var(--st)); left: calc(92px + var(--sl)); right: calc(312px + var(--sr)); padding: 0; align-items: flex-start; } #hud .avviso { max-width: 100%; padding: 4px 12px; line-height: 1.2; } #hud .avviso:not(:last-child) { display: none; } .mappa { flex-basis: 45%; min-height: 110px; }
   .colonna.conmappa { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); }
   .colonna.conmappa > .schede, .colonna.conmappa > .invio, .colonna.conmappa > .p-prot { grid-column: 1 / -1; } .colonna.conmappa > .p-prot { grid-row: 2 / 4; }
   .colonna.conmappa > .mappa { min-height: 0; } .colonna.conmappa > .mezzi { padding: 4px 6px; } .mezzo { grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 8px; row-gap: 0; padding: 5px 6px; } .mezzo .q { grid-row: 1 / 3; } .mezzo em { grid-row: 1 / 3; grid-column: 3; } .mezzo span { grid-column: 2; }
@@ -214,6 +214,7 @@ h1, h2, h3, p { margin: 0; }
 #menu .azioni { display: flex; flex-wrap: wrap; gap: 10px; } #menu .azioni .tasto { min-height: 52px; padding: 10px 22px; }
 .nota { color: #c3d0d5; }
 .progresso { height: 8px; background: #25363d; border-radius: 4px; overflow: hidden; } .progresso i { display: block; height: 100%; width: 0; background: var(--ambra); transition: width .15s; }
+@media (orientation: portrait) { #hud .telefonata { max-height: 76vh; } #hud:has(.telefonata:not([hidden])) .avviso:not(:last-child, .giallo, .rosso) { display: none; } }
 @media (max-height: 480px) { #menu h1 { font-size: 84px; } #menu > div { gap: 9px; } }
 #opzioni, #rapporto { background: rgba(8, 14, 17, .985); }
 .foglio { max-width: 760px; margin: 0 auto; }
