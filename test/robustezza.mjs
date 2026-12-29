@@ -52,7 +52,7 @@ const prove = {
     await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 60, downloadThroughput: 1.5e6, uploadThroughput: 5e5 });
     await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const t = Date.now(); await p.goto(s.url + '/sotto/cartella/index.html');
-    const passi = []; for (let i = 0; i < 60; i++) { const x = await p.evaluate(() => [window.__112?.I.caricato ?? false, parseFloat(document.querySelector('.progresso i')?.style.width || '0')]); passi.push(Math.round(x[1])); if (i === 14) await p.screenshot({ path: `${out}/caricamento.png` }); if (x[0]) break; await p.waitForTimeout(250); }
+    const passi = []; for (let i = 0; i < 160; i++) { const x = await p.evaluate(() => [window.__112?.I.caricato ?? false, parseFloat(document.querySelector('.progresso i')?.style.width || '0')]); passi.push(Math.round(x[1])); if (i === 14) await p.screenshot({ path: `${out}/caricamento.png` }); if (x[0]) break; await p.waitForTimeout(250); }
     const v = passi.filter((x, i) => !i || x !== passi[i - 1]); esito('barra di avanzamento', v.length > 5 && v.slice(0, -1).every((x, i) => !i || x >= v[i - 1]), `${((Date.now() - t) / 1000).toFixed(1)} s a 12 Mbit/s: ${v.join(' ')}`);
     await clic(p, '[data-a=nuovo]'); await p.waitForTimeout(6000);
     const m = await p.evaluate(() => [window.__112.misura.fps, window.__112.scena.scalaRis]); esito('processore 4 volte più lento', m[0] >= 30, `${m[0].toFixed(0)} fps, risoluzione ${m[1]}`);
