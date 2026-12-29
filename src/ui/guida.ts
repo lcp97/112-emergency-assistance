@@ -215,6 +215,7 @@ export class Guida {
     this.el.hidden = nascosta;
     if (nascosta || !p) return;
     const fermo = performance.now() - Math.max(this.da, this.errore), sbagliato = this.errore > 0 && performance.now() - this.errore < 6000, aiuta = fermo > 10000 && !p.corre;
+    this.inquadra(p, adesso);
     const testo = typeof p.testo === 'function' ? p.testo() : p.testo;
     const extra = sbagliato ? 'Quello dopo. Adesso serve il comando illuminato.' : aiuta ? p.aiuto ?? (p.luce || p.oggetto ? 'Guarda il riquadro acceso: tocca lì.' : '') : '';
     const bersaglio = p.libero && !aiuta && !(p.corre && this.selettori().length) ? null : this.trova(p, adesso);
@@ -222,6 +223,16 @@ export class Guida {
       ${this.salto ? `<div class="salti"><button class="tasto" data-a="guida-capitolo">Capitolo dopo</button><button class="tasto" data-a="guida-notte">Inizia la notte</button><button class="tasto" data-a="guida-menu">Esci</button></div>` : `<p>${testo}</p>${extra ? `<p class="extra">${extra}</p>` : ''}`}`;
     if (html !== this.html) { this.html = html; this.carta.innerHTML = html; }
     this.disponi(bersaglio, !p.libero, aiuta || sbagliato);
+  }
+
+  private ultimoSguardo = 0;
+  /** Il trascinamento può portare l'oggetto fuori vista: a dito alzato lo sguardo torna su ciò che va toccato. */
+  private inquadra(p: Passo, adesso: number) {
+    if (!p.oggetto || this.I.posto !== 'sala' || this.scena.regia.trascina || adesso - this.ultimoSguardo < 1.2) return;
+    const q = this.scena.dove(p.oggetto), m = 50;
+    if (q && q[0] > m && q[0] < innerWidth - m && q[1] > m && q[1] < innerHeight - m) return;
+    this.ultimoSguardo = adesso;
+    this.scena.guarda(p.oggetto);
   }
 
   private ultimoScorri = 0;
