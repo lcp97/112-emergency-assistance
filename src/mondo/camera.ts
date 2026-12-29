@@ -116,10 +116,10 @@ export class Regia {
   private via: { c: THREE.CatmullRomCurve3; q0: THREE.Quaternion; q1: THREE.Quaternion; f0: number; f1: number; t: number; sec: number; passi: number; fine: () => void; passo?: () => void } | null = null;
   private cala = 0;
   /** Cammina da sola lungo `via` fino a `arrivo`, poi guarda `guarda`. */
-  cammina(via: THREE.Vector3[], arrivo: THREE.Vector3, guarda: THREE.Vector3, fine: () => void, passo?: () => void, velocita = 1.9) {
+  cammina(via: THREE.Vector3[], arrivo: THREE.Vector3, guarda: THREE.Vector3, fine: () => void, passo?: () => void, velocita = 1.9, stretto = true) {
     const c = new THREE.CatmullRomCurve3([this.camera.position.clone(), ...via, arrivo], false, 'centripetal');
     const q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(arrivo, guarda, new THREE.Vector3(0, 1, 0)));
-    this.via = { c, q0: this.camera.quaternion.clone(), q1, f0: this.camera.fov, f1: Math.min(this.fovLibero(), 72), t: 0, sec: this.movimentoRidotto ? 0.05 : Math.max(1.4, c.getLength() / velocita + 0.5), passi: 0, fine, passo };
+    this.via = { c, q0: this.camera.quaternion.clone(), q1, f0: this.camera.fov, f1: stretto ? Math.max(44, Math.min(this.fovLibero() * 0.8, 62)) : this.fovLibero(), t: 0, sec: this.movimentoRidotto ? 0.05 : Math.max(1.4, c.getLength() / velocita + 0.5), passi: 0, fine, passo };
     this.andata = via;
     this.vista = 'cammino';
     this.k = 1;
@@ -131,7 +131,7 @@ export class Regia {
     this.imb = this.mi = 0; this.bec = this.mb = -0.1; this.vi = this.vb = 0;
     const via = this.andata.filter((p) => d(p) < d(io) - 0.4).reverse(), a = new THREE.Vector3(), q = new THREE.Quaternion();
     this.posa(a, q);
-    this.cammina(via, a, a.clone().add(new THREE.Vector3(0, 0, -1).applyQuaternion(q)), () => { this.vista = 'libera'; fine(); }, undefined, diCorsa ? 3.6 : 2.2);
+    this.cammina(via, a, a.clone().add(new THREE.Vector3(0, 0, -1).applyQuaternion(q)), () => { this.vista = 'libera'; fine(); }, undefined, diCorsa ? 3.6 : 2.2, false);
   }
   private procedi(dt: number) {
     const v = this.via!;
