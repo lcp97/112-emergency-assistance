@@ -1,11 +1,11 @@
 // node vela.mjs dist foto dispositivo [motore]: tocca davvero gli omaggi alla vela e gioca la modalità nascosta.
-import { avvia, pagina, servi } from './browser.mjs';
+import { avvia, pagina, servi, classica } from './browser.mjs';
 const [dist, out, disp = 'pc', motore = 'chrome'] = process.argv.slice(2);
 const s = await servi(dist), b = await avvia(motore), { p, f, errori, fuori } = await pagina(b, s.url, disp), male = [];
 let n = 0; const ok = (v, m) => { n++; if (!v) male.push(m); }, pausa = (ms) => p.waitForTimeout(ms), tocco = disp !== 'pc';
 const punto = (x, y) => (tocco ? p.touchscreen.tap(x, y) : p.mouse.click(x, y)), premi = (x) => { const l = f.locator(x).filter({ visible: true }).first(); return tocco ? l.tap({ timeout: 4000 }) : l.click({ timeout: 4000 }); };
 const foto = (x) => p.screenshot({ path: `${out}/${disp}-vela-${x}.png` });
-await premi('[data-a=nuovo]'); await pausa(500);
+await classica(f); await premi('[data-a=nuovo]'); await premi('[data-a=notte]'); await pausa(500);
 await f.evaluate(() => { const t = window.__112.turno; t.guidata = true; t.s.ora = 60; });
 for (const [tipo, frase] of [['fischietto', /fischio/], ['tazza', /caffè/], ['barca', /In porto/], ['calendario', /27/]]) {
   await f.evaluate((t) => { window.__112.I.avvisi = []; window.__112.scena.guarda((x) => x.tipo === t); }, tipo); await pausa(1400); await foto(tipo);

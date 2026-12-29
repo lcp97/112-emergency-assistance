@@ -1,10 +1,10 @@
 // node test/portatile.mjs dist foto: il portatile da vicino, dalla sedia e in terza persona, su computer e telefono.
-import { avvia, pagina, servi } from './browser.mjs';
+import { avvia, pagina, servi, classica } from './browser.mjs';
 const [dist, out] = process.argv.slice(2);
 const s = await servi(dist), b = await avvia();
 await Promise.all(['pc', 'orizzontale', 'verticale'].map(async (d) => {
   const { p, f, errori } = await pagina(b, s.url, d);
-  await f.locator('[data-a=nuovo]').click(); await p.waitForTimeout(500);
+  await classica(f); await f.locator('[data-a=nuovo]').click(); await f.locator('[data-a=notte]').first().click(); await p.waitForTimeout(500);
   const scatto = async (n) => { await p.waitForTimeout(900); await p.screenshot({ path: `${out}/${d}-40-${n}.png` }); };
   await f.evaluate(() => { const r = window.__112.scena.regia; r.imb = -0.93; r.bec = -0.36; }); await scatto('sedia');
   const q = await f.evaluate(() => window.__112.scena.dove((x) => x.nome === 'portatile'));

@@ -1,5 +1,5 @@
 // node test/robustezza.mjs dist foto: ripresa del turno, contesto grafico perso, rotazione, tastiera, terza persona, rete lenta, processore lento.
-import { avvia, pagina, servi } from './browser.mjs';
+import { avvia, pagina, servi, classica } from './browser.mjs';
 const [dist, out] = process.argv.slice(2);
 const s = await servi(dist), b = await avvia();
 const esito = (n, ok, x = '') => console.log(ok ? 'ok ' : 'NO ', n, x);
@@ -8,7 +8,7 @@ const squilla = async (f) => { await f.evaluate(() => { window.__112.prova.veloc
 const prove = {
   async ripresa() {
     const { p, f, errori } = await pagina(b, s.url, 'pc');
-    await clic(f, '[data-a=nuovo]'); await squilla(f); await p.keyboard.press('r'); await p.waitForTimeout(500);
+    await classica(f); await clic(f, '[data-a=nuovo]'); await clic(f, '[data-a=notte]'); await squilla(f); await p.keyboard.press('r'); await p.waitForTimeout(500);
     esito('R risponde', await f.evaluate(() => window.__112.turno.attiva?.id === 'farmacia'));
     await p.keyboard.press('Space'); await p.waitForTimeout(200); await p.keyboard.press('1'); await p.waitForTimeout(300);
     esito('1 sceglie la frase', await f.evaluate(() => window.__112.turno.attiva?.usate.length === 1));
@@ -23,7 +23,7 @@ const prove = {
   },
   async contesto() {
     const { p, f, errori } = await pagina(b, s.url, 'orizzontale');
-    await clic(f, '[data-a=nuovo]'); await p.waitForTimeout(600);
+    await classica(f); await clic(f, '[data-a=nuovo]'); await clic(f, '[data-a=notte]'); await p.waitForTimeout(600);
     const media = () => f.evaluate(() => new Promise((ok) => requestAnimationFrame(() => { const g = window.__112.scena, r = g.renderer; const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); requestAnimationFrame(() => { x.drawImage(r.domElement, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; ok(d.reduce((a, v, i) => (i % 4 < 3 ? a + v : a), 0) / 3072); }); })));
     await p.screenshot({ path: `${out}/contesto-prima.png` });
     await f.evaluate(() => { const r = window.__112.scena.renderer; window.__e = r.getContext().getExtension('WEBGL_lose_context'); window.__e.loseContext(); });
@@ -34,7 +34,7 @@ const prove = {
   },
   async rotazione() {
     const { p, f, errori } = await pagina(b, s.url, 'verticale');
-    await clic(f, '[data-a=nuovo]'); await clic(f, '#hud [data-a=apri][data-v=mappa]'); await p.waitForTimeout(900);
+    await classica(f); await clic(f, '[data-a=nuovo]'); await clic(f, '[data-a=notte]'); await clic(f, '#hud [data-a=apri][data-v=mappa]'); await p.waitForTimeout(900);
     await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(600); await p.screenshot({ path: `${out}/rotazione-banco.png` });
     esito('niente scorre fuori', await f.evaluate(() => document.querySelector('#ui').scrollTop === 0 && document.querySelector('#banco').getBoundingClientRect().height === innerHeight));
     await clic(f, '[data-a=indietro]'); await p.waitForTimeout(800);
@@ -42,7 +42,7 @@ const prove = {
   },
   async terza() {
     const { p, f, errori } = await pagina(b, s.url, 'pc');
-    await clic(f, '[data-a=nuovo]'); await p.waitForTimeout(400); await p.keyboard.press('F3'); await p.waitForTimeout(1500); await p.screenshot({ path: `${out}/pc-31-terza.png` });
+    await classica(f); await clic(f, '[data-a=nuovo]'); await clic(f, '[data-a=notte]'); await p.waitForTimeout(400); await p.keyboard.press('F3'); await p.waitForTimeout(1500); await p.screenshot({ path: `${out}/pc-31-terza.png` });
     await p.keyboard.press('F3'); await f.evaluate(() => { window.__112.turno.s.ora = 27000; }); await p.waitForTimeout(400);
     await f.evaluate(() => { const r = window.__112.scena.regia; r.imb = 1.15; r.bec = -0.1; }); await p.waitForTimeout(1200); await p.screenshot({ path: `${out}/pc-32-alba.png` }); esito('terza persona e alba, console', !errori.length, errori.join());
   },
@@ -54,7 +54,7 @@ const prove = {
     const t = Date.now(); await p.goto(s.url + '/sotto/cartella/index.html');
     const passi = []; for (let i = 0; i < 160; i++) { const x = await p.evaluate(() => [window.__112?.I.caricato ?? false, parseFloat(document.querySelector('.progresso i')?.style.width || '0')]); passi.push(Math.round(x[1])); if (i === 14) await p.screenshot({ path: `${out}/caricamento.png` }); if (x[0]) break; await p.waitForTimeout(250); }
     const v = passi.filter((x, i) => !i || x !== passi[i - 1]); esito('barra di avanzamento', v.length > 5 && v.slice(0, -1).every((x, i) => !i || x >= v[i - 1]), `${((Date.now() - t) / 1000).toFixed(1)} s a 12 Mbit/s: ${v.join(' ')}`);
-    await clic(p, '[data-a=nuovo]'); await p.waitForTimeout(6000);
+    await clic(p, '[data-a=nuovo]'); await clic(p, '[data-a=notte]'); await p.waitForTimeout(6000);
     const m = await p.evaluate(() => [window.__112.misura.fps, window.__112.scena.scalaRis]); esito('processore 4 volte più lento', m[0] >= 30, `${m[0].toFixed(0)} fps, risoluzione ${m[1]}`);
   },
 };

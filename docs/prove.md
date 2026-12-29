@@ -1,7 +1,7 @@
 # Prove
 
 ```sh
-npm test                                            # vie e mappa contro OpenStreetMap, regole, quattro notti simulate
+npm test                                            # vie e mappa contro OpenStreetMap, regole, aggiunte, tutte le notti simulate, in parallelo
 LENTO=90 node test/guida.mjs dist cartella_foto verticale webkit   # la stessa prova su una macchina lenta: 90 ms di attesa in più a ogni fotogramma
 node test/interazioni.mjs dist cartella_foto pc     # un controllo per ogni difetto delle interazioni, con tocchi veri
 node test/guida.mjs dist cartella_foto verticale webkit   # Notte guidata: tocca solo il riquadro illuminato
@@ -14,6 +14,7 @@ node test/robustezza.mjs dist cartella_foto         # ripresa, contesto grafico 
 node test/gioca.mjs dist cartella_foto pc           # una notte intera con clic veri
 node test/gioca.mjs dist cartella_foto verticale webkit
 node test/gioca.mjs dist cartella_foto orizzontale chrome telaio
+NOTTE=maxi node test/notte_vera.mjs dist cartella_foto pc   # una delle notti nuove, con battute, manovre e radio
 ERRORI=1 node test/gioca.mjs dist cartella_foto pc  # la stessa notte con errori voluti, poi corretti
 ```
 

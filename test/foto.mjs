@@ -1,12 +1,12 @@
 // node test/foto.mjs cartella_dist cartella_foto [motore]: scatti della sala, per controllo a occhio.
-import { avvia, pagina, servi } from './browser.mjs';
+import { avvia, pagina, servi, classica } from './browser.mjs';
 const [dist, out, motore] = process.argv.slice(2);
 const s = await servi(dist), b = await avvia(motore);
 await Promise.all((process.env.VISTE ?? 'pc,orizzontale,verticale').split(',').map(async (d) => {
   const { p, f, errori } = await pagina(b, s.url, d);
   await p.waitForTimeout(700);
   await p.screenshot({ path: `${out}/${d}-menu.png` });
-  await f.click('[data-a=nuovo]');
+  await classica(f); await f.click('[data-a=nuovo]'); await f.click('[data-a=notte]');
   await p.waitForTimeout(1500);
   await p.screenshot({ path: `${out}/${d}-sala.png` });
   console.log(d, 'fps', await f.evaluate(() => [window.__112.misura.fps.toFixed(0), window.__112.scena.qualita, window.__112.scena.scalaRis, (() => { const s = window.__112.scena, i = s.renderer.info; i.autoReset = false; i.reset(); s.renderer.render(s.scena, s.regia.camera); const r = `${i.render.calls} disegni, ${i.render.triangles} triangoli`; i.autoReset = true; return r; })()]), [...new Set(errori)]);

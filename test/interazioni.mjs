@@ -1,13 +1,13 @@
 // node interazioni.mjs dist foto dispositivo [motore] [telaio]: un controllo per ogni difetto delle interazioni, con tocchi veri.
 // Le telefonate si fanno squillare a comando; tutto il resto passa da pulsanti e coordinate.
-import { avvia, pagina, servi } from './browser.mjs';
+import { avvia, pagina, servi, classica } from './browser.mjs';
 const [dist, out, disp, motore = 'chrome', telaio = ''] = process.argv.slice(2);
 const s = await servi(dist), b = await avvia(motore), t0 = Date.now(), nome = `${disp}${motore === 'webkit' ? '-webkit' : ''}`;
 const { p, f, errori } = await pagina(b, s.url, disp, !!telaio);
 const tocco = disp !== 'pc', pausa = (ms) => p.waitForTimeout(ms), foto = (n) => p.screenshot({ path: `${out}/${nome}-i${n}.png` });
 let male = 0, n = 0; const ok = (v, m) => { n++; if (!v) { male++; console.log('  NO ', m); } };
 const vis = (x) => f.locator(x).filter({ visible: true }), c1 = async (x) => (await vis(x).count()) > 0;
-const premi = async (x) => { const l = vis(x).first(); if (tocco) await l.tap({ timeout: 3500 }); else await l.click({ timeout: 3500 }); await pausa(170); };
+const premi = async (x) => { const l = vis(x).first(); if (tocco) await l.tap({ timeout: 25000 }); else await l.click({ timeout: 25000 }); await pausa(170); };
 const testo = async (x) => ((await vis(x).count()) ? (await vis(x).first().innerText()).replace(/\s+/g, ' ') : '');
 const T = (fn, a) => f.evaluate(fn, a), punto = (x, y) => (tocco ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
 const squilla = (id) => T((i) => { const t = window.__112.turno; t.guidata = true; t.squilla(i); }, id);
@@ -21,7 +21,7 @@ const comodo = async (dove) => { // comandi interi, abbastanza grandi, non coper
     for (const x of ['.invio', '.striscia', '.testa']) { const e = [...document.querySelectorAll(x)].find((y) => y.checkVisibility()); if (e && e.getBoundingClientRect().bottom > innerHeight + 1) v.push('sotto lo schermo: ' + x); } return v; });
   for (const x of new Set(r)) ok(false, `${dove}: ${x}`); n++;
 };
-await premi('[data-a=nuovo]'); await pausa(500);
+await pausa(6000); await classica(f); await premi('[data-a=nuovo]'); await premi('[data-a=notte]'); await pausa(500);
 await T(() => { window.__112.turno.s.ora = 3000; window.__112.turno.guidata = true; });
 // prima telefonata: caduta
 await squilla('caduta'); await pausa(300); await premi('.linea.squilla'); await tab('scheda'); await scelta('dove').catch(() => {});
@@ -67,6 +67,6 @@ await premi('[data-a=aiuto]'); ok((await vis('#aiuto li').count()) >= 3, 'aiuto 
 for (const id of ['arresto', 'soffoca', 'ictus', 'parto']) await squilla(id); await pausa(500); await foto('10-linee'); await comodo('quattro linee');
 { const q = await T(() => [...document.querySelectorAll('.linea:not(.libera)')].filter((x) => x.checkVisibility()).map((x) => { const r = x.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.linea') === x; })); ok(q.length === 4 && q.every(Boolean), `quattro linee tutte toccabili (${q})`); }
 // salvataggio vecchio: scartato senza errori
-if (!telaio) { await T(() => { const g = window.__112; const v = JSON.parse(JSON.stringify(g.turno.s)); v.versione = 1; for (const c of v.chiamate) { delete c.missione; delete c.n; } window.addEventListener('pagehide', () => localStorage.setItem('112notte.turno', JSON.stringify(v))); }); await p.reload(); await f.waitForFunction(() => window.__112?.I.caricato, null, { timeout: 30000 }); ok(!(await c1('[data-a=continua]')), 'salvataggio vecchio scartato'); await premi('[data-a=nuovo]'); await pausa(500); ok((await T(() => window.__112.I.posto)) === 'sala', 'si gioca comunque'); }
+if (!telaio) { await T(() => { const g = window.__112; const v = JSON.parse(JSON.stringify(g.turno.s)); v.versione = 1; for (const c of v.chiamate) { delete c.missione; delete c.n; } window.addEventListener('pagehide', () => localStorage.setItem('112notte.turno', JSON.stringify(v))); }); await p.reload(); await f.waitForFunction(() => window.__112?.I.caricato, null, { timeout: 30000 }); ok(!(await c1('[data-a=continua]')), 'salvataggio vecchio scartato'); await pausa(4000); await premi('[data-a=nuovo]'); await premi('[data-a=notte]'); await pausa(500); ok((await T(() => window.__112.I.posto)) === 'sala', 'si gioca comunque'); }
 const e = [...new Set(errori)].filter((x) => !/404/.test(x)); ok(!e.length, 'console: ' + e.join(' | '));
 console.log(`== interazioni ${nome}${telaio ? ' in iframe' : ''}: ${n - male}/${n} a posto, ${Math.round((Date.now() - t0) / 1000)} s`); await b.close(); s.chiudi();

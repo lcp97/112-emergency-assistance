@@ -1,0 +1,112 @@
+// NOTTE=maxi QUANTO=normale node notte_vera.mjs dist foto dispositivo [motore] [telaio] : gioca con veri tocchi/clic una telefonata intera, poi tutta la notte.
+// ERRORI=1: la stessa notte con errori voluti (indirizzo sbagliato, automedica da sola, chiusura affrettata, richiamo), poi corretti.
+// Le azioni passano solo dall'interfaccia (coordinate e pulsanti visibili); lo stato interno serve a scegliere la mossa giusta.
+import { readFileSync } from 'node:fs';
+import { avvia, pagina, servi } from './browser.mjs';
+const [dist, out, disp, motore = 'chrome', telaio = ''] = process.argv.slice(2);
+const G = new URL('../data/', import.meta.url), casi = Object.fromEntries([...JSON.parse(readFileSync(new URL('casi.json', G), 'utf8')), ...JSON.parse(readFileSync(new URL('casi_notte.json', G), 'utf8'))].map((c) => [c.id, c]));
+const s = await servi(dist), b = await avvia(motore), t0 = Date.now();
+const { p, f, errori, fuori } = await pagina(b, s.url, disp, !!telaio);
+const tocco = disp !== 'pc', nome = `${disp}${motore === 'webkit' ? '-webkit' : ''}`;
+const foto = (n) => p.screenshot({ path: `${out}/${nome}-${n}.png` });
+const pausa = (ms) => p.waitForTimeout(ms);
+const problemi = [];
+const premi = async (sel) => {
+  const l = f.locator(sel).filter({ visible: true }).first();
+  if (tocco) await l.tap({ timeout: 9000 }); else await l.click({ timeout: 9000 });
+};
+const stato = () => f.evaluate(() => {
+  const g = window.__112, t = g.turno, a = t.attiva;
+  return { posto: g.I.posto, scheda: g.I.scheda, largo: innerWidth >= 1100, finito: t.s.finito, radio: t.s.radio.attesa?.mezzo, man: t.manovra && { id: t.manovra.id, giu: t.manovra.giu }, ora: t.s.ora, parla: t.s.parla,
+    attiva: a && { id: a.id, serve: t.aspetta(a), flag: Object.keys(a.flag), mezzi: a.mezzi, enti: a.enti, scheda: a.scheda },
+    scelte: t.scelte().map((x) => ({ id: x.id, p: x.p ?? 0, s: !!x.sarcasmo })), coda: t.con('squilla', 'persa', 'attesa').filter((c) => !c.esito).map((c) => ({ id: c.id, linea: c.linea, stato: c.stato })),
+    liberi: a ? t.s.mezzi.filter((m) => !t.puoPartire(m, a)).map((m) => ({ id: m.id, tipo: m.tipo, min: t.stima(m, a) })) : [] };
+});
+/** Nessun testo sotto i 16 px, nessun pulsante sotto i 44, niente che esca dai lati. */
+const misura = async (dove) => {
+  const r = await f.evaluate(() => {
+    const v = [], vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && e.checkVisibility() ? q : null; };
+    for (const e of document.querySelectorAll('#ui button')) { const q = vis(e); if (q && (q.height < 43.5 || q.width < 43.5)) v.push(`pulsante ${Math.round(q.width)}x${Math.round(q.height)}: ${e.textContent.slice(0, 20)}`); if (q && (q.right > innerWidth + 1 || q.left < -1)) v.push('fuori dai lati: ' + e.textContent.slice(0, 24)); if ((e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 3) && vis(e)) v.push('testo tagliato: ' + e.textContent.slice(0, 30)); }
+    const w = document.createTreeWalker(document.querySelector('#ui'), NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.textContent.trim() && vis(e) && parseFloat(getComputedStyle(e).fontSize) < 16) v.push('testo piccolo: ' + w.currentNode.textContent.slice(0, 24)); }
+    if (document.documentElement.scrollWidth > innerWidth) v.push('scorrimento orizzontale');
+    return [...new Set(v)];
+  });
+  for (const x of r) problemi.push(`${dove}: ${x}`);
+};
+const velocita = (n) => f.evaluate((v) => { window.__112.prova.velocita = v; }, n);
+const pannello = async (v) => { let q = await stato(); if (q.posto === 'sala') { await premi(`#hud [data-a=apri][data-v=${v}]`); await f.waitForFunction(() => window.__112.I.posto === 'banco', null, { timeout: 5000 }); } if (!(q.largo && v === 'scheda')) await premi(`#banco [data-a=tab][data-v=${v}]`); };
+
+await foto('01-menu'); await misura('menu');
+await pausa(1500); await premi('[data-a=nuovo]'); await premi(`[data-a=quanto][data-v=${process.env.QUANTO ?? 'normale'}]`); await premi(`[data-a=notte][data-v=${process.env.NOTTE ?? 'maxi'}]`);
+await pausa(900); await foto('02-sala'); await misura('sala');
+await f.evaluate(() => { const g = window.__112; g.I.opz.bisogni = false; g.turno.bisogni.attivi = false; });
+const sbagli = !!process.env.ERRORI, corretti = new Set();
+const mezzo = async (id) => { const x = `.mezzo[data-v="${id}"]`; if (!(await f.locator(x).filter({ visible: true }).count())) await premi('[data-a=tutti-mezzi]'); await premi(x); };
+const rispondi = async (id) => { if (!(await f.locator(`[data-a=scelta][data-v="${id}"]`).filter({ visible: true }).count())) await premi('[data-a=tel]').catch(() => {}); await premi(`[data-a=scelta][data-v="${id}"]`); };
+let radio = 0, battute = 0; const gesti = new Set(); let fatte = new Set(), scatti = new Set(), giri = 0;
+const scatta = async (n) => { if (!scatti.has(n)) { scatti.add(n); await foto(n); await misura(n); } };
+while (giri++ < 20000 && Date.now() - t0 < 420000) {
+  const q = await stato();
+  if (q.finito) break;
+  if (process.env.TRACCIA) console.log(giri, Math.round((Date.now() - t0) / 1000), Math.round(q.ora), q.attiva?.id, q.parla.toFixed(1), q.coda.map((x) => x.id + ':' + x.stato).join(), q.scelte.length);
+  if (q.radio && !q.coda.length) { radio++; await premi(q.posto === 'sala' ? '.chiama-radio' : '.striscia[data-a=radio-apri], [data-a=radio-apri]').catch(() => {}); if (await f.locator('#equipaggio [data-a=radio-di]').count()) { await scatta('30-radio'); await premi(`[data-a=radio-di][data-v="${radio % 2}"]`).catch(() => {}); await scatta('31-radio-detto'); } await premi('[data-a=radio-chiudi]').catch(() => {}); continue; }
+  if (q.man && q.parla <= 0 && q.man.id !== 'rcp') { gesti.add(q.man.id); await velocita(1); await scatta('32-' + q.man.id); const l = f.locator('.batti').filter({ visible: true }).first(), r = await l.boundingBox().catch(() => null); if (!r) { await premi('[data-a=tel]').catch(() => {}); continue; } if (q.man.id === 'colpi' || q.man.id === 'spinte') { await (tocco ? p.touchscreen.tap(r.x + 30, r.y + 30) : p.mouse.click(r.x + 30, r.y + 30)); await pausa(350); } else { await p.mouse.move(r.x + 30, r.y + 30); await p.mouse.down(); await pausa(2200); await p.mouse.up(); } continue; }
+  if (q.man) gesti.add(q.man.id);
+  if (!q.attiva) {
+    const c = q.coda.find((x) => x.stato === 'squilla') ?? q.coda.find((x) => x.stato === 'attesa') ?? q.coda[0];
+    if (!c) { await velocita(30); await pausa(60); continue; }
+    await velocita(1);
+    await premi(`.linea[data-v="${c.linea}"]`).catch(() => {}); await pausa(250);
+    fatte.add(c.id);
+    continue;
+  }
+  const a = q.attiva, c = casi[a.id], so = c.soluzione, prova1 = a.id === 'farmacia' || a.id === 'caduta';
+  await velocita(4);
+  if (q.posto === 'sala' && a.id === 'farmacia') { await scatta('07-telefonata-sala'); }
+  if (q.parla > 0) { if (prova1) await scatta(`08-${a.id}-parla`); await premi('[data-a=salta]').catch(() => {}); continue; }
+  if (a.serve === 'indirizzo') { corretti.add('indirizzo'); await scatta('19-indirizzo-sbagliato'); await premi('.striscia'); if (await f.locator('.mezzi [data-a=indirizzo]').count() === 0) await premi('.dato[data-v=posizione]'); await premi(`.mezzi [data-a=indirizzo][data-v="${c.indirizzi.findIndex((x) => x.ok)}"]`); continue; }
+  if (a.serve === 'trasporto') { corretti.add('trasporto'); await pannello('mappa'); const z = (await stato()).liberi.filter((x) => x.tipo !== 'AUTO').sort((x, y) => x.min - y.min)[0]; if (z) { await mezzo(z.id); await premi('[data-a=invia]'); } continue; }
+  if (sbagli && a.id === 'arresto' && !corretti.has('chiudi')) { corretti.add('chiudi'); await premi('.testa [data-a=chiudi]'); await scatta('20-conferma'); await premi('[data-a=no]'); if ((await stato()).attiva?.id !== 'arresto') problemi.push('chiusura affrettata non fermata'); continue; }
+  if (sbagli && a.id === 'ictus' && a.mezzi.length && !corretti.has('richiama')) { corretti.add('richiama'); await pannello('mappa'); await premi('.mezzo.qui [data-a=richiama]'); await premi('[data-a=richiama-si]'); if ((await stato()).attiva?.mezzi.length) problemi.push('richiamo non riuscito'); continue; }
+  if (c.genere === 'soccorso' && a.flag.includes('indirizzo') && !a.mezzi.length) {
+    await scatta(`09-${a.id}-scelte`);
+    await pannello('scheda');
+    const cod = Object.entries(so.codici).sort((x, y) => y[1] - x[1])[0][0];
+    for (const [k, v] of [['indirizzo', sbagli && a.id === 'caduta' ? c.indirizzi.findIndex((x) => !x.ok) : c.indirizzi.findIndex((x) => x.ok)], ['codice', cod], ['tipo', so.tipo], ['coscienza', so.coscienza], ['respiro', so.respiro]]) await premi(`.p-scheda [data-a=${k}][data-v="${v}"]`);
+    for (const e of so.enti ?? []) await premi(`.p-scheda [data-a=inoltra][data-v=${e}]`);
+    if (prova1 || a.id === 'incidente') await scatta(`10-${a.id}-scheda`);
+    await pannello('mappa');
+    const usati = [];
+    for (const r of sbagli && a.id === 'torace' ? [['AUTO']] : [...so.mezzi].sort((x, y) => x.length - y.length)) { const z = (await stato()).liberi.filter((x) => r.includes(x.tipo) && !usati.includes(x.id)).sort((x, y) => x.min - y.min)[0]; if (z) { usati.push(z.id); await mezzo(z.id); } }
+    if (prova1 || a.id === 'incidente') await scatta(`11-${a.id}-mezzi`);
+    await premi('[data-a=invia]');
+    if (!(await stato()).attiva?.mezzi.length) problemi.push(`${a.id}: invio non riuscito`);
+    if (prova1 || a.id === 'incidente') { await pausa(1200); await scatta(`12-${a.id}-inviati`); }
+    if (a.id === 'torace') { await pannello('protocolli'); await scatta('13-protocolli'); }
+    continue;
+  }
+  const g = (giri % 2 && q.scelte.find((x) => x.s)) || q.scelte.find((x) => x.p >= 0 && !x.s);
+  if (g) { if (g.s) { battute++; await scatta('33-battuta'); } if (a.id === 'arresto') await scatta('14-arresto'); await rispondi(g.id); continue; }
+  if (c.genere === 'soccorso') {
+    if (a.flag.includes('arrivati')) await premi('[data-a=chiudi]');
+    else if (q.coda.some((x) => x.stato === 'squilla')) { await scatta('15-due-linee'); await premi('.testa [data-a=attesa]'); }
+    else { await velocita(25); await pausa(60); }
+    continue;
+  }
+  if (!a.scheda.tipo) { await pannello('scheda'); await premi(`.p-scheda [data-a=tipo][data-v="${so.tipo}"]`); if (so.ente) await premi('.p-scheda [data-a=indirizzo][data-v="-1"]'); continue; }
+  if (so.ente) { await premi('.testa [data-a=passa]'); await scatta('16-passa'); await premi(`[data-a=trasferisci][data-v=${so.ente}]`); } else await premi('[data-a=chiudi]');
+}
+await f.waitForFunction(() => window.__112.I.posto === 'rapporto', null, { timeout: 8000 }).catch(() => problemi.push('il rapporto non si apre'));
+console.log('giri', giri);
+await pausa(300); await foto('17-rapporto'); await misura('rapporto');
+await f.locator('details.caso summary').nth(3).click(); await pausa(200); await foto('18-rapporto-caso');
+const es = await f.evaluate(() => window.__112.turno.s.chiamate.map((c) => [c.id, c.esito?.punti, c.esito?.livello]));
+console.log(`\n== ${nome}${telaio ? ' in iframe sandbox' : ''}: ${Math.round((Date.now() - t0) / 1000)} s`);
+console.log(es.map((x) => x.join(' ')).join(', '));
+if (sbagli) { for (const x of ['indirizzo', 'trasporto', 'chiudi', 'richiama']) if (!corretti.has(x)) problemi.push('errore voluto non provato: ' + x); if (es.find((x) => x[0] === 'caduta')[1] >= 100) problemi.push('l\'indirizzo sbagliato non è costato nulla'); } else if (es.some((x) => x[2] !== 'bene')) problemi.push('casi non finiti bene');
+console.log('chiamate', es.length, 'risposte', fatte.size, 'radio', radio, 'battute', battute, 'manovre', [...gesti].join());
+if (fatte.size !== es.length) problemi.push(`risposte ${fatte.size}/${es.length}`);
+if (fuori.length) problemi.push('richieste esterne: ' + fuori);
+console.log('problemi:', [...new Set(problemi)].join('\n  ') || 'nessuno'); console.log('console:', [...new Set(errori)].join('\n  ') || 'pulita');
+await b.close(); s.chiudi();

@@ -2,7 +2,7 @@
 // ERRORI=1: la stessa notte con errori voluti (indirizzo sbagliato, automedica da sola, chiusura affrettata, richiamo), poi corretti.
 // Le azioni passano solo dall'interfaccia (coordinate e pulsanti visibili); lo stato interno serve a scegliere la mossa giusta.
 import { readFileSync } from 'node:fs';
-import { avvia, pagina, servi } from './browser.mjs';
+import { avvia, pagina, servi, classica } from './browser.mjs';
 const [dist, out, disp, motore = 'chrome', telaio = ''] = process.argv.slice(2);
 const casi = Object.fromEntries(JSON.parse(readFileSync(new URL('./casi.json', import.meta.url), 'utf8')).map((c) => [c.id, c]));
 const s = await servi(dist), b = await avvia(motore), t0 = Date.now();
@@ -38,7 +38,8 @@ const velocita = (n) => f.evaluate((v) => { window.__112.prova.velocita = v; }, 
 const pannello = async (v) => { let q = await stato(); if (q.posto === 'sala') { await premi(`#hud [data-a=apri][data-v=${v}]`); await f.waitForFunction(() => window.__112.I.posto === 'banco', null, { timeout: 5000 }); } if (!(q.largo && v === 'scheda')) await premi(`#banco [data-a=tab][data-v=${v}]`); };
 
 await foto('01-menu'); await misura('menu');
-await premi('[data-a=nuovo]');
+await classica(f);
+await premi('[data-a=nuovo]'); await premi('[data-a=notte]');
 await pausa(900); await foto('02-sala'); await misura('sala');
 // guardarsi intorno trascinando
 const vp = p.viewportSize(), cx = vp.width / 2, cy = vp.height * 0.45, prima = await f.evaluate(() => window.__112.scena.regia.imb);

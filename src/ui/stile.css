@@ -59,7 +59,7 @@ h1, h2, h3, p { margin: 0; }
 .rapidi .tasto { background: rgba(20, 34, 40, .85); }
 .rapidi .tasto.primo { background: var(--ambra); }
 .consiglio { padding: 8px 16px; border-radius: 6px; background: rgba(14, 23, 27, .86); text-align: center; max-width: 560px; pointer-events: none !important; }
-#hud .telefonata { width: min(720px, 100%); max-height: 62vh; border-radius: 10px; border: 1px solid var(--bordo); background: rgba(14, 23, 27, .93); }
+#hud .telefonata { width: min(720px, 100%); max-height: 68vh; border-radius: 10px; border: 1px solid var(--bordo); background: rgba(14, 23, 27, .93); }
 
 /* ---- telefonata */
 .telefonata { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
@@ -273,7 +273,7 @@ table { border-collapse: collapse; width: 100%; } td { padding: 5px 8px 5px 0; v
 #equipaggio header { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-bottom: 1px solid #4b3a18; } #equipaggio header div { flex: 1; min-width: 0; line-height: 1.2; } #equipaggio header span { display: block; color: #cbbd9b; }
 #equipaggio .detto { padding: 12px 14px; font-size: 19px; line-height: 1.35; } #equipaggio .scelte { padding-bottom: 12px; }
 @media (max-height: 480px) { .mezzo.qui { grid-template-columns: minmax(0, 1fr) auto auto; } .mezzo.qui .icona { grid-row: 1 / 3; grid-column: 3; } }
-@media (min-height: 481px) { .mezzo.qui { grid-template-columns: 5.4em minmax(0, 1fr) auto auto; } }
+@media (min-height: 481px) { .mezzo.qui:not(.conferma) { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 0; } .mezzo.qui:not(.conferma) > strong { grid-area: 1 / 1; align-self: end; } .mezzo.qui:not(.conferma) > span { grid-area: 2 / 1; align-self: start; } .mezzo.qui:not(.conferma) > button { grid-row: 1 / 3; } }
 
 /* ---- scelta della notte, pagella */
 #menu:has(.notti) { display: block; } #menu .notti { max-width: 760px; width: 100%; margin: 0; } @media (min-height: 760px) and (min-width: 700px) { #menu .notti { margin-top: 12vh; } } .notti header { display: flex; align-items: center; gap: 12px; } .notti h2 { font-size: 26px; line-height: 1.1; }

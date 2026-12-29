@@ -43,3 +43,5 @@ export async function pagina(browser, url, disp, telaio = false) {
   await f.waitForFunction(() => window.__112?.I.caricato, null, { timeout: 60000 });
   return { ctx, p, f, errori, fuori };
 }
+/** La notte classica, sempre con le stesse 15 chiamate: le prove devono sapere chi telefona. */
+export const classica = (f) => f.evaluate(() => { window.__112.prova.programma = [['farmacia','22:06'],['caduta','22:31'],['torace','23:04'],['arresto','23:48'],['scherzo','23:50'],['soffoca','00:37'],['regata','00:58'],['muta','01:18'],['incidente','01:56'],['ictus','02:44'],['convulsioni','03:21'],['alcol','03:23'],['anafilassi','04:12'],['ettore','04:49'],['parto','05:17']].map(([id,ora])=>({id,ora})); });

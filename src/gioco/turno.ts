@@ -94,7 +94,7 @@ export class Turno {
     const giuste = ok.filter((b) => (b.p ?? 0) >= 0 && !b.sarcasmo).slice(0, 3);
     // La battuta cattiva prende il posto di quella sbagliata, finché c'è: mai più di quattro frasi.
     const cattive = 'arrivati' in c.flag || !giuste.length ? [] : ok.filter((b) => b.sarcasmo).slice(0, 1);
-    const sbagliate = ok.filter((b) => (b.p ?? 0) < 0).slice(0, cattive.length && giuste.length > 2 ? 0 : 1);
+    const sbagliate = 'arrivati' in c.flag ? [] : ok.filter((b) => (b.p ?? 0) < 0).slice(0, cattive.length && giuste.length > 2 ? 0 : 1);
     return [...giuste, ...sbagliate, ...cattive].sort((a, b) => hash(a.id + c.id) - hash(b.id + c.id));
   }
 
