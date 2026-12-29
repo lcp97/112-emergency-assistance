@@ -6,6 +6,10 @@ Un gioco in prima persona: una notte, dalle 22 alle 6, da centralinista del 112 
 
 ## Giocare
 
+**[Gioca nel browser](https://lcp97.github.io/112-emergency-assistance/)**, da computer o da telefono, senza installare nulla. La pagina si aggiorna da sola a ogni modifica su `main`.
+
+Per provarlo in locale:
+
 ```sh
 npm ci
 npm run build
