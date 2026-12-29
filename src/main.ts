@@ -14,7 +14,7 @@ import { Schermi } from './mondo/schermi.ts';
 import { leggi, scrivi } from './salva.ts';
 
 const casi = datiCasi as unknown as Caso[], citta = datiCitta as unknown as Citta, prot = datiProt as Protocollo[];
-const opz: Opzioni = { qualita: 'auto', volume: 0.7, voce: true, sensibilita: 1, mouse: false, ...leggi<Partial<Opzioni>>('opzioni', {}) };
+const opz: Opzioni = { qualita: 'auto', volume: 0.7, voce: true, sensibilita: 1, mouse: false, bisogni: true, ...leggi<Partial<Opzioni>>('opzioni', {}) };
 
 /** Livello iniziale secondo il dispositivo; poi si adatta ai fotogrammi misurati. */
 function qualitaAuto(): Qualita {
@@ -110,6 +110,7 @@ const lascia = (e: PointerEvent) => {
   if (mosso <= 7) {
     const bloccato = document.pointerLockElement === vista, r = vista.getBoundingClientRect();
     const b = bloccato ? scena.tocca(r.left + r.width / 2, r.top + r.height / 2) : scena.tocca(e.clientX, e.clientY);
+    if (I.pause.pausa) { I.pause.tocca(); I.disegna(true); return; }
     if (scena.vicino) { scena.lontano(); return; }
     if (b) { if (bloccato && b.tipo === 'schermo') document.exitPointerLock(); I.tocco(b); } else if (opz.mouse && e.pointerType === 'mouse' && !bloccato) blocca();
   } else I.disegna(true);
@@ -142,7 +143,7 @@ function giro(ms: number) {
     if (adesso > prossimoSalvo) { prossimoSalvo = adesso + 4; salva(); }
   } else { audio.suoneria(false); audio.metronomo(false); }
   if (adesso > prossimaUi) { prossimaUi = adesso + 0.12; I.disegna(); }
-  I.anima(adesso);
+  I.anima(adesso, inGioco ? dt : 0);
   guida?.aggiorna(adesso);
   // Con un'interfaccia a pieno schermo davanti la sala non si vede: niente 3D, il telefono ringrazia.
   if (I.posto !== 'banco' && I.posto !== 'pc') {

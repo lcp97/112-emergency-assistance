@@ -74,7 +74,27 @@ export class Audio112 {
     s.connect(f).connect(g).connect(this.uscita); s.start();
   }
 
-  suona(n: 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip' | 'due' | 'lungo' | 'fischio') {
+  private lunghi = new Set<AudioScheduledSourceNode>();
+  private tieni(s: AudioScheduledSourceNode) { this.lunghi.add(s); s.addEventListener('ended', () => this.lunghi.delete(s)); }
+  /** Rumore filtrato che scorre da una frequenza all'altra: acqua, vapore, passi. */
+  private flusso(dur: number, vol: number, da: number, a: number, q = 0.9, tra = 0) {
+    const c = this.c!, t = c.currentTime + tra, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.rumore(dur, () => Math.random() * 2 - 1);
+    f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(da, t); f.frequency.linearRampToValueAtTime(a, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.12, dur * 0.2)); g.gain.setValueAtTime(vol, t + dur * 0.72); g.gain.linearRampToValueAtTime(0, t + dur);
+    s.connect(f).connect(g).connect(this.uscita); s.start(t); this.tieni(s);
+  }
+  /** La pompa della macchinetta. */
+  private ronzio(dur: number, vol: number) {
+    const c = this.c!, t = c.currentTime, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 100; f.type = 'lowpass'; f.frequency.value = 480;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.15); g.gain.setValueAtTime(vol, t + dur - 0.3); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(f).connect(g).connect(this.uscita); o.start(t); o.stop(t + dur); this.tieni(o);
+  }
+  /** Interrompe i suoni lunghi quando si va via a metà. */
+  ferma() { for (const s of this.lunghi) try { s.stop(); } catch { /* non ancora partito */ } this.lunghi.clear(); }
+
+  suona(n: 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip' | 'due' | 'lungo' | 'fischio' | 'sedia' | 'passo' | 'macchina' | 'getto' | 'scarico' | 'acqua' | 'ops' | 'russa' | 'sobbalzo') {
     if (!this.c) return;
     if (n === 'clic') { this.fruscio(0.03, 0.25, 3000); this.nota(180, 0, 0.02, 0.12, 'square'); }
     else if (n === 'aggancia') { this.fruscio(0.06, 0.3, 1400); this.nota(420, 0.08, 0.07, 0.08); }
@@ -88,6 +108,15 @@ export class Audio112 {
     else if (n === 'lungo') this.nota(980, 0, 0.7, 0.12);
     else if (n === 'fischio') { for (let i = 0; i < 9; i++) this.nota(i % 2 ? 3050 : 2880, i * 0.045, 0.05, 0.045); this.fruscio(0.4, 0.05, 3000); }
     else if (n === 'sorso') this.fruscio(0.25, 0.1, 900);
+    else if (n === 'sedia') { this.flusso(0.5, 0.16, 420, 700); this.nota(96, 0.04, 0.1, 0.1, 'triangle'); }
+    else if (n === 'passo') { this.flusso(0.1, 0.13, 220, 140); this.nota(74, 0, 0.06, 0.1); }
+    else if (n === 'macchina') { this.flusso(4.2, 0.13, 260, 320, 6); this.ronzio(4.2, 0.05); this.flusso(3.4, 0.05, 1900, 2600, 1, 0.7); }
+    else if (n === 'getto') { this.flusso(2.7, 0.10, 1500, 1050, 1.6); this.flusso(2.7, 0.07, 520, 380, 3); }
+    else if (n === 'scarico') { this.flusso(1.9, 0.26, 900, 260, 0.7); }
+    else if (n === 'acqua') this.flusso(2.2, 0.1, 2600, 2300, 0.6);
+    else if (n === 'ops') { this.flusso(1.8, 0.10, 1300, 700, 1.6); [392, 370, 349, 262].forEach((f, i) => this.nota(f, 1.5 + i * 0.24, i === 3 ? 0.7 : 0.2, 0.1, 'triangle')); }
+    else if (n === 'russa') { this.flusso(1.1, 0.13, 130, 210, 5); this.flusso(0.9, 0.05, 700, 500, 2, 1.5); }
+    else if (n === 'sobbalzo') { this.fruscio(0.18, 0.3, 500); this.nota(620, 0.05, 0.08, 0.06); }
     else this.nota(980, 0, 0.14, 0.12);
   }
 

@@ -28,7 +28,7 @@ const DEF: Record<string, Def> = {
 };
 
 export interface Luci { scalaLuce: number; scalaVertici: number; scalaAmbiente: number; occhi: number[]; scrivania: number[]; sedia: number[];
-  portatile: number[]; gradiPortatile: number; legende: string[]; celle: number; postazioni: Postazione[];
+  portatile: number[]; gradiPortatile: number; legende: string[]; celle: number; postazioni: Postazione[]; luoghi?: Record<string, { occhi: number[]; guarda: number[]; via: number[][] }>; versoPorta?: number;
   schermi: Record<string, { c: number[]; n: number[]; w: number; h: number }> }
 
 export class Materiali {

@@ -1,3 +1,5 @@
+import type { StatoBisogni } from './bisogni.ts';
+
 export type Punto = [number, number];
 export type Codice = 'bianco' | 'verde' | 'giallo' | 'rosso';
 export type TipoMezzo = 'MSB' | 'MSI' | 'MSA' | 'AUTO' | 'ELI';
@@ -45,5 +47,5 @@ export interface Mezzo {
 }
 export interface Stato {
   versione: number; ora: number; chiamate: Chiamata[]; attiva: string; mezzi: Mezzo[]; log: { ora: number; testo: string; tono: string }[];
-  parla: number; finito: boolean; record: number;
+  parla: number; finito: boolean; record: number; bisogni?: StatoBisogni;
 }

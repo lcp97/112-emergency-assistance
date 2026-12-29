@@ -218,6 +218,8 @@ export class Colleghi {
 
   /** Tutta la sala si volta: due se la prendono, uno ride. */
   scandalo() { this.tutti.forEach((c, i) => c.reagisce(i % 4 === 2 ? 'ride' : 'scuote', 0.2 + i * 0.45 + Math.random() * 0.3, 6 + i * 0.5)); }
+  /** Dove guardare per vederli: i due davanti a sinistra. */
+  centro() { const v = ['sinistra', 'caposala'].map((n) => this.tutti.find((c) => c.nome === n)?.posto).filter((x) => !!x); return v.length ? v.reduce((a, p) => a.addScaledVector(p, 1 / v.length), new THREE.Vector3(0, 1.2, 0)) : null; }
   /** Qualcuno si volta e basta. */
   occhiate(quanti = 2) { [...this.tutti].sort(() => Math.random() - 0.5).slice(0, quanti).forEach((c, i) => c.reagisce('guarda', 0.3 + i * 0.6, 3)); }
   reagisce(nome: string, u: Umore, tra = 0) { this.tutti.find((c) => c.nome === nome)?.reagisce(u, tra); }
