@@ -164,7 +164,7 @@ h1, h2, h3, p { margin: 0; }
 .mezzo.qui { grid-template-columns: 5.4em 1fr auto; background: #17303a; border-left: 4px solid var(--cielo); } .mezzo.qui span { color: var(--testo); }
 .mezzo.qui.conferma { display: flex; flex-wrap: wrap; } .mezzo.qui.conferma span { flex: 1 1 200px; }
 .guida-invio { padding: 8px 12px; margin-bottom: 6px; border-left: 4px solid var(--cielo); color: #d3edff; }
-.invio { flex-wrap: wrap; gap: 8px; } .invio > .tasto, .invio > p { flex: 1 1 100%; min-height: 50px; } /* altezza stabile: scegliendo un mezzo la mappa non si sposta sotto il dito */
+.invio { flex-wrap: wrap; gap: 8px; } .invio > .tasto, .invio > p { flex: 1 1 100%; min-height: 62px; } /* altezza stabile: scegliendo un mezzo la mappa non si sposta sotto il dito */
 .invio .dati { min-width: 0; display: flex; gap: 8px; flex: 1 1 100%; } .invio .dato { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 3px 10px; text-align: left; line-height: 1.15; font-weight: 400; } .invio .dato:first-child { flex-grow: 2; }
 .dato span { display: block; color: var(--quieto); } .dato.si span { color: #3a4a50; } .dato b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dato.manca { border: 2px dashed var(--ambra); } .dato.manca b { color: var(--ambra); }
 .invio .errore { color: #ffb3ac; } .sposta { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; } .sposta p { flex: 1 1 100%; color: var(--testo); }
