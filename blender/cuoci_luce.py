@@ -98,7 +98,12 @@ for m in OL.data.materials:
     n.image = img
     m.node_tree.nodes.active = n
 bk.target, bk.margin, bk.margin_type = "IMAGE_TEXTURES", 0, "EXTEND"
+MIE = [o for n, (g, o, r) in oggetti.items() if n.startswith("cuffie_")]
+for o in MIE:  # le cuffie si portano in testa: niente ombra sul piano
+    o.hide_render = True
 bpy.ops.object.bake(type="DIFFUSE")
+for o in MIE:
+    o.hide_render = False
 print("LIGHTMAP COTTA", round(time.time() - T0), "s", flush=True)
 px = np.empty(LATO * LATO * 4, np.float32)
 img.pixels.foreach_get(px)

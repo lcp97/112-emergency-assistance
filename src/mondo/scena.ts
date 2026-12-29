@@ -30,7 +30,7 @@ const PELLICOLA = {
   fragmentShader: `uniform sampler2D tDiffuse; uniform float t; varying vec2 u;
     float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main(){ vec3 c = texture2D(tDiffuse, u).rgb; vec2 d = u - 0.5; float l = dot(c, vec3(0.3, 0.59, 0.11));
-      c = mix(vec3(l), c, 1.10); c = mix(c, c * c * (3.0 - 2.0 * c), 0.20);
+      c = mix(vec3(l), c, 1.10); c = mix(c, c * c * (3.0 - 2.0 * c), 0.34);
       c *= 1.0 - 0.42 * smoothstep(0.18, 0.62, dot(d, d) * 1.25);
       c += (h(gl_FragCoord.xy + fract(t) * 917.0) - 0.5) * mix(0.022, 0.008, l); gl_FragColor = vec4(c, 1.0); }`,
 };
@@ -70,7 +70,7 @@ export class Scena {
     this.qualita = qualita;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
     this.renderer.toneMapping = THREE.AgXToneMapping;
-    this.renderer.toneMappingExposure = 1.85;
+    this.renderer.toneMappingExposure = qualita === 'alta' ? 1.85 : 1.65;
     this.renderer.domElement.setAttribute('aria-label', 'Sala operativa');
     contenitore.appendChild(this.renderer.domElement);
     const c = this.renderer.domElement;
@@ -96,7 +96,7 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 2.5e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6, 'mondo/colleghi.glb': 6.7e6 };
+    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 1.2e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6, 'mondo/colleghi.glb': 6.7e6 };
     const fatti = new Map<string, number>();
     const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
@@ -160,9 +160,13 @@ export class Scena {
       x.flipY = false;
       this.schermi.set(nome, x);
     }
-    const schermo = (nome: NomeSchermo, forza: number) => new THREE.MeshStandardMaterial({
-      color: 0x040506, roughness: 0.22, envMapIntensity: 0.55, emissive: 0xffffff, emissiveMap: this.schermi.get(nome)!, emissiveIntensity: forza,
-    });
+    const schermo = (nome: NomeSchermo, forza: number) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0x040506, roughness: 0.22, envMapIntensity: 0.55, emissive: 0xffffff, emissiveMap: this.schermi.get(nome)!, emissiveIntensity: forza });
+      // Pannello opaco: lampada e spia si vedono appena, il testo resta leggibile.
+      m.onBeforeCompile = (x) => { x.fragmentShader = x.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular = min( reflectedLight.directSpecular * 0.35, vec3( 0.02 ) );'); };
+      m.customProgramCacheKey = () => 'schermo';
+      return m;
+    };
     gltf.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -368,7 +372,7 @@ export class Scena {
 
   accendi(si: boolean) {
     this.accesa = si;
-    this.lampada.intensity = si ? 1.5 : 0;
+    this.lampada.intensity = si ? 0.85 : 0;
     if (this.paralume) this.paralume.emissiveIntensity = si ? 3 : 0;
     this.renderer.shadowMap.needsUpdate = true;
   }
@@ -393,13 +397,13 @@ export class Scena {
     stati.forEach((s, i) => {
       const m = this.tasti.get('Linea' + (i + 1));
       if (!m) return;
-      const [col, f] = s === 'squilla' ? [0xff9a1f, lamp ? 2.6 : 0.15] : s === 'attiva' ? [0x35d07a, 1.5] : s === 'attesa' ? [0xffc23a, lento ? 1.4 : 0.2]
-        : s === 'persa' ? [0xff4a3d, lento ? 1.8 : 0.5] : [0x000000, 0];
+      const [col, f] = s === 'squilla' ? [0xff9a1f, lamp ? 1.1 : 0.12] : s === 'attiva' ? [0x35d07a, 0.8] : s === 'attesa' ? [0xffc23a, lento ? 0.9 : 0.15]
+        : s === 'persa' ? [0xff4a3d, lento ? 1.1 : 0.35] : [0x000000, 0];
       m.emissive.setHex(col);
       m.emissiveIntensity = f;
       squilla ||= s === 'squilla';
     });
-    this.spia.intensity = squilla && lamp ? 0.35 : 0;
+    this.spia.intensity = squilla && lamp ? 0.2 : 0;
   }
 
   async mostraTerza() {
@@ -410,6 +414,7 @@ export class Scena {
 
   impostaQualita(q: Qualita) {
     this.qualita = q;
+    this.renderer.toneMappingExposure = q === 'alta' ? 1.85 : 1.65;
     this.composer?.dispose();
     this.composer = null;
     this.lampada.shadow.mapSize.setScalar(q === 'alta' ? 1024 : 512);

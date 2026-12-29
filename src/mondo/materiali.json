@@ -1,6 +1,6 @@
 {
 "rovere": { "c": "#e6d6c4", "r": 0.62, "tex": "rovere", "mappe": "col nor", "scala": 1.6, "nor": 0.4 },
-"piano": { "c": "#ffffff", "r": 1, "tex": "piano", "mappe": "col nor ruv", "scala": 1.0, "nor": 0.12, "riflessi": 1.0, "medio": "#58544f" },
+"piano": { "c": "#ffffff", "r": 1, "tex": "piano", "mappe": "col nor ruv", "scala": 1.0, "nor": 0.12, "riflessi": 1.0, "medio": "#4c4845" },
 "intonaco": { "c": "#cfcdc4", "r": 0.88, "tex": "intonaco", "mappe": "col nor", "scala": 0.55, "nor": 0.16, "riflessi": 0.5 },
 "vernice": { "c": "#24505a", "r": 0.62, "tex": "intonaco", "mappe": "col nor", "scala": 0.55, "nor": 0.16, "riflessi": 0.7 },
 "moquette": { "c": "#5a626c", "r": 1, "tex": "moquette", "mappe": "col nor", "scala": 1, "nor": 1, "riflessi": 0.12, "medio": "#2c3036" },
@@ -58,6 +58,7 @@
 "faldone_verde": { "c": "#2b5f47", "r": 0.6, "m": 0 },
 "cartone": { "c": "#a17e55", "r": 0.9, "m": 0 },
 "cartone_scuro": { "c": "#3a2219", "r": 0.6, "m": 0 },
+"filo_acqua": { "c": "#dfeaee", "r": 0.08, "m": 0 },
 "acqua": { "c": "#7fb0c4", "r": 0.1, "m": 0 },
 "sughero": { "c": "#a9794c", "r": 0.95, "m": 0 },
 "cialda_viola": { "c": "#5c3280", "r": 0.25, "m": 0.8 },

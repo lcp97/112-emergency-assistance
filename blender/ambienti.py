@@ -325,7 +325,6 @@ def _giacca(p, x, y, z, colore, seme, banda=False):
             raggio = 0.062 - 0.020 * t + 0.004 * math.sin(t * 34 + f[4])
             manica.append([(cx + raggio * math.cos(math.tau * i / n2), cy + raggio * 0.85 * math.sin(math.tau * i / n2) + 0.004 * math.sin(t * 27 + i), cz + 0.03 * -s * math.cos(math.tau * i / n2) * (1 - t)) for i in range(n2)])
         pelle("manica", manica, True, (11, 12, 16, 17))
-        p.append(box("tasca", (0.085, 0.004, 0.010), (x + s * 0.105, y + 0.178, z - 0.50), "gomma", 0.001, 1, rot=(0, s * 0.35, 0)))
 
 
 def arredi():
@@ -610,7 +609,7 @@ def bagno():
     o = box("plaf", (1.26, 0.10, 0.045), (sx - 0.55, -5.75, h - 0.023), "plastica_chiara", 0.006, 1)
     o.name = "PlafBagno"
     # filo d'acqua: il gioco lo mostra solo a rubinetto aperto
-    o = cil("Acqua", 0.0045, 0.212, (0, 0, 0), "acqua", r2=0.0060, lati=16, smusso=0)
+    o = cil("Acqua", 0.0045, 0.212, (0, 0, 0), "filo_acqua", r2=0.0060, lati=16, smusso=0)
     o.location = (sx, sy + 0.170, 0.959)
     # leva del rubinetto
     c = Vector((sx + 0.018, sy + 0.030, 0.985))

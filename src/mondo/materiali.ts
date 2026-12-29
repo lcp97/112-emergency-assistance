@@ -140,7 +140,7 @@ export class Materiali {
         `#include <aomap_fragment>
         reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 1.2 ) );
         { vec3 pm = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
-          if ( pm.z > ${(this.luci.stanza.max[2] + 0.05).toFixed(2)} || pm.x > ${(this.luci.stanza.max[0] + 0.05).toFixed(2)} ) { vec3 su = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ); reflectedLight.indirectSpecular = material.specularColor * ${li} * 0.32 * ( 0.75 + 0.75 * smoothstep( -0.3, 0.9, su.y ) ); } }\nreflectedLight.indirectSpecular *= clamp(sqrt(dot(${li}, vec3(0.333))) * 1.9 + 0.05, 0.0, 1.15);`);
+          if ( pm.z > ${(this.luci.stanza.max[2] + 0.05).toFixed(2)} || pm.x > ${(this.luci.stanza.max[0] + 0.05).toFixed(2)} ) { vec3 su = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ); reflectedLight.indirectSpecular = material.specularColorBlended * ${li} * 0.32 * ( 0.75 + 0.75 * smoothstep( -0.3, 0.9, su.y ) ); } }\nreflectedLight.indirectSpecular *= clamp(sqrt(dot(${li}, vec3(0.333))) * 1.9 + 0.05, 0.0, 1.15);`);
       if (usura) {
         s.uniforms.usura = { value: usura };
         s.fragmentShader = 'uniform sampler2D usura;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>

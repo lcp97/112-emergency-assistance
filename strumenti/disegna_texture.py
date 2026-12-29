@@ -122,7 +122,7 @@ def piano():
     """Laminato scuro: grana fine, aloni e ditate nella ruvidità, qualche graffio."""
     L = 1024
     grana = rng.random((L, L)) * 0.5 + rumore(L, 256, 11) * 0.5
-    col = 84 + 18 * (grana - 0.5) + 8 * (rumore(L, 6, 12) - 0.5)
+    col = 73 + 17 * (grana - 0.5) + 8 * (rumore(L, 6, 12) - 0.5)
     dita = grigio(apri("impronte_ruv"))
     dita = np.clip((dita - np.percentile(dita, 5)) / (np.percentile(dita, 95) - np.percentile(dita, 5)), 0, 1)
     ruv = 0.46 + 0.10 * (grana - 0.5) - 0.13 * (1 - dita) * np.clip(rumore(L, 5, 13) * 2 - 0.6, 0, 1) + 0.05 * rumore(L, 9, 14)
