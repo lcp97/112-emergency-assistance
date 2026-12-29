@@ -18,7 +18,7 @@ for (const n of r.listNodes()) {
     if (nome !== 'FissoL') p.setAttribute('TEXCOORD_1', null);
     const mat = p.getMaterial()?.getName() ?? '';
     // Le UV servono solo dove c'è una texture
-    if (nome !== 'FissoL' && !/schermo|led|rovere|pannello|tessuto|pelle_nera/.test(mat) && !p.getMaterial()?.getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null);
+    if (nome !== 'FissoL' && !/schermo|legenda|led|rovere|pannello|tessuto|pelle_nera/.test(mat) && !p.getMaterial()?.getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null);
   }
 }
 await doc.transform(dedup(), weld(), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 16, quantizationVolume: 'mesh' }), prune({ keepAttributes: true }));

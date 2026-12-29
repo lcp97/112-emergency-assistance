@@ -35,8 +35,9 @@ os.makedirs(USCITA, exist_ok=True)
 
 SCR = Vector((-0.9, -1.6, 0))  # scrivania del giocatore
 OCCHI = Vector((-0.9, -2.42, 1.27))
+GRADI_PORTATILE = -48
 gruppi = {"L": [], "V": []}
-interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Plafoniere", "Cuffie", "Tazza"}
+interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Plafoniere", "Cuffie", "Tazza", "Rgb", "Legende"}
 
 
 def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False):
@@ -113,7 +114,8 @@ metti(G.centralino, su(-0.50, -0.20), 14, "centralino", unico=True)
 metti(G.telefono, su(-0.93, -0.22), 32, "telefono", unico=True)
 metti(G.tastiera, su(0.02, -0.20), 0)
 metti(G.mouse, su(0.40, -0.21), 0)
-metti(G.portatile, su(1.03, -0.12), -42, "portatile", unico=True)
+metti(G.cavi, S)
+metti(G.portatile, su(1.09, -0.17), GRADI_PORTATILE, "portatile", unico=True)
 metti(G.cuffie, su(-1.20, 0.10), 30, "cuffie", unico=True)
 metti(G.lampada, su(1.22, 0.30), 150 - 180, "lampada", unico=True)
 metti(G.tazza, su(0.66, -0.27), -40, "tazza", unico=True)
@@ -326,7 +328,7 @@ scala_v = 1.0
 bk.target = "VERTEX_COLORS"
 massimi = []
 for nome, (g, o) in oggetti.items():
-    if g != "V" or "Schermo" in nome or "Display" in nome or nome == "SchermiAltri":
+    if g != "V" or "Schermo" in nome or "Display" in nome or nome == "SchermiAltri" or nome in ("portatile_Rgb", "portatile_Legende"):
         continue
     bpy.ops.object.select_all(action="DESELECT")
     o.select_set(True)
@@ -394,6 +396,7 @@ gl = lambda v: [round(v[0], 5), round(v[2], 5), round(-v[1], 5)]  # noqa: E731  
 json.dump({
     "scalaLuce": round(scala_l, 5), "scalaVertici": round(scala_v, 5), "scalaAmbiente": round(scala_a, 5),
     "occhi": gl(OCCHI), "scrivania": gl(SCR), "sedia": gl((S.x, S.y - 0.80, 0)),
+    "portatile": gl(su(1.09, -0.17)), "gradiPortatile": GRADI_PORTATILE, "legende": G.LEGENDE, "celle": G.CELLE,
     "schermi": {k: {"c": gl(v["c"]), "n": gl(v["n"]), "w": round(v["w"], 4), "h": round(v["h"], 4)} for k, v in schermi.items()},
 }, open(os.path.join(USCITA, "luci.json"), "w"), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(bpy.app.tempdir, "sala.blend"), copy=True)

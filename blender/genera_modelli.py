@@ -28,6 +28,7 @@ COLORI = {  # colori medi: servono al calcolo dei rimbalzi di luce
     "luce_soffitto": (1, 1, 1), "ceramica": (0.7, 0.68, 0.62), "caffe": (0.05, 0.02, 0.01),
     "foglia": (0.05, 0.13, 0.045), "porta": (0.3, 0.32, 0.34), "pelle_umana": (0.55, 0.36, 0.27), "capelli": (0.03, 0.02, 0.015),
     "divisa": (0.03, 0.06, 0.14), "alta_vis": (0.9, 0.35, 0.02), "alluminio": (0.6, 0.6, 0.62),
+    "scocca": (0.03, 0.031, 0.035), "rgb": (0.02, 0.02, 0.02), "legenda": (0.02, 0.02, 0.02),
 }
 
 
@@ -266,25 +267,175 @@ def monitor():
     quad("Schermo", w, h, (0, 0.0012, zc), "schermo", inc)
 
 
+# Disposizione italiana: (scritta, larghezza in tasti). Le righe vanno dal fondo verso l'operatore.
+TASTI = [
+    [("Esc", 1.0)] + [(f"F{n}", 1.0) for n in range(1, 13)] + [("Canc", 2.0)],
+    [(c, 1.0) for c in "\\1234567890'ì"] + [("⌫", 2.0)],
+    [("Tab", 1.5)] + [(c, 1.0) for c in "QWERTYUIOPè+"] + [("↵", 1.5)],
+    [("Maiusc", 1.75)] + [(c, 1.0) for c in "ASDFGHJKLòàù"] + [("", 1.25)],
+    [("⇧", 1.25)] + [(c, 1.0) for c in "<ZXCVBNM,.-"] + [("⇧", 2.75)],
+    [("Ctrl", 1.25), ("Fn", 1.0), ("◆", 1.0), ("Alt", 1.0), ("", 5.75), ("AltGr", 1.0), ("Ctrl", 1.0), ("←", 1.0), ("↕", 1.0), ("→", 1.0)],
+]
+TASTIERINO = [["Ins", "Fine", "Pag↑", "Pag↓"], ["Num", "/", "*", "-"], ["7", "8", "9", "+"], ["4", "5", "6", "+"], ["1", "2", "3", "↵"], ["0", "0", ".", "↵"]]
+LEGENDE = sorted({t for r in TASTI for t, _ in r if t} | {t for r in TASTIERINO for t in r} | {"↑", "↓"})
+CELLE = 10  # la tavola delle scritte ha CELLE x CELLE caselle, disegnate dal gioco
+
+
+def prisma(nome, contorno, z0, z1, materiale, smusso=0.0015):
+    """Contorno XY estruso in verticale: per scocche squadrate con angoli tagliati."""
+    me = bpy.data.meshes.new(nome)
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new((x, y, z0)) for x, y in contorno])
+    e = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, vec=(0, 0, z1 - z0), verts=[v for v in e["geom"] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if smusso:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=smusso, segments=2, profile=0.5, affect="EDGES")
+    bm.to_mesh(me)
+    bm.free()
+    o = applica(collega(me, nome, materiale))
+    liscia(o)
+    return o
+
+
 def portatile():
-    w, d = 0.33, 0.23
-    p = [box("base", (w, d, 0.015), (0, 0, 0.0095), "alluminio", 0.005)]
-    p.append(box("incavo", (w - 0.035, 0.105, 0.002), (0, 0.035, 0.0168), "plastica_nera", 0.0008))
-    for r in range(5):
-        n = 14 if r else 13
-        for k in range(n):
-            if r == 4 and 3 <= k <= 9:
+    """Portatile da gioco da 16 pollici, senza marchi, con mouse e alimentatore.
+
+    Pezzi: Portatile (scocca), Rgb (parti luminose), Legende (scritte dei tasti), Schermo.
+    """
+    w, d, h = 0.372, 0.275, 0.024
+    x1, y0, y1 = w / 2, -d / 2, d / 2
+    p, luce = [], []
+    sagoma = [(-x1, y0 + 0.010), (-x1 + 0.010, y0), (x1 - 0.010, y0), (x1, y0 + 0.010), (x1, y1 - 0.034), (x1 - 0.022, y1), (-x1 + 0.022, y1), (-x1, y1 - 0.034)]
+    p.append(prisma("fondo", [(x * 0.985, y * 0.985) for x, y in sagoma], 0.003, 0.012, "scocca"))
+    p.append(prisma("scocca", sagoma, 0.0105, h, "scocca", 0.0022))
+    for x in (-0.15, 0.15):
+        for y in (-0.11, 0.09):
+            p.append(box("piedino", (0.035, 0.010, 0.004), (x, y, 0.002), "gomma", 0.001, 1))
+    # striscia luminosa: davanti e lungo i fianchi, sotto il bordo della scocca
+    luce.append(box("s", (w - 0.028, 0.0016, 0.0022), (0, y0 - 0.0002, 0.0135), "rgb", 0))
+    for x in (-1, 1):
+        luce.append(box("s", (0.0016, 0.150, 0.0022), (x * (x1 + 0.0002), y0 + 0.088, 0.0135), "rgb", 0))
+    # fianchi: griglie verso il fondo, prese a sinistra e a destra
+    for x in (-1, 1):
+        p.append(box("bocca", (0.002, 0.056, 0.0085), (x * (x1 - 0.0008), 0.064, 0.0180), "gomma", 0.0005, 1))
+        for k in range(12):
+            p.append(box("aletta", (0.0024, 0.0012, 0.0085), (x * (x1 - 0.0006), 0.0382 + k * 0.0047, 0.0180), "metallo_nero", 0))
+        for k, (l, a) in enumerate(((0.013, 0.0055), (0.013, 0.0055), (0.009, 0.0035))):
+            p.append(box("presa", (0.003, l, a), (x * (x1 - 0.0007), 0.016 - k * 0.021, 0.0185), "gomma", 0.0008, 1))
+    # retro: due bocche con alette e una presa al centro
+    for x in (-0.098, 0.098):
+        p.append(box("bocca", (0.120, 0.002, 0.011), (x, y1 - 0.0008, 0.0175), "gomma", 0.0005, 1))
+        for k in range(24):
+            p.append(box("aletta", (0.0014, 0.0026, 0.011), (x - 0.0575 + k * 0.005, y1 - 0.0006, 0.0175), "metallo_nero", 0))
+    # ripiano dietro la cerniera, con feritoie oblique
+    for k in range(30):
+        x = -0.145 + k * 0.010
+        p.append(box("feritoia", (0.0050, 0.017, 0.0008), (x, 0.1215, h + 0.0001), "gomma", 0, rot=(0, 0, -0.35)))
+    # tastiera
+    u, alto, sx, top = 0.0178, 0.0178, -0.1705, 0.0795
+    fondo_y = top - 0.0125 - 5 * alto
+    p.append(box("incavo", (0.349, top - fondo_y + 0.005, 0.0012), (0.0005, (top + fondo_y) / 2, h), "gomma", 0.0005, 1))
+    luce.append(box("sotto", (0.345, top - fondo_y + 0.001, 0.0006), (0.0005, (top + fondo_y) / 2, h + 0.0006), "rgb", 0))
+    scritte = []
+
+    def tasto(t, x, y, lx, ly):
+        """x, y: angolo in alto a sinistra."""
+        c = (x + lx / 2, y - ly / 2)
+        p.append(box("k", (lx - 0.0024, ly - 0.0024, 0.0032), (*c, h + 0.0022), "tasto", 0.0007, 1))
+        if t:
+            scritte.append((t, c[0], c[1], min(ly, 0.0150) * 0.5))
+    y = top
+    for r, riga in enumerate(TASTI):
+        a, x = (0.0125 if r == 0 else alto), sx
+        for t, n in riga:
+            if t == "↕":
+                tasto("↑", x, y, u, a / 2 + 0.0006)
+                tasto("↓", x, y - a / 2 + 0.0006, u, a / 2 + 0.0006)
+            else:
+                tasto(t, x, y, n * u, a)
+            x += n * u
+        x = sx + 15 * u + 0.0035
+        for c, t in enumerate(TASTIERINO[r]):
+            doppio = (r in (2, 4) and c == 3)
+            if (r in (3, 5) and c == 3) or (r == 5 and c == 1):
                 continue
-            p.append(box("k", (0.0175, 0.0165, 0.003), (-0.133 + k * 0.0205, 0.075 - r * 0.0198, 0.0185), "tasto", 0.0008, 1))
-    p.append(box("spazio", (0.14, 0.0165, 0.003), (-0.133 + 6 * 0.0205, 0.075 - 4 * 0.0198, 0.0185), "tasto", 0.0008, 1))
-    p.append(box("trackpad", (0.11, 0.066, 0.001), (0, -0.064, 0.0172), "metallo", 0.0004))
-    inc = math.radians(17)
-    cz, cy = 0.017 + 0.11 * math.cos(inc), 0.113 + 0.11 * math.sin(inc)
-    p.append(box("coperchio", (w, 0.007, 0.222), (0, cy + 0.004, cz), "alluminio", 0.003, rot=(-inc, 0, 0)))
-    p.append(box("cornice", (w - 0.006, 0.001, 0.214), (0, cy + 0.0002, cz), "plastica_nera", 0.0003, 1, rot=(-inc, 0, 0)))
-    p.append(cil("cerniera", 0.006, 0.26, (0, 0.113, 0.016), "metallo_nero", rot=(0, math.pi / 2, 0)))
+            tasto(t, x + c * u, y, u * (2 if r == 5 and c == 0 else 1), a * (2 if doppio else 1))
+        y -= a
+    # touchpad con bordo sottile
+    p.append(box("tp", (0.128, 0.076, 0.0008), (-0.028, -0.0925, h + 0.0002), "gomma", 0.0003, 1))
+    p.append(box("tp2", (0.1264, 0.0744, 0.0010), (-0.028, -0.0925, h + 0.0004), "plastica_nera", 0.0003, 1))
+    # cerniera arretrata e coperchio sottile
+    inc, yc = math.radians(17), 0.0965
+    for x in (-0.115, 0.115):
+        p.append(cil("cerniera", 0.0062, 0.062, (x, yc, h + 0.0035), "metallo_nero", rot=(0, math.pi / 2, 0), lati=24))
+    H = 0.222
+    asse = Vector((0, math.sin(inc), math.cos(inc)))
+    fuori = Vector((0, math.cos(inc), -math.sin(inc)))
+    base = Vector((0, yc - 0.001, h + 0.004))
+    cen = base + asse * (H / 2)
+    p.append(box("coperchio", (w, 0.0065, H), cen + fuori * 0.0040, "scocca", 0.0022, 2, rot=(-inc, 0, 0)))
+    p.append(box("cornice", (w - 0.004, 0.0012, H - 0.004), cen + fuori * 0.0003, "gomma", 0.0004, 1, rot=(-inc, 0, 0)))
+    p.append(cil("camera", 0.0016, 0.0006, cen + asse * (H / 2 - 0.0045) - fuori * 0.0005, "metallo", rot=(math.pi / 2 - inc, 0, 0), lati=16, smusso=0))
+    for x in (-1, 1):  # nervature oblique sul dorso del coperchio
+        p.append(box("nervatura", (0.0035, 0.0016, 0.19), cen + fuori * 0.0074 + Vector((x * 0.075, 0, 0)), "metallo_nero", 0.0005, 1, rot=(-inc, x * 0.28, 0)))
+    luce.append(box("riga", (0.090, 0.0012, 0.0016), cen + fuori * 0.0074 - asse * 0.088, "rgb", 0, rot=(-inc, 0, 0)))
+    # alimentatore, a sinistra
+    ax = -0.246
+    p.append(prisma("mattone", [(ax - 0.033, -0.066), (ax - 0.029, -0.070), (ax + 0.029, -0.070), (ax + 0.033, -0.066),
+                                (ax + 0.033, 0.066), (ax + 0.029, 0.070), (ax - 0.029, 0.070), (ax - 0.033, 0.066)], 0.0, 0.027, "plastica_nera", 0.003))
+    luce.append(box("spia", (0.006, 0.0014, 0.0010), (ax, -0.052, 0.0272), "rgb", 0))
+    p.append(tubo("cavo", [(ax + 0.012, 0.069, 0.013), (ax + 0.016, 0.105, 0.005), (-0.200, 0.172, 0.004), (-0.085, 0.178, 0.006), (-0.012, 0.150, 0.014), (-0.008, y1 - 0.001, 0.0165)], 0.0026, "gomma"))
+    p.append(cil("spinotto", 0.0046, 0.020, (-0.008, y1 + 0.009, 0.0165), "gomma", rot=(math.pi / 2, 0, 0), lati=20))
+    # mouse da gioco
+    mx, my = -0.020, -0.212
+    o = sfera("m", 0.05, (0, 0, 0.004), "scocca", (0.64, 1.18, 0.70))
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0.0025), plane_no=(0, 0, 1), clear_inner=True)
+    for lato in (-1, 1):  # fianchi tagliati piatti
+        r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(lato * 0.0262, 0, 0), plane_no=(lato, 0, 0.22), clear_outer=True)
+        bmesh.ops.contextual_create(bm, geom=[e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(o.data)
+    bm.free()
+    liscia(o, 40)
+    o.data.transform(Matrix.Translation((mx, my, 0)))
+    p.append(o)
+    p.append(box("fessura", (0.0014, 0.050, 0.010), (mx, my - 0.036, 0.0310), "gomma", 0, rot=(0.42, 0, 0)))
+    p.append(cil("rotella", 0.0085, 0.0075, (mx, my - 0.034, 0.0300), "gomma", rot=(0, math.pi / 2, 0), lati=24))
+    luce.append(cil("anello", 0.0088, 0.0022, (mx, my - 0.034, 0.0300), "rgb", rot=(0, math.pi / 2, 0), lati=24, smusso=0))
+    luce.append(cil("filo", 0.0305, 0.0016, (0, 0, 0), "rgb", lati=40, smusso=0))
+    luce[-1].data.transform(Matrix.Translation((mx, my, 0.0032)) @ Matrix.Diagonal((0.93, 1.90, 1, 1)))
+
     unisci("Portatile", p)
-    quad("Schermo", 0.312, 0.1755, (0, cy - 0.0008, cz + 0.004), "schermo", inc)
+    unisci("Rgb", luce)
+    # scritte: un quadratino per tasto, con le coordinate della sua casella
+    me = bpy.data.meshes.new("Legende")
+    vs, fs, uv = [], [], []
+    for t, x, y, m in scritte:
+        i = LEGENDE.index(t)
+        u0, v0 = (i % CELLE) / CELLE, (i // CELLE) / CELLE
+        m *= 0.92
+        k = len(vs)
+        for (sx_, sy_) in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            vs.append((x + sx_ * m, y + sy_ * m, h + 0.0040))
+            uv.append((u0 + (sx_ + 1) / 2 / CELLE, v0 + (sy_ + 1) / 2 / CELLE))
+        fs.append((k, k + 1, k + 2, k + 3))
+    me.from_pydata(vs, [], fs)
+    lay = me.uv_layers.new(name="UVMap")
+    for i, c in enumerate(uv):
+        lay.data[i].uv = c
+    collega(me, "Legende", "legenda")["uv_ok"] = 1
+    quad("Schermo", 0.354, 0.199, cen - fuori * 0.0006 + asse * 0.0035, "schermo", inc)
+
+
+def cavi():
+    """Cavi di lampada e alimentatore, nel sistema della scrivania del giocatore: scendono oltre il bordo destro."""
+    unisci("Cavi", [
+        tubo("cavo", [(0.972, 0.063, 0.753), (1.02, 0.115, 0.745), (1.13, 0.165, 0.744), (1.27, 0.120, 0.744), (1.346, 0.085, 0.745), (1.360, 0.080, 0.70), (1.362, 0.085, 0.30), (1.33, 0.14, 0.012), (1.10, 0.36, 0.006)], 0.0030, "gomma"),
+        tubo("cavo2", [(1.262, 0.365, 0.750), (1.300, 0.375, 0.744), (1.346, 0.368, 0.744), (1.360, 0.366, 0.70), (1.362, 0.360, 0.30), (1.33, 0.37, 0.012), (1.15, 0.40, 0.006)], 0.0028, "gomma"),
+    ])
 
 
 def centralino():
@@ -426,7 +577,6 @@ def lampada():
     for q in (B, C):
         p.append(cil("snodo", 0.013, 0.034, q, "metallo", rot=(0, math.pi / 2, 0)))
     p.append(cil("paralume", 0.082, 0.10, (0, -0.145, 0.525), "metallo_nero", r2=0.034, rot=(math.radians(-14), 0, 0), smusso=0.004))
-    p.append(tubo("cavo", [(0, 0.08, 0.01), (0.04, 0.2, 0.004), (0.12, 0.3, 0.004)], 0.0028, "gomma"))
     unisci("Lampada", p)
     unisci("Luce", [cil("l", 0.070, 0.004, (0, -0.158, 0.472), "led", rot=(math.radians(-14), 0, 0))])
 

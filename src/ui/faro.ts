@@ -1,5 +1,5 @@
 /**
- * GUARDAFARO: il gioco sul PC personale. Un faro, notte, scogli. Tieni il fascio sulle barche finché ti vedono e virano.
+ * GUARDAFARO: il gioco sul portatile personale. Un faro, notte, scogli. Tieni il fascio sulle barche finché ti vedono e virano.
  * Si ferma da solo quando squilla il telefono e riprende da dov'era.
  */
 interface Barca { x: number; y: number; a: number; v: number; serve: number; vista: number; tipo: 0 | 1 | 2; salva: number }

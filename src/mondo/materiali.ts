@@ -22,9 +22,11 @@ const DEF: Record<string, Def> = {
   tasto: { c: 0x2c2e31, r: 0.6 }, gomma: { c: 0x101011, r: 0.85 }, ceramica: { c: 0xd8d2c4, r: 0.22 }, caffe: { c: 0x1c0d06, r: 0.12 },
   porta: { c: 0x73787c, r: 0.55 }, pelle_umana: { c: 0xb98568, r: 0.6 }, capelli: { c: 0x1d130d, r: 0.7 }, divisa: { c: 0x1c2f4d, r: 0.9, riflessi: 0.35 },
   alta_vis: { c: 0xff8a1f, r: 0.6 }, foglia: { c: 0x3b5f35, r: 0.5 }, led: { c: 0xffffff, r: 0.5 },
+  scocca: { c: 0x1b1c20, r: 0.4, m: 0.3 },
 };
 
 export interface Luci { scalaLuce: number; scalaVertici: number; scalaAmbiente: number; occhi: number[]; scrivania: number[]; sedia: number[];
+  portatile: number[]; gradiPortatile: number; legende: string[]; celle: number;
   schermi: Record<string, { c: number[]; n: number[]; w: number; h: number }> }
 
 export class Materiali {

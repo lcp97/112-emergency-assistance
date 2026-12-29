@@ -330,7 +330,7 @@ export class Interfaccia {
       this.metti('avvisi', this.avvisi.map((a) => `<div class="avviso ${a.tono}">${e(a.testo)}</div>`).join(''));
       this.el.hudTel.hidden = !t.attiva;
       if (t.attiva) this.metti('hudTel', this.telefonata(t.attiva, false));
-      this.metti('rapidi', [['scheda', 'Scheda'], ['mappa', 'Mappa'], ['protocolli', 'Protocolli'], ['portatile', 'PC']].map(([k, n]) => `<button class="tasto" data-a="apri" data-v="${k}">${n}</button>`).join(''));
+      this.metti('rapidi', [['scheda', 'Scheda'], ['mappa', 'Mappa'], ['protocolli', 'Protocolli'], ['portatile', 'Portatile']].map(([k, n]) => `<button class="tasto" data-a="apri" data-v="${k}">${n}</button>`).join(''));
       const co = this.suggerimento();
       this.el.consiglio.hidden = !co || !!t.attiva;
       this.el.consiglio.textContent = co;

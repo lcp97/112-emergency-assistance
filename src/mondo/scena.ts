@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Materiali, type Luci } from './materiali.ts';
+import { Rgb } from './rgb.ts';
 import { Esterno } from './esterno.ts';
 import { Regia } from './camera.ts';
 import { LAYER_PROTAGONISTA, Protagonista } from './persona.ts';
@@ -21,6 +22,7 @@ export class Scena {
   regia!: Regia;
   persona!: Protagonista;
   esterno = new Esterno();
+  private rgb!: Rgb;
   schermi = new Map<NomeSchermo, THREE.CanvasTexture>();
   private nodi = new Map<string, THREE.Object3D>();
   private cliccabili: { o: THREE.Object3D; b: Bersaglio }[] = [];
@@ -70,7 +72,7 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { 'mondo/sala.glb': 6.8e6, 'mondo/luce.webp': 3.7e5, 'mondo/ambiente.webp': 3e4 };
+    const pesi: Record<string, number> = { 'mondo/sala.glb': 7.1e6, 'mondo/luce.webp': 3.7e5, 'mondo/ambiente.webp': 3e4 };
     const fatti = new Map<string, number>();
     const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
@@ -122,6 +124,7 @@ export class Scena {
 
     const gltf = await new GLTFLoader().parseAsync(glb, '');
     gltf.scene.updateMatrixWorld(true);
+    this.rgb = new Rgb(this.luci, aniso);
     const spente = new THREE.MeshBasicMaterial({ color: 0x05070a });
     for (const [nome, t] of Object.entries(tele) as [NomeSchermo, HTMLCanvasElement][]) {
       const x = new THREE.CanvasTexture(t);
@@ -147,6 +150,8 @@ export class Scena {
       else if (ruolo === 'Vetri') { m.material = this.esterno.vetro; m.renderOrder = 3; }
       else if (ruolo === 'Plafoniere') m.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.8, 0.58).multiplyScalar(2.2) });
       else if (ruolo === 'Led') m.material = new THREE.MeshBasicMaterial({ color: 0x6fd6ff });
+      else if (ruolo === 'Rgb') m.material = this.rgb.luce;
+      else if (ruolo === 'Legende') { m.material = this.rgb.legende; m.renderOrder = 2; }
       else if (nome === 'lampada_Luce') { this.paralume = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffc890, emissiveIntensity: 3 }); m.material = this.paralume; }
       else if (/^centralino_(Linea|Tasto)/.test(nome)) {
         const k = mat.dai('tasto', true).clone();
@@ -162,7 +167,7 @@ export class Scena {
       m.matrixAutoUpdate = false;
       m.updateMatrix();
     });
-    this.scena.add(gltf.scene, this.esterno.gruppo);
+    this.scena.add(gltf.scene, this.esterno.gruppo, this.rgb.riflesso);
     this.etichette();
     this.bersagli();
     this.persona = new Protagonista(this.luci.sedia, this.luci.occhi);
@@ -347,6 +352,8 @@ export class Scena {
     this.ridimensiona();
     this.regia.applica(dt);
     this.esterno.aggiorna(t, ore);
+    this.rgb.livello(!!this.composer);
+    this.rgb.aggiorna(t);
     if (this.composer) this.composer.render(dt);
     else this.renderer.render(this.scena, this.regia.camera);
   }

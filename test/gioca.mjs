@@ -60,6 +60,7 @@ for (let i = 0; i < 24; i++) { // mira alla barca più vicina
   if (i === 14) { await foto('04-faro'); await misura('faro'); }
   await pausa(250);
 }
+if (await f.evaluate(() => { const r = window.__112.faro.tela.getBoundingClientRect(); return r.width < 200 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.top < 0; })) problemi.push('minigioco: campo tagliato');
 const faro = await f.evaluate(() => [window.__112.faro.stato, window.__112.faro.punti]);
 if (faro[1] === 0) problemi.push(`minigioco: nessun punto (${faro})`);
 await velocita(4);
