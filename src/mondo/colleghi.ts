@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { GUADAGNO } from './materiali.ts';
+import { illumina, sondaDa } from './sonde.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /** Un posto della sala: `gradi` 0 = verso il videowall; `sonda` = luce calcolata in quel punto (9 coefficienti RGB). */
-export interface Postazione { nome: string; posa: string; pos: number[]; gradi: number; sonda?: number[] }
+export interface Postazione { nome: string; posa: string; pos: number[]; gradi: number; sonda?: number[]; /** la stessa, con la sola luce dell'alba */ alba?: number[] }
 export type Umore = 'scuote' | 'ride' | 'guarda';
 
 const DURATE = { scrive: [12, 26], ascolta: [8, 18], parla: [9, 18], fermo: [18, 40] } as const;
@@ -13,33 +13,6 @@ const ABITUDINI: Record<string, [Ciclo, number][]> = { seduto: [['scrive', 0.5],
 const SCHIARITA = 1.45;
 const SU = new THREE.Vector3(0, 1, 0);
 const caso = (a: number, b: number) => a + Math.random() * (b - a);
-
-/**
- * Luce dei personaggi: si muovono, quindi niente lightmap. La sala in quel punto è riassunta in nove coefficienti, valutati sulla normale;
- * i riflessi si attenuano dove la persona fa ombra a sé stessa.
- */
-function illumina(m: THREE.MeshStandardMaterial, sonda: THREE.Vector3[], pelle: boolean) {
-  m.onBeforeCompile = (s) => {
-    s.uniforms.uSonda = { value: sonda };
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>
-uniform vec3 uSonda[9];
-vec3 luceSonda(vec3 n) {
-  vec3 r = uSonda[0] * 0.886227;
-  r += uSonda[1] * 1.023328 * n.y + uSonda[2] * 1.023328 * n.z + uSonda[3] * 1.023328 * n.x;
-  r += uSonda[4] * 0.858086 * n.x * n.y + uSonda[5] * 0.858086 * n.y * n.z + uSonda[6] * (0.743125 * n.z * n.z - 0.247708);
-  r += uSonda[7] * 0.858086 * n.x * n.z + uSonda[8] * 0.429043 * (n.x * n.x - n.y * n.y);
-  return max(r, vec3(0.0));
-}`)
-      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-vec3 nMondo = transformNormalByInverseViewMatrix(geometryNormal, viewMatrix);
-vec3 luceQui = luceSonda(nMondo);
-${pelle ? 'luceQui = mix(luceQui, luceSonda(normalize(nMondo + vec3(0.0, 0.35, 0.0))), vec3(0.45, 0.16, 0.08));' : ''}
-irradiance += luceQui;`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectSpecular *= clamp(dot(luceQui, vec3(0.333)) * 1.2 + 0.08, 0.0, 1.0);');
-  };
-  m.customProgramCacheKey = () => 'sonda' + pelle;
-}
 
 class Collega {
   nome: string;
@@ -189,6 +162,9 @@ class Collega {
 export class Colleghi {
   gruppo = new THREE.Group();
   private tutti: Collega[] = [];
+  private luci: { sonda: THREE.Vector3[]; notte: THREE.Vector3[]; alba: THREE.Vector3[] }[] = [];
+  /** Quanta luce entra dalle finestre: 0 notte, 1 mattina. */
+  giorno(k: number) { for (const l of this.luci) l.sonda.forEach((v, i) => v.copy(l.notte[i]).addScaledVector(l.alba[i], k)); }
 
   async carica(glb: ArrayBuffer, posti: Postazione[], anisotropia: number) {
     const g = await new GLTFLoader().parseAsync(glb, '');
@@ -198,7 +174,8 @@ export class Colleghi {
     for (const p of posti) {
       const rig = g.scene.children.find((o) => o.name === p.nome);
       if (!rig) { console.warn('manca il collega', p.nome); continue; }
-      const s = p.sonda ?? [], sonda = Array.from({ length: 9 }, (_, i) => (s.length === 27 ? new THREE.Vector3(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]).multiplyScalar(GUADAGNO * SCHIARITA) : new THREE.Vector3().setScalar([0.42, 0.16][i] ?? 0)));
+      const notte = sondaDa(p.sonda, SCHIARITA), alba = sondaDa(p.alba, SCHIARITA), sonda = notte.map((v) => v.clone());
+      this.luci.push({ sonda, notte, alba });
       this.gruppo.add(rig);
       this.tutti.push(new Collega(rig, p, g.animations, sonda));
       if (p.posa === 'in piedi') this.gruppo.add(this.ombra(p.pos));

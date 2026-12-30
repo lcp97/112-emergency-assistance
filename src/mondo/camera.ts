@@ -28,6 +28,20 @@ export class Regia {
 
   constructor(occhi: THREE.Vector3) { this.occhi = occhi; this.applica(0); }
 
+  // ---- occhiate: lo sguardo accompagna un gesto e poi torna da solo dov'era
+  private occh = { x: 0, y: 0, vx: 0, vy: 0, resta: 0 };
+  /** Dà un'occhiata a un punto per `sec` secondi; `quanto` = parte dello scarto da coprire. Se il giocatore trascina, si annulla. */
+  occhiata(c: THREE.Vector3, sec: number, quanto = 0.8) {
+    if (this.vista !== 'libera' || this.movimentoRidotto || this.trascina) return;
+    const d = c.clone().sub(this.occhi), i = Math.atan2(-d.x, -d.z), b = Math.atan2(d.y, Math.hypot(d.x, d.z)) + 0.10;
+    this.occh.vx = THREE.MathUtils.clamp((i - this.imb) * quanto, -1.1, 1.1); this.occh.vy = THREE.MathUtils.clamp((b - this.bec) * quanto, -0.5, 0.3); this.occh.resta = sec;
+  }
+  /** Posizione della testa senza lo sporgersi del busto: da lì partono le spalle. */
+  testa = new THREE.Vector3();
+  /** Di quanto il corpo si sporge verso ciò che prende: la testa ne segue una parte. */
+  sporge = new THREE.Vector3();
+  get muove() { return this.k < 1; }
+
   /** Gira lo sguardo verso un punto, con calma. */
   verso(c: THREE.Vector3) {
     const d = c.clone().sub(this.occhi);
@@ -40,6 +54,7 @@ export class Regia {
 
   ruota(dx: number, dy: number) {
     this.dolce = false;
+    this.occh.resta = 0;
     if (this.vista !== 'libera') return;
     const s = 0.0032 * this.sensibilita * (this.camera.fov / 60);
     this.imb += dx * s;
@@ -71,9 +86,12 @@ export class Regia {
   private posa(p: THREE.Vector3, q: THREE.Quaternion) {
     p.copy(this.occhi);
     // la testa ruota attorno al collo: piccolo spostamento naturale
-    p.x += -Math.sin(this.mi) * 0.07;
-    p.z += (1 - Math.cos(this.mi)) * 0.05;
-    q.setFromEuler(new THREE.Euler(this.mb, this.mi, 0, 'YXZ'));
+    const mi = this.mi + this.occh.x, mb = this.mb + this.occh.y;
+    p.x += -Math.sin(mi) * 0.07;
+    p.z += (1 - Math.cos(mi)) * 0.05;
+    this.testa.copy(p);
+    p.addScaledVector(this.sporge, 0.55);
+    q.setFromEuler(new THREE.Euler(mb, mi, 0, 'YXZ'));
   }
 
   private vai(dopo: (() => void) | null) {
@@ -124,12 +142,14 @@ export class Regia {
     this.vista = 'cammino';
     this.k = 1;
   }
+  private inPiu = new THREE.Vector3();
   private andata: THREE.Vector3[] = [];
   /** Dal punto in cui si è fino alla sedia. */
   siediti(diCorsa: boolean, fine: () => void) {
     const io = this.camera.position, d = (p: THREE.Vector3) => p.distanceTo(this.occhi);
     this.imb = this.mi = 0; this.bec = this.mb = -0.1; this.vi = this.vb = 0;
     const via = this.andata.filter((p) => d(p) < d(io) - 0.4).reverse(), a = new THREE.Vector3(), q = new THREE.Quaternion();
+    this.occh = { x: 0, y: 0, vx: 0, vy: 0, resta: 0 }; this.sporge.set(0, 0, 0);
     this.posa(a, q);
     this.cammina(via, a, a.clone().add(new THREE.Vector3(0, 0, -1).applyQuaternion(q)), () => { this.vista = 'libera'; fine(); }, undefined, diCorsa ? 3.6 : 2.2, false);
   }
@@ -159,10 +179,20 @@ export class Regia {
     if (fretta > 0) { this.camera.position.x += Math.sin(t * 13) * 0.0022 * fretta * Math.max(0, Math.sin(t * 0.9)); this.camera.position.y += Math.sin(t * 26) * 0.0012 * fretta * Math.max(0, Math.sin(t * 0.9)); }
   }
 
-  get ferma() { return this.k >= 1 && !this.trascina && Math.abs(this.vi) + Math.abs(this.vb) < 1e-5 && Math.abs(this.imb - this.mi) + Math.abs(this.bec - this.mb) < 1e-5; }
+  get ferma() { return this.k >= 1 && !this.trascina && Math.abs(this.vi) + Math.abs(this.vb) < 1e-5 && Math.abs(this.imb - this.mi) + Math.abs(this.bec - this.mb) < 1e-5 && Math.abs(this.occh.x) + Math.abs(this.occh.y) < 1e-3; }
 
   applica(dt: number) {
-    if (this.vista === 'cammino') { if (this.via) this.procedi(dt); return; }
+    if (this.vista === 'cammino') {
+      this.camera.position.sub(this.inPiu);
+      if (this.via) this.procedi(dt);
+      this.testa.copy(this.camera.position);
+      this.camera.position.add(this.inPiu.copy(this.sporge).multiplyScalar(this.via ? 0 : 0.5));
+      return;
+    }
+    this.inPiu.set(0, 0, 0);
+    const oc = this.occh, w = 1 - Math.exp(-dt * (oc.resta > 0 ? 6.5 : 4));
+    oc.resta -= dt;
+    oc.x += ((oc.resta > 0 ? oc.vx : 0) - oc.x) * w; oc.y += ((oc.resta > 0 ? oc.vy : 0) - oc.y) * w;
     if (!this.trascina) { // inerzia
       this.imb += this.vi; this.bec += this.vb;
       const s = Math.exp(-dt * 9);

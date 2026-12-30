@@ -5,7 +5,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { Materiali, stanzaPerRiflessi, type Luci } from './materiali.ts';
+import { GIORNO, Materiali, stanzaPerRiflessi, type Luci } from './materiali.ts';
+import type { Gesti, Momento } from './gesti.ts';
 import { Rgb } from './rgb.ts';
 import { Esterno } from './esterno.ts';
 import type { Meteo } from '../gioco/notti.ts';
@@ -22,15 +23,21 @@ export type Qualita = 'alta' | 'leggera';
 export const NOMI_SCHERMI = ['scheda', 'mappa', 'protocolli', 'portatile', 'videowall', 'centralino', 'telefono'] as const;
 export type NomeSchermo = (typeof NOMI_SCHERMI)[number];
 export type Bersaglio = { tipo: 'schermo'; nome: NomeSchermo } | { tipo: 'linea'; n: number } | { tipo: 'tasto'; nome: string }
-  | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'barca' } | { tipo: 'calendario' } | { tipo: 'pausa'; id: string };
+  | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'penna' } | { tipo: 'barca' } | { tipo: 'calendario' } | { tipo: 'pausa'; id: string };
 
+const ALBA = 2.6;
 /** Ultimo passaggio in alta qualità: grana leggera (toglie anche le bande nei toni scuri) e bordi appena più scuri. */
 const PELLICOLA = {
-  uniforms: { tDiffuse: { value: null }, t: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, t: { value: 0 }, sonno: { value: 0 }, passo: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
   vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float t; varying vec2 u;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float t; uniform float sonno; uniform vec2 passo; varying vec2 u;
     float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-    void main(){ vec3 c = texture2D(tDiffuse, u).rgb; vec2 d = u - 0.5; float l = dot(c, vec3(0.3, 0.59, 0.11));
+    void main(){ vec3 c = texture2D(tDiffuse, u).rgb; vec2 d = u - 0.5;
+      if (sonno > 0.01) { // occhi stanchi: ci si vede doppio, e i bordi vanno fuori fuoco per primi
+        float r = sonno * (2.0 + 9.0 * smoothstep(0.02, 0.4, dot(d, d))), a = h(gl_FragCoord.xy) * 0.7; vec3 s = c * 1.5;
+        for (int i = 0; i < 10; i++) { float g = a + float(i) * 2.39996, q = sqrt((float(i) + 0.5) / 10.0); s += texture2D(tDiffuse, u + passo * r * q * vec2(cos(g), sin(g))).rgb; }
+        c = mix(s / 11.5, texture2D(tDiffuse, u + vec2(passo.x * sonno * 9.0, passo.y * sonno * 2.0)).rgb, 0.30 * sonno); }
+      float l = dot(c, vec3(0.3, 0.59, 0.11));
       c = mix(vec3(l), c, 1.10); c = mix(c, c * c * (3.0 - 2.0 * c), 0.34);
       c *= 1.0 - 0.42 * smoothstep(0.18, 0.62, dot(d, d) * 1.25);
       c += (h(gl_FragCoord.xy + fract(t) * 917.0) - 0.5) * mix(0.022, 0.008, l); gl_FragColor = vec4(c, 1.0); }`,
@@ -47,17 +54,24 @@ export class Scena {
   schermi = new Map<NomeSchermo, THREE.CanvasTexture>();
   private nodi = new Map<string, THREE.Object3D>();
   private cliccabili: { o: THREE.Object3D; b: Bersaglio }[] = [];
-  private luci!: Luci;
+  luci!: Luci;
   private composer: EffectComposer | null = null;
   private bloom: UnrealBloomPass | null = null;
   private pellicola: ShaderPass | null = null;
+  /** Vista che si annebbia per il sonno, 0-1. */
+  private annebbia = 0; private sfoca = '';
   private lampada = new THREE.SpotLight(0xffc58a, 0, 2.6, 0.95, 0.75, 1.6);
   private spia = new THREE.PointLight(0xffa030, 0, 1.4, 1.8);
   private paralume: THREE.MeshStandardMaterial | null = null;
   private tasti = new Map<string, THREE.MeshStandardMaterial>();
   accesa = true;
   /** Come sta il protagonista: 1 = testa sul tavolo; 1 = gambe che ballano. */
+  /** Mani e oggetti che si muovono (gesti.ts), e il momento della partita che raccontano. */
+  gesti: Gesti | null = null;
+  momento: Momento = { telefono: false, dorme: false, pausa: false, giorno: 0, caffe: 0, righe: [] };
   stanco = 0;
+  /** Quanto si fatica a mettere a fuoco, 0-1: va e viene a ondate. */
+  assonnato = 0;
   fretta = 0;
   perso = false;
   qualita: Qualita;
@@ -97,7 +111,7 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 1.2e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6, 'mondo/colleghi.glb': 6.7e6 };
+    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 1.2e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6, 'mondo/colleghi.glb': 6.7e6, 'mondo/mani.glb': 1.45e6, 'mondo/alba.webp': 1.5e5 };
     const fatti = new Map<string, number>();
     const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
@@ -135,19 +149,17 @@ export class Scena {
 
     this.luci = JSON.parse(new TextDecoder().decode(await scarica('mondo/luci.json')));
     const aniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualita === 'alta' ? 8 : 4);
-    const [sala, luce, pano, notte, giorno, gente] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture(this.qualita === 'alta' ? 'mondo/luce.webp' : 'mondo/luce_leggera.webp'), texture('mondo/ambiente.webp'), texture('mondo/paese_notte.webp'), texture('mondo/paese_alba.webp'), scarica('mondo/colleghi.glb')]);
+    const alta = this.qualita === 'alta';
+    const [sala, luce, alba, pano, notte, giorno, gente, dita] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture(alta ? 'mondo/luce.webp' : 'mondo/luce_leggera.webp'), texture(alta ? 'mondo/alba.webp' : 'mondo/alba_leggera.webp'), texture('mondo/ambiente.webp'), texture('mondo/paese_notte.webp'), texture('mondo/paese_alba.webp'), scarica('mondo/colleghi.glb'), scarica('mondo/mani.glb')]);
     pano.colorSpace = THREE.SRGBColorSpace;
-    luce.channel = 1;
-    luce.flipY = false;
-    luce.generateMipmaps = false;
-    luce.minFilter = THREE.LinearFilter;
+    for (const l of [luce, alba]) { l.channel = 1; l.flipY = false; l.generateMipmaps = false; l.minFilter = THREE.LinearFilter; }
     pano.mapping = THREE.EquirectangularReflectionMapping;
     this.panorama = pano;
     const { min, max } = this.luci.stanza;
     stanzaPerRiflessi(min, max, this.luci.occhi);
     this.esterno = new Esterno(notte, giorno, pano, this.luci.scalaAmbiente, this.luci.occhi, this.luci.stanza);
     this.esterno.meteo(this.tempo);
-    const mat = new Materiali(this.luci, luce, texture, aniso);
+    const mat = new Materiali(this.luci, luce, alba, texture, aniso);
     await mat.prepara();
     this.ambiente();
 
@@ -163,9 +175,19 @@ export class Scena {
       this.schermi.set(nome, x);
     }
     const schermo = (nome: NomeSchermo, forza: number) => {
-      const m = new THREE.MeshStandardMaterial({ color: 0x040506, roughness: 0.22, envMapIntensity: 0.55, emissive: 0xffffff, emissiveMap: this.schermi.get(nome)!, emissiveIntensity: forza });
+      const m = new THREE.MeshStandardMaterial({ color: 0x040506, roughness: 0.17, envMapIntensity: 0.85, emissive: 0xffffff, emissiveMap: this.schermi.get(nome)!, emissiveIntensity: forza });
       // Pannello opaco: lampada e spia si vedono appena, il testo resta leggibile.
-      m.onBeforeCompile = (x) => { x.fragmentShader = x.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular = min( reflectedLight.directSpecular * 0.35, vec3( 0.02 ) );'); };
+      m.onBeforeCompile = (x) => { x.fragmentShader = x.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular = min( reflectedLight.directSpecular * 0.35, vec3( 0.02 ) );')
+          .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+          { // dentro il vetro: chi ci sta seduto davanti copre la sala, e all'alba arriva il chiarore delle finestre (parete x minima)
+            vec3 pm = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition, nm = transformDirectionByInverseViewMatrix( normal, viewMatrix ), a = cameraPosition - pm, r = reflect( - normalize( a ), nm );
+            vec3 w = a - r * dot( a, r ); float giu = w.y - 0.03;
+            float testa = 1.0 - smoothstep( 0.80, 1.12, length( vec2( w.x / 0.088, giu / 0.128 ) ) ), busto = ( 1.0 - smoothstep( 0.17, 0.25, abs( w.x ) + max( 0.0, 0.26 - giu ) * 0.5 ) ) * smoothstep( 0.15, 0.24, giu );
+            float io = max( testa, busto ) * smoothstep( 0.2, 0.6, dot( r, a ) );
+            radiance = mix( radiance, vec3( 0.050, 0.058, 0.066 ) * ( 0.35 + testa ), io );
+            radiance += luceGiorno * vec3( 0.21, 0.25, 0.30 ) * ( 0.10 + 0.9 * smoothstep( 0.1, 0.9, - r.x ) ) * ( 1.0 - 0.8 * io );
+          }`)
+          .replace('void main() {', 'uniform float luceGiorno;\nvoid main() {'); x.uniforms.luceGiorno = GIORNO; };
       m.customProgramCacheKey = () => 'schermo';
       return m;
     };
@@ -206,7 +228,7 @@ export class Scena {
       else if (m.geometry.hasAttribute('uv1')) m.material = mat.dai(orig.name, false);
       else m.material = spente;
       if (/^Fisso/.test(nome)) { m.receiveShadow = true; m.castShadow = nome === 'FissoV'; }
-      if (nome.startsWith('tazza') || nome.startsWith('cuffie') || nome.startsWith('fischietto')) { m.castShadow = true; m.receiveShadow = true; }
+      if (nome.startsWith('tazza') || nome.startsWith('cuffie') || nome.startsWith('fischietto') || nome.startsWith('banco') || nome === 'telefono_Cornetta') { m.castShadow = true; m.receiveShadow = true; }
       m.matrixAutoUpdate = false;
       m.updateMatrix();
     });
@@ -219,6 +241,7 @@ export class Scena {
     this.regia = new Regia(this.persona.occhi);
     await this.colleghi.carica(gente, this.luci.postazioni, aniso);
     this.scena.add(this.colleghi.gruppo);
+    if (this.gesti) { await this.gesti.carica(dita, aniso); this.scena.add(this.gesti.gruppo); }
 
     // Uniche luci in tempo reale: lampada da tavolo (ombra calcolata una volta) e bagliore del centralino.
     const lp = new THREE.Vector3();
@@ -293,6 +316,7 @@ export class Scena {
     agg('cuffie_Cuffie', { tipo: 'cuffie' }, 0.01);
     agg('tazza_Tazza', { tipo: 'tazza' }, 0.02);
     agg('fischietto_Fischietto', { tipo: 'fischietto' }, 0.03);
+    agg('banco_Penna', { tipo: 'penna' }, 0.03);
     agg('barca_Barca', { tipo: 'barca' }, 0.1);
     agg('calendario_Pagina', { tipo: 'calendario' }, 0.05);
     agg('caffe_Macchina', { tipo: 'pausa', id: 'caffe' }, 0.18);
@@ -365,7 +389,18 @@ export class Scena {
     come(o, k);
     o.updateMatrix();
   }
-  rimetti() { for (const n of this.nodi.keys()) if (this.case.has(this.nodi.get(n)!)) this.muovi(n, 0, () => {}); }
+  /** Sposta un oggetto di `D` (nel mondo) rispetto a dov'è di casa; `prima` lo ritocca sul posto. Con `null` torna a casa. */
+  porta(n: string, D: THREE.Matrix4 | null, prima?: (o: THREE.Object3D) => void) {
+    const o = this.nodi.get(n);
+    if (!o) return;
+    const c = this.aCasa(o);
+    o.position.copy(c.p); o.quaternion.copy(c.q); o.scale.copy(c.s); o.visible = c.v;
+    prima?.(o);
+    o.updateMatrix();
+    if (D) o.matrix.premultiply(D);
+    o.matrixWorldNeedsUpdate = true;
+  }
+  rimetti() { for (const n of this.nodi.keys()) if (/^(caffe|bagno)/.test(n) && this.case.has(this.nodi.get(n)!)) this.muovi(n, 0, () => {}); }
   scatola(n: string) { const o = this.nodi.get(n); return o ? new THREE.Box3().setFromObject(o) : new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); }
   luogo(n: string) {
     const l = this.luci.luoghi?.[n], v = (a: number[]) => new THREE.Vector3().fromArray(a);
@@ -383,17 +418,6 @@ export class Scena {
   }
 
   cuffieVisibili(si: boolean) { const n = this.nodi.get('cuffie_Cuffie'); if (n) n.visible = si; this.renderer.shadowMap.needsUpdate = true; }
-
-  cornetta(alzata: boolean) {
-    const n = this.nodi.get('telefono_Cornetta');
-    if (!n || n.userData.alzata === alzata) return;
-    n.userData.alzata = alzata;
-    n.userData.y ??= n.position.y;
-    n.position.y = n.userData.y + (alzata ? 0.05 : 0);
-    n.rotation.z = alzata ? 0.22 : 0;
-    n.traverse((o) => { o.updateMatrix(); });
-    n.updateMatrix();
-  }
 
   /** Spie delle linee: 'spenta' | 'squilla' | 'attiva' | 'attesa' | 'persa' */
   spie(stati: string[], t: number) {
@@ -463,10 +487,18 @@ export class Scena {
     this.regia.applica(dt);
     this.regia.corpo(this.stanco, this.fretta, t, dt);
     this.esterno.aggiorna(t, ore);
+    GIORNO.value = this.momento.giorno = this.esterno.luce * ALBA; // il cielo calcolato in Blender è timido: chi ha passato la notte qui dentro lo vede così
+    this.colleghi.giorno(GIORNO.value);
+    if (this.gesti) { this.gesti.aggiorna(dt, this.momento); this.regia.sporge.copy(this.gesti.mani.sporge); }
     this.colleghi.aggiorna(dt, this.regia.camera.position);
     this.rgb.livello(!!this.composer);
     this.rgb.aggiorna(t);
-    if (this.pellicola) this.pellicola.uniforms.t.value = t;
+    const onda = this.assonnato * (0.3 + 0.7 * Math.sin(t * 0.31) ** 2); this.annebbia += (onda - this.annebbia) * (1 - Math.exp(-dt * 1.6)); if (this.annebbia < 0.005) this.annebbia = 0;
+    if (this.pellicola) { const u = this.pellicola.uniforms; u.t.value = t; u.sonno.value = this.annebbia; const k = this.renderer.getDrawingBufferSize(new THREE.Vector2()); u.passo.value.set(1 / (k.y * 1.6), 1 / k.y).multiplyScalar(k.y / 800); }
+    if (!this.composer) { // sui telefoni basta la sfocatura del browser, a scatti di mezzo pixel
+      const q = this.annebbia < 0.12 ? '' : `blur(${(Math.round(this.annebbia * 4) / 2).toFixed(1)}px)`;
+      if (q !== this.sfoca) this.renderer.domElement.style.filter = this.sfoca = q;
+    } else if (this.sfoca) this.renderer.domElement.style.filter = this.sfoca = '';
     if (this.composer) this.composer.render(dt);
     else this.renderer.render(this.scena, this.regia.camera);
   }

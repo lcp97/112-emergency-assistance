@@ -433,7 +433,8 @@ def tazza():
     o = collega(me, "t", "ceramica")
     liscia(o, 50)
     man = tubo("manico", [(0.038, 0, 0.078), (0.066, 0, 0.074), (0.068, 0, 0.036), (0.039, 0, 0.026)], 0.0052, "ceramica")
-    unisci("Tazza", [o, man, cil("caffe", 0.0375, 0.001, (0, 0, 0.078), "caffe", smusso=0)])
+    unisci("Tazza", [o, man])
+    cil("Liquido", 0.0375, 0.001, (0, 0, 0.078), "caffe", smusso=0)
     # fascia stampata: gira attorno alla tazza e lascia libero il manico; il disegno lo fa il gioco (src/mondo/vela.ts)
     r, z0, z1, da, a, k = 0.04135, 0.026, 0.068, math.radians(24), math.radians(336), 56
     me = bpy.data.meshes.new("fascia")

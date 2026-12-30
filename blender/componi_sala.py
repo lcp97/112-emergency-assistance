@@ -17,8 +17,8 @@ import os
 import sys
 import time
 
+import bpy  # isort: skip  (prima di bmesh, quando si usa il modulo Python)
 import bmesh
-import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -52,7 +52,7 @@ LUOGHI = {
 gruppi = {"L": [], "V": []}
 interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno",
                "Cuffie", "Tazza", "Rgb", "Legende", "Bandiere", "Fischietto", "Barca", "Calendario", "Pagina",
-               "Macchina", "Leva", "Cialda", "Tazzina", "Liquido", "Getto", "Porta", "Rubinetto", "Acqua"}
+               "Macchina", "Leva", "Cialda", "Tazzina", "Liquido", "Getto", "Porta", "Rubinetto", "Acqua", "Penna", "Topo"}
 SENZA_LUCE = {"Schermo", "Display", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno", "Rgb", "Legende", "Led"}
 
 
@@ -164,9 +164,9 @@ metti(lambda: P.monitor(-24, (-0.02, 0.27)), su(0.645, 0.10), -24, "protocolli",
 metti(P.centralino, su(-0.52, -0.23), P.GRADI_CENTRALINO, "centralino", unico=True, gruppo="L", dens=1.3, fitto_ruoli=0.02)
 metti(P.telefono, su(-0.93, -0.17), 32, "telefono", unico=True, gruppo="L", dens=1.1)
 metti(P.tastiera, su(0.05, -0.24), 0)
-metti(P.mouse, su(0.42, -0.23), 0, fitto=0.05)
+metti(P.mouse, su(0.42, -0.23), 0, "banco", unico=True, fitto=0.05)
 metti(P.cavi, S)
-metti(P.oggetti, su(0, 0), gruppo="L", dens=0.8)
+metti(P.oggetti, su(0, 0), 0, "banco", unico=True, gruppo="L", dens=0.8)
 metti(P.portapenne, su(-0.300, 0.330), 20)
 metti(G.portatile, su(1.09, -0.17), GRADI_PORTATILE, "portatile", unico=True)
 metti(G.cuffie, su(-1.20, 0.02), 30, "cuffie", unico=True)
@@ -285,6 +285,8 @@ luce("AREA", "specchio", (4.30, -7.0, 2.03), (0, 0.6, -1), (0.90, 0.97, 1.0), 4,
 for y in A.FINESTRE:  # cielo coperto e lampioni della strada
     luce("AREA", "finestra", (-6.1, y, 2.1), (1, 0, -0.3), (0.36, 0.50, 0.95), 7, (2.0, 1.5))
     luce("AREA", "lampione", (-7.6, y + 0.7, 0.4), (1, 0, 0.35), (1.0, 0.50, 0.20), 30, (0.3, 0.3))
+    luce("AREA", "ALBA", (-6.0, y, 2.0), (1, 0, -0.22), (0.92, 0.86, 1.0), 95, (2.1, 1.6)).hide_render = True  # si cuoce a parte: entra piano a fine turno
+luce("SPOT", "faretto", (SCR.x - 0.25, SCR.y + 0.02, 2.97), (0.05, 0, -1), (1.0, 0.80, 0.60), 58, (0.11, 0), 0.86, 1.0)  # quello sopra la scrivania di chi gioca
 mondo = bpy.data.worlds.new("m")
 bpy.context.scene.world = mondo
 mondo.use_nodes = True

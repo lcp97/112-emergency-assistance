@@ -13,40 +13,49 @@ const fra = (k: number, a: number, b: number) => dolce(Math.min(1, Math.max(0, (
 /** Le scene delle pause. Una nuova pausa in data/bisogni.json senza voce qui usa quella semplice: arrivo, buio, ritorno. */
 const SCENE: Record<string, (a: Attrezzi) => Passo[]> = {
   caffe: ({ audio, effetto, muovi, scena }) => {
-    const bocca = scena.scatola('caffe_Macchina'), mano = new THREE.Vector3();
+    const bocca = scena.scatola('caffe_Macchina'), mano = new THREE.Vector3(), cialda = new THREE.Vector3(), su = (h: number) => new THREE.Vector3(0, h, 0);
     return [
       { tocco: 'Metti la cialda' },
-      { sec: 1.5, inizio: () => audio.suona('clic'), durante: (k) => {
-        muovi('caffe_Leva', fra(k, 0, 0.25) - fra(k, 0.72, 1), (o, q) => { o.rotation.x += q * 1.1; });
+      { sec: 2.5, inizio: () => {
+        cialda.copy(scena.casa(scena.nodo('caffe_Cialda')!));
+        scena.gesti?.accompagna('l', 1.75, () => cialda.clone().add(su(0.018)), { raggio: 0.006, dita: new THREE.Vector3(-0.35, -0.55, 0.8), palmo: new THREE.Vector3(-0.2, -0.9, -0.4), piega: 50, arriva: 0.45 });
+        scena.gesti?.accompagna('r', 1.3, () => scena.scatola('caffe_Leva').getCenter(new THREE.Vector3()).add(su(0.01)), { raggio: 0.012, dita: new THREE.Vector3(0.25, -0.35, 1), palmo: new THREE.Vector3(0.1, -1, -0.25), piega: 34, arriva: 0.4 });
+        setTimeout(() => audio.suona('clic'), 450); setTimeout(() => audio.suona('urto2'), 2150);
+      }, durante: (k) => {
+        muovi('caffe_Leva', fra(k, 0.16, 0.34) - fra(k, 0.80, 0.94), (o, q) => { o.rotation.x += q * 1.1; });
         muovi('caffe_Cialda', k, (o, q) => {
-          const t = new THREE.Vector3((bocca.min.x + bocca.max.x) / 2, bocca.max.y + 0.012, (bocca.min.z + bocca.max.z) / 2), su = fra(q, 0.1, 0.62);
-          o.position.lerp(t, su);
-          o.position.y += Math.sin(Math.PI * su) * 0.08 - fra(q, 0.62, 0.72) * 0.05;
-          o.visible = q < 0.74;
+          const t = new THREE.Vector3((bocca.min.x + bocca.max.x) / 2, bocca.max.y + 0.012, (bocca.min.z + bocca.max.z) / 2), via = fra(q, 0.20, 0.66);
+          o.position.lerp(t, via);
+          o.position.y += Math.sin(Math.PI * via) * 0.08 - fra(q, 0.68, 0.78) * 0.05;
+          o.visible = q < 0.80;
+          if (q < 0.70) cialda.copy(o.position); else cialda.copy(o.position).setY(bocca.max.y + 0.03);
         });
       } },
       { tocco: 'Premi il pulsante' },
-      { sec: 4.6, inizio: () => { audio.suona('clic'); audio.suona('macchina'); }, durante: (k) => {
+      { sec: 4.6, inizio: () => { const f = () => audio.suona('macchina'); if (scena.gesti) scena.gesti.preme('caffe_Led', 'r', { sec: 0.8, dita: new THREE.Vector3(0.12, -0.5, 0.85), dopo: f }); else f(); }, durante: (k) => {
         muovi('caffe_Led', k, (o, q) => { o.visible = q >= 1 || Math.floor(q * 14) % 2 === 0; });
         muovi('caffe_Liquido', k, (o, q) => { o.visible = q > 0.16; o.scale.multiplyScalar(0.72 + 0.28 * fra(q, 0.16, 0.95)); o.position.y += (fra(q, 0.16, 0.95) - 1) * 0.026; });
         muovi('caffe_Getto', k, (o, q) => { o.visible = q > 0.14 && q < 0.96; { const s = 0.85 + 0.15 * Math.sin(q * 160); o.scale.x *= s; o.scale.z *= s; } });
       } },
       { tocco: 'Bevi il caffè' },
-      { sec: 2.6, inizio: () => { setTimeout(() => audio.suona('sorso'), 950); setTimeout(() => audio.suona('sorso'), 1650); }, durante: (k) => {
-        const cam = scena.regia.camera, su = fra(k, 0, 0.36) - fra(k, 0.76, 1), t = scena.nodo('caffe_Tazzina');
+      { sec: 3.0, inizio: () => {
+        const c = new THREE.Vector3(), q = () => { const o = scena.nodo('caffe_Tazzina')!; c.copy(o.position); return c.clone().add(su(0.026)); };
+        scena.gesti?.accompagna('r', 2.35, q, { raggio: 0.030, dita: new THREE.Vector3(0.45, 0.05, 0.9), palmo: new THREE.Vector3(0.9, 0.05, -0.4), piega: 46, arriva: 0.45 });
+        setTimeout(() => audio.suona('sorso'), 1300); setTimeout(() => audio.suona('sorso'), 1950); }, durante: (k) => {
+        const cam = scena.regia.camera, su = fra(k, 0.16, 0.44) - fra(k, 0.76, 0.97), t = scena.nodo('caffe_Tazzina');
         if (k >= 0.7) effetto();
         if (!t) return;
-        mano.set(0.015, -0.085, -0.2).applyQuaternion(cam.quaternion).add(cam.position);
+        mano.set(0.012, -0.10, -0.165).applyQuaternion(cam.quaternion).add(cam.position);
         const casa = scena.casa(t), delta = mano.clone().sub(casa).multiplyScalar(su);
-        for (const n of ['caffe_Tazzina', 'caffe_Liquido']) muovi(n, k, (o, q) => { o.position.add(delta); if (n === 'caffe_Tazzina') o.rotation.x += su * 0.5 * fra(q, 0.3, 0.45); else o.visible = q < 0.3; });
+        for (const n of ['caffe_Tazzina', 'caffe_Liquido']) muovi(n, k, (o, q) => { o.position.add(delta); if (n === 'caffe_Tazzina') o.rotation.x += su * 0.75 * fra(q, 0.40, 0.52); else o.visible = q < 0.42; });
       } },
       { sec: 0.5 },
     ];
   },
-  bagno: ({ audio, buio, effetto, muovi }) => [
+  bagno: ({ audio, buio, effetto, muovi, scena }) => [
     { sec: 0.7, durante: buio },
     { sec: 4.4, inizio: () => { audio.suona('getto'); setTimeout(() => audio.suona('scarico'), 2900); }, durante: (k) => { if (k > 0.8) effetto(); } },
-    { sec: 2.6, inizio: () => audio.suona('acqua'), durante: (k) => { buio(1 - fra(k, 0, 0.3)); muovi('bagno_Acqua', k, (o, q) => { o.visible = q > 0.05 && q < 0.9; }); } },
+    { sec: 2.6, inizio: () => { audio.suona('acqua'); scena.gesti?.lava(scena.scatola('bagno_Acqua').getCenter(new THREE.Vector3()), 2.4); }, durante: (k) => { buio(1 - fra(k, 0, 0.3)); muovi('bagno_Acqua', k, (o, q) => { o.visible = q > 0.05 && q < 0.9; }); } },
   ],
 };
 const SEMPLICE = ({ buio, effetto }: Attrezzi): Passo[] => [{ sec: 0.6, durante: buio }, { sec: 2, durante: (k) => { if (k > 0.8) effetto(); } }, { sec: 0.6, durante: (k) => buio(1 - k) }];

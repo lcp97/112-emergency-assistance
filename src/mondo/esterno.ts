@@ -125,6 +125,8 @@ export class Esterno {
     this.aria.value.set(m === 'nebbia' ? 1 : m === 'neve' ? 0.28 : 0, m === 'neve' ? 1 : 0, 0, m === 'luna' ? 1 : 0);
   }
 
+  /** Quanto è giorno fuori, 0-1. */
+  get luce() { return this.alba.value; }
   /** ora in ore dall'inizio turno (0 = 22:00, 8 = 06:00) */
   aggiorna(t: number, ore: number) {
     const a = THREE.MathUtils.smoothstep(ore, 6.6, 8.1);

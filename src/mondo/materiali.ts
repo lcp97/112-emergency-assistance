@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import TABELLA from './materiali.json';
 import type { Postazione } from './colleghi.ts';
+import { GUADAGNO, LUCE_SONDA, sondaDa, type Sonda } from './sonde.ts';
 
 /**
  * Luce precalcolata. Le superfici grandi leggono l'irradianza da una lightmap (UV1), gli oggetti minuti dal colore dei vertici:
@@ -22,9 +23,6 @@ ritocca('lights_fragment_maps', 'lightMapTexel.rgb * lightMapIntensity', 'lightM
 ritocca('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', '/* il diffuso è già calcolato */');
 THREE.ShaderChunk.lights_fragment_maps = RISPOSTA + '\n' + THREE.ShaderChunk.lights_fragment_maps;
 
-/** Quanto schiarire la luce calcolata rispetto a schermi e lampade, che restano come sono. */
-export const GUADAGNO = 1.45;
-
 export function stanzaPerRiflessi(min: number[], max: number[], centro: number[]) {
   const v = (a: number[]) => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`, k = 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );';
   if (!THREE.ShaderChunk.envmap_physical_pars_fragment.includes('SCATOLA')) ritocca('envmap_physical_pars_fragment', k, `${k}
@@ -42,12 +40,21 @@ export function stanzaPerRiflessi(min: number[], max: number[], centro: number[]
 type Def = { c: string; medio?: string; r: number; m?: number; tex?: string; mappe?: string; scala?: number; nor?: number; riflessi?: number; uv?: string; luce?: number; speciale?: number };
 const DEF = TABELLA as Record<string, Def>;
 
-export interface Luci { scalaLuce: number; scalaVertici: number; scalaAmbiente: number; tinte: string[]; occhi: number[]; scrivania: number[]; sedia: number[];
+export interface Luci { scalaLuce: number; scalaAlba?: number; scalaVertici: number; scalaAmbiente: number; tinte: string[]; occhi: number[]; scrivania: number[]; sedia: number[];
   stanza: { min: number[]; max: number[] }; centralino: { gradi: number; inclinazione: number };
   portatile: number[]; gradiPortatile: number; legende: string[]; celle: number;
   schermi: Record<string, { c: number[]; n: number[]; w: number; h: number }>;
+  /** Luce nei punti dove si muovono le mani. */ sonde?: Record<string, Sonda>;
   postazioni: Postazione[]; /** 1 o -1: il verso in cui la porta del bagno si apre verso l'interno. */ versoPorta?: number;
   luoghi?: Record<string, { occhi: number[]; guarda: number[]; via: number[][] }> }
+
+/**
+ * Cose che si muovono sopra il banco (mani, tazza, cornetta…): sfere xyz + raggio che tolgono luce a quello che hanno vicino.
+ * Costa una manciata di somme, e solo per i punti attorno alla scrivania.
+ */
+export const SFERE = Array.from({ length: 18 }, () => new THREE.Vector4(0, -9, 0, 0.001));
+/** Quanta luce entra dalle finestre: 0 notte, 1 mattina. */
+export const GIORNO = { value: 0 };
 
 export class Materiali {
   private cache = new Map<string, THREE.MeshStandardMaterial>();
@@ -56,12 +63,17 @@ export class Materiali {
   private usura!: THREE.Texture;
   luci: Luci;
   lightmap: THREE.Texture;
+  private alba: THREE.Texture | null;
+  private ai: THREE.Vector3[][];
   private carica: (url: string) => Promise<THREE.Texture>;
   private aniso: number;
 
-  constructor(luci: Luci, lightmap: THREE.Texture, carica: (url: string) => Promise<THREE.Texture>, aniso: number) {
+  constructor(luci: Luci, lightmap: THREE.Texture, alba: THREE.Texture | null, carica: (url: string) => Promise<THREE.Texture>, aniso: number) {
     this.luci = luci;
     this.lightmap = lightmap;
+    this.alba = alba;
+    // Per gli oggetti minuti l'alba si legge in due punti, vicino alle finestre e lontano, e si sfuma.
+    this.ai = ['sinistra', 'destra'].map((n) => sondaDa(luci.postazioni.find((p) => p.nome === n)?.alba, 1));
     this.carica = carica;
     this.aniso = aniso;
   }
@@ -141,13 +153,34 @@ export class Materiali {
   private completa(m: THREE.MeshStandardMaterial, vertici: boolean, usura: THREE.Texture | null) {
     const k = (Math.PI * this.luci.scalaVertici * GUADAGNO).toFixed(4);
     m.onBeforeCompile = (s) => {
-      if (vertici) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '')
-        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\nvec3 lv = clamp( vColor.rgb, 0.0, 1.0 ); lv = lv * lv * lv * ${k}; irradiance += lv * RILIEVO;`);
-      const li = vertici ? 'lv' : 'lightMapIrradiance';
+      s.uniforms.sfere = { value: SFERE };
+      s.uniforms.giorno = GIORNO;
+      let testa = 'uniform vec4 sfere[' + SFERE.length + ']; uniform float giorno;\n';
+      if (vertici) {
+        s.uniforms.ai = { value: this.ai.flat() };
+        testa += `uniform vec3 ai[18];\n${LUCE_SONDA.replaceAll('uSonda[', 'ai[ q + ').replace('vec3 n)', 'vec3 n, int q)')}\n`;
+        s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+          vec3 lv = clamp( vColor.rgb, 0.0, 1.0 ); lv = lv * lv * lv * ${k};
+          if ( giorno > 0.002 ) { vec3 pm = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition, nm = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix );
+            if ( pm.z < 4.5 && pm.x < 5.5 ) lv += giorno * 0.8 * mix( luceSonda( nm, 0 ), luceSonda( nm, 9 ), clamp( ( pm.x + 3.6 ) / 5.6, 0.0, 1.0 ) ); }
+          irradiance += lv * RILIEVO;`);
+      } else {
+        testa += 'uniform sampler2D alba;\n';
+        s.uniforms.alba = { value: this.alba };
+        s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+          vec3 lv = lightMapIrradiance;
+          ${this.alba ? `if ( giorno > 0.002 ) { vec3 a = texture2D( alba, vLightMapUv ).rgb; a = a * a * a * giorno * ${(Math.PI * (this.luci.scalaAlba ?? 0) * GUADAGNO).toFixed(4)}; a /= 1.0 + 0.22 * max( a.r, max( a.g, a.b ) ); lv += a; irradiance += a * RILIEVO; }` : ''}`);
+      }
+      s.fragmentShader = testa + s.fragmentShader;
+      const li = 'lv';
       s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>',
         `#include <aomap_fragment>
         reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 1.2 ) );
         { vec3 pm = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+          if ( pm.y > 0.7 && pm.y < 1.1 && pm.z > 1.05 && pm.z < 2.2 && abs( pm.x + 0.9 ) < 1.6 ) { // il banco: ombra delle mani e di ciò che si sposta
+            vec3 nm = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix ); float o = 1.0;
+            for ( int i = 0; i < ${SFERE.length}; i ++ ) { vec3 d = sfere[ i ].xyz - pm; float l2 = dot( d, d ), r2 = sfere[ i ].w * sfere[ i ].w; if ( l2 < r2 * 40.0 ) o *= 1.0 - clamp( ( dot( nm, d ) * inversesqrt( l2 ) * 0.8 + 0.2 ) * r2 / max( l2, r2 ), 0.0, 0.92 ) * smoothstep( 40.0, 20.0, l2 / r2 ); }
+            reflectedLight.directDiffuse *= o; reflectedLight.indirectDiffuse *= o; reflectedLight.indirectSpecular *= o; }
           if ( pm.z > ${(this.luci.stanza.max[2] + 0.05).toFixed(2)} || pm.x > ${(this.luci.stanza.max[0] + 0.05).toFixed(2)} ) { vec3 su = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ); reflectedLight.indirectSpecular = material.specularColorBlended * ${li} * 0.32 * ( 0.75 + 0.75 * smoothstep( -0.3, 0.9, su.y ) ); } }\nreflectedLight.indirectSpecular *= clamp(sqrt(dot(${li}, vec3(0.333))) * 1.9 + 0.05, 0.0, 1.15);`);
       if (usura) {
         s.uniforms.usura = { value: usura };

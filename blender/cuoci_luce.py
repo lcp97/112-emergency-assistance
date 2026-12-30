@@ -90,26 +90,56 @@ sc.cycles.use_denoising = False
 bk = sc.render.bake
 bk.use_pass_direct = bk.use_pass_indirect = True
 bk.use_pass_color = False
-img = bpy.data.images.new("luce", LATO, LATO, float_buffer=True, alpha=True)
-img.colorspace_settings.name = "Non-Color"
-img.pixels.foreach_set(np.zeros(LATO * LATO * 4, np.float32))
-for m in OL.data.materials:
-    n = m.node_tree.nodes.new("ShaderNodeTexImage")
-    n.image = img
-    m.node_tree.nodes.active = n
-bk.target, bk.margin, bk.margin_type = "IMAGE_TEXTURES", 0, "EXTEND"
-MIE = [o for n, (g, o, r) in oggetti.items() if n.startswith("cuffie_") or n in ("caffe_Cialda", "caffe_Getto", "bagno_Acqua")]
-for o in MIE:  # cose che si spostano o spariscono: niente ombra fissa
-    o.hide_render = True
-bpy.ops.object.bake(type="DIFFUSE")
-for o in MIE:
-    o.hide_render = False
-print("LIGHTMAP COTTA", round(time.time() - T0), "s", flush=True)
-px = np.empty(LATO * LATO * 4, np.float32)
-img.pixels.foreach_get(px)
-px = px.reshape(LATO, LATO, 4)
-pieno = px[:, :, 3] > 0.5
-px = px[:, :, :3]
+bk.margin, bk.margin_type = 0, "EXTEND"
+MIE = [o for n, (g, o, r) in oggetti.items() if n.startswith(("cuffie_", "banco_")) or n in ("caffe_Cialda", "caffe_Getto", "bagno_Acqua")]
+ALBA = [o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("ALBA")]
+NOTTE = [o for o in bpy.data.objects if o.type == "LIGHT" and o not in ALBA]
+
+
+def fa_giorno(si):
+    """Spegne le luci della sala e lascia entrare solo il cielo dalle finestre, o viceversa."""
+    for o in ALBA:
+        o.hide_render = not si
+    for o in NOTTE:
+        o.hide_render = si
+    for m in bpy.data.materials:
+        b = bsdf(m) if m.node_tree else None
+        if b and si:
+            m["forza"] = b.inputs["Emission Strength"].default_value
+            b.inputs["Emission Strength"].default_value = 0
+        elif b and "forza" in m:
+            b.inputs["Emission Strength"].default_value = m["forza"]
+
+
+def cuoci_mappa(nome, lato, campioni):
+    """Irradianza sulle superfici grandi: (immagine lato x lato x 3, maschera dei punti usati)."""
+    img = bpy.data.images.new(nome, lato, lato, float_buffer=True, alpha=True)
+    img.colorspace_settings.name = "Non-Color"
+    img.pixels.foreach_set(np.zeros(lato * lato * 4, np.float32))
+    nodi = []
+    for m in OL.data.materials:
+        n = m.node_tree.nodes.new("ShaderNodeTexImage")
+        n.image = img
+        m.node_tree.nodes.active = n
+        nodi.append((m, n))
+    bk.target = "IMAGE_TEXTURES"
+    sc.cycles.samples = campioni
+    for o in MIE:  # cose che si spostano o spariscono: niente ombra fissa
+        o.hide_render = True
+    bpy.ops.object.select_all(action="DESELECT")
+    OL.select_set(True)
+    bpy.context.view_layer.objects.active = OL
+    bpy.ops.object.bake(type="DIFFUSE")
+    for o in MIE:
+        o.hide_render = False
+    for m, n in nodi:
+        m.node_tree.nodes.remove(n)
+    px = np.empty(lato * lato * 4, np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    px = px.reshape(lato, lato, 4)
+    print("LIGHTMAP COTTA", nome, round(time.time() - T0), "s", flush=True)
+    return px[:, :, :3], px[:, :, 3] > 0.5
 
 
 def pulita(a, pieno, r=4, ss=2.4, sr=0.22):
@@ -158,25 +188,42 @@ def srgb(x):
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - 0.055)
 
 
-for _ in range(2):  # puntini luminosi: e buchi: un punto non può essere molto diverso dai vicini della stessa isola
-    vicini = np.stack([np.where(np.roll(pieno, d, (0, 1)), np.roll(px.mean(2), d, (0, 1)), np.nan) for d in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1), (0, 2), (0, -2), (2, 0), (-2, 0))])
-    vicini.sort(axis=0)  # i nan finiscono in fondo
-    n = np.isfinite(vicini).sum(0)
-    med = np.take_along_axis(vicini, np.maximum(n // 2 - (n % 2 == 0), 0)[None], 0)[0]
-    k = np.where((n > 2) & np.isfinite(med), np.clip(1, (med * 0.8 - 0.0015) / np.maximum(px.mean(2), 1e-6), (med * 1.25 + 0.0015) / np.maximum(px.mean(2), 1e-6)), 1)
-    px *= k[..., None].astype(np.float32)
-    del vicini
-if CAMPIONI < 1500:
-    px = pulita(pulita(px, pieno), pieno, 2, 1.4, 0.12)
+def rifinisci(px, pieno, campioni):
+    """Via puntini luminosi e buchi (un punto non può essere molto diverso dai vicini della stessa isola), via il rumore, bordi allargati."""
+    for _ in range(2):
+        vicini = np.stack([np.where(np.roll(pieno, d, (0, 1)), np.roll(px.mean(2), d, (0, 1)), np.nan) for d in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1), (0, 2), (0, -2), (2, 0), (-2, 0))])
+        vicini.sort(axis=0)  # i nan finiscono in fondo
+        n = np.isfinite(vicini).sum(0)
+        med = np.take_along_axis(vicini, np.maximum(n // 2 - (n % 2 == 0), 0)[None], 0)[0]
+        k = np.where((n > 2) & np.isfinite(med), np.clip(1, (med * 0.8 - 0.0015) / np.maximum(px.mean(2), 1e-6), (med * 1.25 + 0.0015) / np.maximum(px.mean(2), 1e-6)), 1)
+        px = px * k[..., None].astype(np.float32)
+        del vicini
+    if campioni < 1500:
+        px = pulita(pulita(px, pieno), pieno, 2, 1.4, 0.12)
+    return allarga(px, pieno), float(np.percentile(px[pieno].max(1), 99.8))
+
+
+def meta(a):
+    return (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+
+
+fa_giorno(False)
+px, pieno = cuoci_mappa("luce", LATO, CAMPIONI)
 print("USO ATLANTE", round(float(pieno.mean()), 3), flush=True)
-scala_l = float(np.percentile(px[pieno].max(1), 99.8))
-px = allarga(px, pieno)
-cod = np.cbrt(np.clip(px / scala_l, 0, 1))
-salva_webp(cod, "luce", 90)
-salva_webp(np.cbrt(np.clip((px[::2, ::2] + px[1::2, ::2] + px[::2, 1::2] + px[1::2, 1::2]) / 4 / scala_l, 0, 1)), "luce_leggera", 86)
+px, scala_l = rifinisci(px, pieno, CAMPIONI)
+salva_webp(np.cbrt(np.clip(px / scala_l, 0, 1)), "luce", 90)
+salva_webp(np.cbrt(np.clip(meta(px) / scala_l, 0, 1)), "luce_leggera", 86)
+# l'alba: solo il cielo dalle finestre. È luce larga, basta una mappa più piccola
+fa_giorno(True)
+px, pieno = cuoci_mappa("alba", LATO // 2, CAMPIONI)
+px, scala_a2 = rifinisci(px, pieno, CAMPIONI)
+salva_webp(np.cbrt(np.clip(px / scala_a2, 0, 1)), "alba", 84)
+salva_webp(np.cbrt(np.clip(meta(px) / scala_a2, 0, 1)), "alba_leggera", 80)
+fa_giorno(False)
 
 # ------------------------------------------------------------- luce per vertice
 bk.target = "VERTEX_COLORS"
+sc.cycles.samples = CAMPIONI
 tutti = []
 for nome, (g, o, r) in oggetti.items():
     if g != "V" or r in SENZA_LUCE or r == "SchermoAltri":
@@ -198,10 +245,6 @@ for a, v in tutti:
 print("VERTICI", len(tutti), round(time.time() - T0), "s; scale", scala_l, scala_v, flush=True)
 
 # ------------------------------------------------------------- panorama per i riflessi e sonde per i colleghi
-for m in bpy.data.materials:
-    if m.node_tree:
-        for n in [n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image == img]:
-            m.node_tree.nodes.remove(n)
 vesti()
 emetti("schermo", (0.16, 0.30, 0.48), 1.3)
 emetti("led", (1, 0.8, 0.5), 3)
@@ -242,9 +285,16 @@ def armoniche(a):
 
 for c in POSTAZIONI:
     c["sonda"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduto" else 1.62)), 256, 96))
+SONDE = {"io": (-0.9, 0.98, 1.98), "telefono": (-1.75, 1.02, 1.95), "caffe": (-3.70, 1.22, 3.80), "bagno": (4.30, 1.20, 6.60)}  # dove si muovono le mani
+sonde = {k: {"notte": armoniche(panorama(bl(v), 256, 96))} for k, v in SONDE.items()}
 pa = panorama(OCCHI + Vector((0, 0.1, 0.15)), 2048, max(64, CAMPIONI))
 scala_a = float(np.percentile(pa.max(2), 99.7))
 salva_webp(srgb(pa / scala_a), "ambiente", 88)
+fa_giorno(True)
+for k, v in SONDE.items():
+    sonde[k]["alba"] = armoniche(panorama(bl(v), 256, 96))
+for c in POSTAZIONI:
+    c["alba"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduto" else 1.62)), 256, 96))
 print("PANORAMI", round(time.time() - T0), "s", flush=True)
 
 # ------------------------------------------------------------- esportazione: le tinte unite diventano un solo materiale con tavolozza
@@ -289,7 +339,7 @@ grezza = os.environ.get("SALA_GREZZA", os.path.join(USCITA, "sala.glb"))
 bpy.ops.export_scene.gltf(filepath=grezza, export_format="GLB", export_yup=True, use_selection=True, export_animations=False, export_vertex_color="ACTIVE",
                           export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_image_format="WEBP", export_image_quality=80)
 json.dump({
-    "scalaLuce": round(scala_l, 5), "scalaVertici": round(scala_v, 5), "scalaAmbiente": round(scala_a, 5), "tinte": TINTE,
+    "scalaLuce": round(scala_l, 5), "scalaAlba": round(scala_a2, 5), "sonde": sonde, "scalaVertici": round(scala_v, 5), "scalaAmbiente": round(scala_a, 5), "tinte": TINTE,
     "occhi": gl(OCCHI), "scrivania": gl(SCR), "sedia": gl((S.x, S.y - 0.80, 0)), "stanza": {"min": [-A.X, 0, -A.Y], "max": [A.X, A.H, A.Y]},
     "portatile": gl(su(1.09, -0.17)), "gradiPortatile": GRADI_PORTATILE, "legende": G.LEGENDE, "celle": G.CELLE,
     "centralino": {"gradi": P.GRADI_CENTRALINO, "inclinazione": round(P.INCL_CENTRALINO, 4)},

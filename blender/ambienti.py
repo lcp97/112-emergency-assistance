@@ -161,7 +161,7 @@ def soffitto():
     unisci("Plafoniere", l)
 
 
-FARETTI = [(-4.1, -3.55), (-0.3, -3.35), (2.5, -3.35), (4.9, 0.0), (4.9, 1.8)]  # poche luci basse sui passaggi
+FARETTI = [(-4.1, -3.55), (-1.15, -1.58), (-0.3, -3.35), (2.5, -3.35), (4.9, 0.0), (4.9, 1.8)]  # poche luci basse sui passaggi
 
 
 def parete_nord():

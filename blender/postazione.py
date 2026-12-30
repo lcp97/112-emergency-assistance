@@ -248,15 +248,6 @@ def telefono(cornetta=True):
         origine(o, perno)
     else:
         unisci("Cornetta2", g)
-    if cornetta:  # cavo a spirale
-        A, B, M = su(-0.074, -0.090, 0.020), Vector((-0.085, 0.07, 0.012)), Vector((-0.205, -0.075, 0.008))
-        pts, n = [], 300
-        for i in range(n + 1):
-            t = i / n
-            c = (1 - t) ** 2 * A + 2 * t * (1 - t) * M + t * t * B
-            ang = t * math.tau * 30
-            pts.append((c.x + 0.0050 * math.cos(ang), c.y + 0.002 * math.cos(ang), max(0.0065, c.z) + 0.0048 * math.sin(ang)))
-        unisci("Cavo", [tubo("cavo", pts, 0.0014, "gomma", morbido=False)])
     q = quad("Display", 0.108, 0.0475, (0, 0, 0), "schermo")
     q.data.transform(Matrix.Translation(su(0.034, 0.046, 0.0034)) @ Matrix.Rotation(inc - math.pi / 2, 4, "X"))
 
@@ -330,6 +321,8 @@ def mouse(tappeto=True):
         q.data.transform(Matrix.Translation((0, 0, 0.0035)))
     if tappeto:
         p.append(lastra("tappetino", 0.255, 0.215, 0.012, 0.0, 0.0032, "tessuto_nero", 0.0008, (0, 0.005)))
+    unisci("Topo", p[:3])
+    p = p[3:]
     p.append(tubo("cavo", [(0, 0.050, 0.010), (0.01, 0.12, 0.004), (-0.05, 0.25, 0.0035), (-0.05, 0.42, 0.0035)], 0.0016, "gomma"))
     unisci("Mouse", p)
 
@@ -388,10 +381,14 @@ def oggetti():
     """Quello che resta su un banco dopo mesi di notti. Origine: centro della scrivania del giocatore."""
     p = []
     # sottomano e blocco con appunti, a destra della tastiera
-    p.append(lastra("blocco", 0.152, 0.213, 0.003, 0.0, 0.0085, "carta_bianca", 0.0006, (0.700, -0.045), math.radians(-13), n=2))
-    p.append(carta("blocco", 0.150, 0.210, (0.700, -0.045, 0.0088), (0, 0, math.radians(-13)), 6, 0.004))
-    penna(p, 0.768, -0.075, 62, "penna_blu", 0.0135)
-    penna(p, 0.812, 0.030, 98, "evidenziatore", 0.0060, 0.118)
+    p.append(lastra("blocco", 0.152, 0.213, 0.003, 0.0, 0.0085, "carta_bianca", 0.0006, (0.665, -0.120), math.radians(-13), n=2))
+    p.append(carta("blocco", 0.150, 0.210, (0.665, -0.120, 0.0088), (0, 0, math.radians(-13)), 6, 0.004))
+    biro = []  # la penna di chi gioca: si prende in mano e rotola
+    penna(biro, 0, 0, 0, "penna_blu", 0)
+    biro = unisci("Penna", biro)
+    biro.location = (0.733, -0.150, 0.0135)
+    biro.rotation_euler = (0, 0, math.radians(62))
+    penna(p, 0.777, -0.045, 98, "evidenziatore", 0.0060, 0.118)
     # post-it: sul bordo dei monitor e sul divisorio
     for i, (x, z, r) in enumerate(((-0.33, 0.245, 0.05), (-0.245, 0.262, -0.06), (1.02, 0.285, 0.04), (1.115, 0.250, -0.05))):
         p.append(carta(f"postit{(1, 3, 5, 6)[i]}", 0.074, 0.074, (x, 0.4705, z), (math.pi / 2 - 0.05, 0, r), 4, 0.010))

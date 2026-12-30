@@ -28,6 +28,9 @@ export class Bisogni {
   /** Secondi di gioco che mancano al risveglio. */
   dorme = 0;
   private chiDorme = '';
+  /** Stanchezza portata da casa (0-1): il sonno corre di più. Colleghi svegli: il pisolino dura meno. */
+  stanco = 0;
+  scorcia = 1;
 
   constructor(s?: StatoBisogni) {
     this.s = s ?? statoNuovo();
@@ -49,13 +52,13 @@ export class Bisogni {
     for (const b of BISOGNI) {
       if (this.chiDorme === b.id) continue;
       const per = b.notte?.find((n) => ora >= secondi(n.dalle) && ora < secondi(n.alle))?.per ?? 1;
-      const l = s.livelli[b.id] = Math.min(1, s.livelli[b.id] + (passo * per) / (b.ore * 3600)), g = this.grado(b);
+      const l = s.livelli[b.id] = Math.min(1, s.livelli[b.id] + (passo * per * (b.pieno === 'dorme' ? 1 + 0.45 * this.stanco : 1)) / (b.ore * 3600)), g = this.grado(b);
       if (g > (s.detti[b.id] ?? 0)) { s.detti[b.id] = g; segnala({ t: 'bisogno', id: b.id, che: g === 2 ? 'allarme' : 'avviso', volta: 0 }); }
       if (l < 1) { s.pieno[b.id] = 0; continue; }
       s.pieno[b.id] = (s.pieno[b.id] ?? 0) + passo;
       if (s.pieno[b.id] < b.tregua || !libero || this.pausa || this.dorme > 0) continue;
       const volta = s.conti[b.id] = (s.conti[b.id] ?? 0) + 1;
-      if (b.pieno === 'dorme') { this.dorme = b.durata ?? 300; this.chiDorme = b.id; } else this.metti(b.id, b.dopo);
+      if (b.pieno === 'dorme') { this.dorme = (b.durata ?? 300) * this.scorcia; this.chiDorme = b.id; } else this.metti(b.id, b.dopo);
       segnala({ t: 'bisogno', id: b.id, che: 'conseguenza', volta });
     }
   }
@@ -76,6 +79,9 @@ export class Bisogni {
 
   /** Una battuta cattiva tiene svegli. */
   sfoga() { if (this.attivi) for (const b of BISOGNI) if (b.pieno === 'dorme') this.metti(b.id, this.livello(b.id) - 0.05); }
+
+  /** Un sorso dalla tazza sul banco: aiuta poco, ed è freddo. */
+  sorseggia() { if (this.attivi) for (const b of BISOGNI) if (b.pieno === 'dorme') this.metti(b.id, this.livello(b.id) - 0.03); }
 
   private metti(id: string, v: number) {
     this.s.livelli[id] = Math.min(1, Math.max(0, v));
