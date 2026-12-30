@@ -1,4 +1,5 @@
 import type { StatoBisogni } from './bisogni.ts';
+import type { Portato } from './carriera.ts';
 import type { StatoManovra } from './manovre.ts';
 import type { Programma } from './notti.ts';
 import type { StatoRadio } from './radio.ts';
@@ -10,7 +11,8 @@ export type Cura = 'ps' | 'cuore' | 'ictus' | 'trauma' | 'parto';
 export type Ente = 'FFO' | 'VVF' | 'GM';
 
 export interface Battuta { id: string; op: string; r: string; se?: string[]; no?: string[]; da?: string[]; p?: number; nota?: string;
-  /** battuta sarcastica: sveglia chi la dice */ sarcasmo?: boolean; /** chi chiama riattacca */ chiude?: boolean; /** avvia una manovra di data/manovre.json */ manovra?: string }
+  /** battuta sarcastica: sveglia chi la dice */ sarcasmo?: boolean; /** chi chiama riattacca */ chiude?: boolean; /** avvia una manovra di data/manovre.json */ manovra?: string;
+  /** nasce da un rumore di data/rumori.json: fa risparmiare le domande a cui risponde */ suono?: string }
 export interface EventoCaso { dopo: string[]; no?: string[]; sec: number; r: string; da?: string[] }
 export interface Soluzione {
   tipo: string; codici?: Partial<Record<Codice, number>>; mezzi?: TipoMezzo[][]; extra?: number; enti?: Ente[]; ente?: Ente;
@@ -53,5 +55,5 @@ export interface Mezzo {
 }
 export interface Stato {
   versione: number; ora: number; chiamate: Chiamata[]; attiva: string; mezzi: Mezzo[]; log: { ora: number; testo: string; tono: string }[];
-  parla: number; finito: boolean; record: number; bisogni?: StatoBisogni; notte?: string; intensita?: string; /** per i sorteggi della notte */ seme?: number; programma?: Programma[]; stat?: Record<string, number>; radio?: StatoRadio;
+  parla: number; finito: boolean; record: number; bisogni?: StatoBisogni; notte?: string; intensita?: string; /** per i sorteggi della notte */ seme?: number; programma?: Programma[]; stat?: Record<string, number>; radio?: StatoRadio; /** solo nelle notti di carriera */ carriera?: Portato;
 }

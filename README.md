@@ -29,6 +29,7 @@ La prima volta conviene la **Notte guidata**: sei minuti con una collega accanto
 | Rispondere | R, o clic sulla linea che lampeggia | tocco sulla linea |
 | Scegliere una frase | 1–4 | tocco |
 | Scheda, mappa, protocolli | S, M, P | pulsanti in basso |
+| Bere dalla tazza, asciugare se si rovescia | clic sulla tazza | tocco |
 | Caffè e bagno | clic sulla barra di sonno o vescica | tocco sulla barra |
 | Tornare alla sala | Esc | freccia in alto |
 
@@ -57,6 +58,9 @@ Barre, soglie, testi e pause stanno in `data/bisogni.json`. Per aggiungere un bi
 - **Chiamate**: `data/casi.json` e `data/casi_notte.json`. In una battuta: `sarcasmo` è la battuta (toglie un po' di sonno, non toglie punti), `manovra` avvia una manovra guidata, `chiude` fa riattaccare chi chiama. In un caso: `nascosta` vuol dire che sembra una scemenza e non lo è, `notti` lo limita a certe notti, `commenti` è quello che si dice in sala dopo, `radio` quello che racconta l'equipaggio.
 - **Manovre al telefono**: `data/manovre.json`. Ritmo del massaggio, colpi e spinte, pressione sulla ferita, spinte del parto.
 - **Radio con gli equipaggi**: `data/radio.json`. Le loro domande, le tue risposte e gli effetti su tempi e umore.
+- **Com'è andata a finire**: `data/storie.json`. Per ogni chiamata e per ogni esito, quando e che cosa è successo dopo. Compaiono a fine turno.
+- **Rumori al telefono**: `data/rumori.json` dice che cosa si sente dietro la voce, quanto forte e tra quali fatti; `dice` è la riga scritta per chi gioca senza audio. I rumori li calcola `src/linea.ts`. Una battuta con `suono` nasce da un rumore: chi lo coglie risparmia le domande a cui risponde.
+- **Carriera**: `data/carriera.json` per gradi, giorni a casa e testi; `src/gioco/carriera.ts` per le regole. La stanchezza fa correre il sonno, la fiducia porta i colleghi a coprire una linea.
 - **Voci della sala**: `data/voci_sala.json`. **Titoli della pagella**: `data/titoli.json`.
 
 Per provare tutto: `npm test`. Per una notte sola: `node test/notte.test.ts capodanno`.
@@ -93,6 +97,8 @@ Blender -b --factory-startup -P blender/paese.py -- 160 3072
 Blender -b --factory-startup -P blender/componi_sala.py -- cuoci 256 4096
 node strumenti/comprimi.mjs public/mondo/sala.glb sala_ridotta.glb
 ```
+
+Le mani in prima persona: `python3 blender/mani.py cartella_mpfb2 cartella_asset public/mondo/mani.glb`. Come si muovono è scritto in `src/mondo/gesti.ts`: un gesto nuovo è una funzione lì dentro.
 
 I colleghi si rifanno a parte con `python3 blender/colleghi.py cartella_mpfb2 cartella_asset public/mondo/colleghi.glb`: le istruzioni sono in testa allo script.
 

@@ -32,6 +32,7 @@
   ],
   "apertura": "Buonasera. Non so se è il caso di chiamare. Stavo discutendo con mia suocera e di colpo ha smesso di parlare.",
   "battute": [
+   {"id": "sento", "op": "Spenga la televisione e le parli. Vorrei sentire come risponde.", "r": "Ecco. ...Muove la bocca, ma le parole non si capiscono. Pensavo lo facesse apposta.", "da": ["parola"], "no": ["parola"], "suono": "tele"},
    {
     "id": "come",
     "op": "Smesso in che senso? Se le parla, le risponde?",
@@ -183,6 +184,7 @@
   ],
   "apertura": "Pronto? Scusi l'ora. C'è mio marito seduto in salotto. Lo so che è morto, ma io lo vedo.",
   "battute": [
+   {"id": "sento", "op": "Sento crepitare. Ha un fuoco acceso in casa?", "r": "La stufa a legna. C'era uno spiffero, e l'ho tappato con uno straccio. Da allora ho un gran mal di testa.", "da": ["co", "sintomi"], "no": ["co", "sintomi"], "suono": "fuoco"},
    {
     "id": "sintomi",
     "op": "E lei, signora, come si sente? Mal di testa, nausea, sonno?",
@@ -1441,6 +1443,7 @@
   "indirizzi": [],
   "apertura": "Al piano di sopra c'è una donna che urla. Va avanti da mezz'ora. Ho paura che le stiano facendo del male.",
   "battute": [
+   {"id": "sento", "op": "Questi colpi che sento arrivano da sopra? Sente anche minacce, o pianti?", "r": "Vengono da sopra, sì. Contro il muro, regolari. Pianti no.", "da": ["verificato"], "no": ["verificato"], "suono": "colpi"},
    {
     "id": "parola",
     "op": "Riesce a capire che cosa dice?",
@@ -1849,6 +1852,7 @@
   "indirizzi": [],
   "apertura": "Potete rintracciare un telefono? È della mia ragazza. Ex ragazza. Non mi risponde da stasera.",
   "battute": [
+   {"id": "sento", "op": "Sento un motore acceso. È al volante?", "r": "...È per il riscaldamento. Ho bevuto quattro spritz. Va bene, spengo e do le chiavi al barista.", "da": ["sicuro"], "no": ["sicuro"], "suono": "motore"},
    {
     "id": "pericolo",
     "op": "È in pericolo qualcuno? E lei, sta pensando di farsi del male?",
@@ -2278,6 +2282,7 @@
   "indirizzi": [],
   "apertura": "Buonasera. Sono in macchina, c'è una nebbia che non vedo il cofano. Non so più dove sono.",
   "battute": [
+   {"id": "sento", "op": "È passato un camion, e vicino. È ancora sulla strada?", "r": "Metà e metà. ...Ecco, adesso sono fuori. Alla mia destra c'è un fosso.", "da": ["verificato"], "no": ["verificato"], "suono": "strada"},
    {
     "id": "stato",
     "op": "Sta bene? È fermo? È in mezzo alla strada?",

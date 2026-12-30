@@ -1,3 +1,5 @@
+import { Linea, type Rumore } from './linea.ts';
+
 /** Suoni sintetizzati al momento (nessun file) e voce di sistema del dispositivo. Tutto parte dal primo tocco. */
 export class Audio112 {
   private c: AudioContext | null = null;
@@ -5,6 +7,7 @@ export class Audio112 {
   private squillo: ReturnType<typeof setInterval> | null = null;
   private metro: ReturnType<typeof setTimeout> | null = null;
   private pioggia: GainNode | null = null;
+  private linea: Linea | null = null;
   volume = 0.7;
   voce = true;
   private voci: SpeechSynthesisVoice[] = [];
@@ -19,6 +22,7 @@ export class Audio112 {
       const comp = this.c.createDynamicsCompressor();
       this.uscita.connect(comp).connect(this.c.destination);
       this.ambiente();
+      this.linea = new Linea(this.c, this.uscita);
       void this.c.resume().catch(() => {});
       document.addEventListener('visibilitychange', () => { if (document.hidden) { void this.c?.suspend(); this.zitto(); } else void this.c?.resume(); });
     } catch { this.c = null; }
@@ -95,9 +99,15 @@ export class Audio112 {
   /** Interrompe i suoni lunghi quando si va via a metà. */
   ferma() { for (const s of this.lunghi) try { s.stop(); } catch { /* non ancora partito */ } this.lunghi.clear(); }
 
-  suona(n: 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip' | 'due' | 'lungo' | 'fischio' | 'sedia' | 'passo' | 'macchina' | 'getto' | 'scarico' | 'acqua' | 'ops' | 'russa' | 'sobbalzo' | 'spinta' | 'gracchia') {
+  suona(n: 'urto2' | 'tasto' | 'versa' | 'rotola' | 'scrive' | 'straccio' | 'clic' | 'aggancia' | 'radio' | 'arrivo' | 'errore' | 'preso' | 'urto' | 'tromba' | 'sorso' | 'bip' | 'due' | 'lungo' | 'fischio' | 'sedia' | 'passo' | 'macchina' | 'getto' | 'scarico' | 'acqua' | 'ops' | 'russa' | 'sobbalzo' | 'spinta' | 'gracchia') {
     if (!this.c) return;
     if (n === 'clic') { this.fruscio(0.03, 0.25, 3000); this.nota(180, 0, 0.02, 0.12, 'square'); }
+    else if (n === 'tasto') this.fruscio(0.022, 0.05 + Math.random() * 0.05, 2300 + Math.random() * 1500);
+    else if (n === 'urto2') { this.fruscio(0.05, 0.2, 700); this.nota(130, 0, 0.05, 0.12, 'triangle'); }
+    else if (n === 'versa') { this.flusso(1.3, 0.16, 1500, 600, 1.4); this.nota(240, 0.02, 0.09, 0.14, 'triangle'); this.nota(1700, 0.03, 0.05, 0.05, 'triangle'); }
+    else if (n === 'rotola') for (let i = 0; i < 9; i++) this.nota(900 - i * 18, i * i * 0.011 + i * 0.03, 0.012, 0.05 * (1 - i / 10), 'square');
+    else if (n === 'scrive') for (let i = 0; i < 9; i++) this.flusso(0.11, 0.045, 3200, 4200, 0.7, i * 0.19);
+    else if (n === 'straccio') for (let i = 0; i < 5; i++) this.flusso(0.2, 0.08, 700, 1100, 0.6, i * 0.24);
     else if (n === 'aggancia') { this.fruscio(0.06, 0.3, 1400); this.nota(420, 0.08, 0.07, 0.08); }
     else if (n === 'radio') { this.fruscio(0.16, 0.14, 1900); this.nota(1250, 0.14, 0.05, 0.05, 'square'); this.fruscio(0.1, 0.08, 2300); }
     else if (n === 'arrivo') { this.nota(660, 0, 0.12, 0.12); this.nota(880, 0.13, 0.2, 0.12); }
@@ -143,6 +153,10 @@ export class Audio112 {
     giro();
   }
   private bpm = 0;
+
+  prepara(rumori: Rumore[]) { this.linea?.prepara(rumori); }
+  /** Quello che si sente nella cornetta oltre alla voce. */
+  sottofondo(chi: string, rumori: Rumore[], mentreParla: boolean) { this.linea?.senti(chi, rumori, mentreParla); }
 
   /** Pioggia sui vetri, silenzio ovattato della neve e della nebbia, botti in lontananza. */
   meteo(m: string) {

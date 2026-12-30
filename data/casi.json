@@ -268,6 +268,7 @@
   ],
   "apertura": "Sì, buonasera... io credo di aver digerito male, ma mia moglie insiste. Ho un peso qui sul petto.",
   "battute": [
+   {"id": "sento", "op": "La sento senza fiato, anche adesso che è fermo. Suda?", "r": "Sono fradicio. Il fiato è corto, sì, e mi viene da vomitare.", "da": ["sintomi"], "no": ["sintomi"], "suono": "affanno"},
    {
     "id": "dove",
     "op": "Ha fatto bene a chiamare. Mi dice l'indirizzo esatto e il comune?",
@@ -431,6 +432,7 @@
   ],
   "apertura": "Aiuto! Mio marito è caduto in cucina, non si sveglia! Fate presto, vi prego!",
   "battute": [
+   {"id": "sento", "op": "Questo rumore che sento è lui? Si muove, se lo scuote?", "r": "Sì, è lui! Fa così ogni tanto... no, non si muove! E il petto è fermo!", "da": ["incosciente", "non_respira"], "no": ["incosciente", "non_respira"], "suono": "rantolo"},
    {
     "id": "dove",
     "op": "Signora, la aiuto io. Mi dica subito: via, numero, comune.",
@@ -630,6 +632,7 @@
   "indirizzi": [],
   "apertura": "Pronto? Sì, vorrei ordinare due margherite e una diavola. (risate)",
   "battute": [
+   {"id": "sento", "op": "Sento ridere. Lì con voi c'è qualcuno che sta male davvero?", "r": "No, no... siamo in piazza, stiamo bene. Era per ridere.", "da": ["verificato"], "no": ["verificato"], "suono": "risate"},
    {
     "id": "verifica",
     "op": "Questo è il 112. C'è qualcuno che ha bisogno di aiuto e non può dirlo?",
@@ -1577,6 +1580,7 @@
   ],
   "apertura": "Ehm... ciao. Un mio amico ha bevuto. Tanto. Non è che poi lo dite ai genitori?",
   "battute": [
+   {"id": "sento", "op": "Sento vento forte. È per terra, all'aperto?", "r": "Sì, sul cemento. È gelato, in effetti. ...Ragazzi, date le giacche!", "da": ["coperto"], "no": ["coperto"], "suono": "vento"},
    {
     "id": "fiducia",
     "op": "Hai fatto la cosa giusta a chiamare. Adesso pensiamo a lui. Dove siete?",
@@ -1731,6 +1735,7 @@
   ],
   "apertura": "La mia coinquilina ha mangiato un biscotto e si sta gonfiando tutta! È allergica alle nocciole!",
   "battute": [
+   {"id": "sento", "op": "Il fischio che sento è lei che respira?", "r": "Sì, è lei! Ha la voce roca, le labbra enormi e macchie dappertutto!", "da": ["grave"], "no": ["grave"], "suono": "sibilo"},
    {
     "id": "dove",
     "op": "Indirizzo preciso: via o piazza, numero, comune, citofono.",

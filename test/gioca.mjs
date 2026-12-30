@@ -150,7 +150,7 @@ while (giri++ < 20000 && Date.now() - t0 < 400000) {
 }
 await f.waitForFunction(() => window.__112.I.posto === 'rapporto', null, { timeout: 8000 }).catch(() => problemi.push('il rapporto non si apre'));
 console.log('giri', giri);
-await pausa(300); await foto('17-rapporto'); await misura('rapporto');
+await pausa(300); await foto('16-finali'); await misura('finali'); await premi('#rapporto [data-a=storie]'); await pausa(300); await foto('17-rapporto'); await misura('rapporto');
 await f.locator('details.caso summary').nth(3).click(); await pausa(200); await foto('18-rapporto-caso');
 const es = await f.evaluate(() => window.__112.turno.s.chiamate.map((c) => [c.id, c.esito?.punti, c.esito?.livello]));
 console.log(`\n== ${nome}${telaio ? ' in iframe sandbox' : ''}: ${Math.round((Date.now() - t0) / 1000)} s, faro ${faro}`);

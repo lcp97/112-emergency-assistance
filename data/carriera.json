@@ -1,0 +1,25 @@
+{
+  "gradi": [
+    { "nome": "In prova", "notti": 0, "fiducia": 0, "testo": "Marta ascolta le tue telefonate in cuffia. Non lo nasconde." },
+    { "nome": "Operatore", "notti": 3, "fiducia": 45, "testo": "Hai il tuo nome sul turno e una tazza che nessuno sposta." },
+    { "nome": "Operatore esperto", "notti": 6, "fiducia": 60, "testo": "Quando squilla la quarta linea, guardano te." },
+    { "nome": "Riferimento di turno", "notti": 10, "fiducia": 72, "testo": "I nuovi si siedono di fianco a te. Marta non ascolta più." },
+    { "nome": "Vice capoturno", "notti": 15, "fiducia": 82, "testo": "Marta va in ferie. Per la prima volta in sei anni." }
+  ],
+  "riposi": [
+    { "id": "dormi", "nome": "Dormi", "sotto": "Tapparelle giù, telefono spento", "stanchezza": -44, "fiducia": 0,
+      "testi": ["Sette ore filate. Ti ha svegliato il camion del vetro.", "Hai dormito fino alle tre. Fuori era già quasi buio.", "Otto ore. Hai sognato una linea che squillava, e non hai risposto."] },
+    { "id": "casa", "nome": "Pranzo in famiglia", "sotto": "Due ore di sonno, poi a tavola", "stanchezza": -22, "fiducia": 4,
+      "testi": ["Ti hanno chiesto com'è andata. Hai detto «tranquilla». Hai portato in sala mezza torta: è finita prima di mezzanotte.", "Ti sei addormentato sul divano a metà di una frase, di qualcun altro. Per i colleghi c'era una teglia di lasagne.", "Tuo zio ti ha chiesto un parere sul ginocchio. A Marta hai portato le nocciole."] },
+    { "id": "cambio", "nome": "Copri un collega", "sotto": "Mezza giornata in sala, al suo posto", "stanchezza": 8, "fiducia": 11,
+      "testi": ["Hai coperto Gianni fino alle due. Ha detto «ti devo un favore», e di solito se lo ricorda.", "Mattina al posto di Debora: la bambina aveva la febbre. Ti ha lasciato un biglietto sulla tastiera.", "Matteo aveva l'esame. L'ha passato. Tu hai passato la giornata a rispondere al telefono."] }
+  ],
+  "forzato": "Marta ha tolto il tuo nome dal turno di stanotte. «Vai a dormire. Non è un consiglio.» Hai dormito quattordici ore.",
+  "fiducia": {
+    "su": ["Marta ti ha lasciato l'ultima brioche. Con un foglietto: «ok».", "Gianni ti ha tenuto il parcheggio.", "Debora ha detto a quelli del mattino che la notte è andata bene, e ha guardato te."],
+    "pari": ["Alla fine del turno nessuno ha detto niente. È già qualcosa.", "Marta ha letto le schede e le ha impilate. Tutte dalla stessa parte."],
+    "giu": ["Marta vuole riascoltare due telefonate con te. Ha detto «con calma», che non è un buon segno.", "Al cambio turno parlavano. Quando sei entrato hanno smesso.", "Gianni ha rifatto due delle tue schede. Non te l'ha detto, l'hai visto."]
+  },
+  "coperta": ["Gianni: «La tengo io un minuto. Poi è tua.»", "Debora ha risposto al posto tuo: «Resti in linea, arriva subito un collega.»", "Matteo ha preso la linea al volo e ti fa segno: è per te."],
+  "gomitata": ["Gianni ti ha svegliato con una gomitata, prima che se ne accorgesse Marta.", "Debora ti ha tirato una penna. Mira ottima."]
+}

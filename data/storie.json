@@ -1,0 +1,548 @@
+{
+  "farmacia": {
+    "bene": [
+      "La mattina dopo",
+      "La signora Loredana si è segnata il numero delle farmacie di turno dietro la porta della cucina, sotto quello dell'idraulico."
+    ],
+    "parziale": [
+      "La mattina dopo",
+      "La signora Loredana ha trovato la farmacia al secondo tentativo. Il numero giusto lo ha chiesto al farmacista."
+    ],
+    "male": [
+      "La mattina dopo",
+      "La signora Loredana ha comprato quello che le serviva alle otto e mezza, quando la farmacia sotto casa ha aperto."
+    ]
+  },
+  "caduta": {
+    "bene": [
+      "Dopo tre settimane",
+      "Ines cammina con il girello e si lamenta della fisioterapista. Il figlio le ha tolto il tappeto del corridoio. Lei lo ha rimesso."
+    ],
+    "parziale": [
+      "Dopo tre settimane",
+      "Ines è in riabilitazione, più lenta del previsto: le ore sul pavimento le hanno lasciato una piaga sul tallone. Porta al collo un pulsante per chiamare aiuto."
+    ],
+    "male": [
+      "Dopo un mese",
+      "Ines non è tornata a casa. Dopo la polmonite presa in ospedale i figli hanno trovato un posto in una struttura a Galliate. Chiede ogni giorno delle sue piante."
+    ]
+  },
+  "torace": {
+    "bene": [
+      "Dopo dieci giorni",
+      "Renato è stato dimesso con cinque medicine e il divieto di fumare. Ha detto a tutti che aveva capito subito che era il cuore. Franca non ha commentato."
+    ],
+    "parziale": [
+      "Dopo due mesi",
+      "Renato sale le scale fermandosi a ogni piano. Il cardiologo gli ha spiegato con un disegno quale pezzo del cuore non si muove più."
+    ],
+    "male": [
+      "Dopo quattro giorni",
+      "Renato è morto in rianimazione. Franca ha chiesto alla centrale se avesse dovuto chiamare prima. Le hanno risposto che aveva chiamato in tempo."
+    ]
+  },
+  "arresto": {
+    "bene": [
+      "Dopo un mese",
+      "Paolo è tornato a casa con un defibrillatore sotto pelle e tre costole ancora doloranti. Carla ha iscritto tutto il condominio al corso di primo soccorso, senza chiedere."
+    ],
+    "parziale": [
+      "Dopo due mesi",
+      "Paolo parla e riconosce tutti, ma si perde nel suo quartiere. Carla ha preso l'aspettativa e lo accompagna a fare la spesa, ogni giorno la stessa strada."
+    ],
+    "male": [
+      "Dopo una settimana",
+      "Carla ha scritto alla centrale. Una riga sola: grazie a chi è rimasto in linea con me."
+    ]
+  },
+  "scherzo": {
+    "bene": [
+      "Il giorno dopo",
+      "La polizia postale ha il numero. Era intestato a una madre, che non sapeva niente e adesso sa tutto."
+    ],
+    "parziale": [
+      "Il giorno dopo",
+      "Era davvero uno scherzo. Lo hanno verificato i carabinieri passando sotto casa, ed è toccato a loro farlo."
+    ],
+    "male": [
+      "Il giorno dopo",
+      "I ragazzi hanno raccontato a scuola che alla centrale ci avevano creduto. La telefonata è finita in un gruppo con quaranta persone."
+    ]
+  },
+  "soffoca": {
+    "bene": [
+      "Dopo una settimana",
+      "Mario è tornato al lavoro e Giada adesso non paga più il caffè. Alla cena del personale si mangia piano e si parla dopo."
+    ],
+    "parziale": [
+      "Dopo una settimana",
+      "Mario ha avuto la voce roca per giorni. In radiologia hanno trovato un livido grande come un piatto e una costola incrinata. Ringrazia lo stesso."
+    ],
+    "male": [
+      "Dopo tre settimane",
+      "Mario è uscito dalla rianimazione. Respira da solo, non ha ancora detto una parola. Giada ha lasciato il lavoro."
+    ]
+  },
+  "regata": {
+    "bene": [
+      "La domenica dopo",
+      "Il comitato ha dato ragione a chi aveva la precedenza. L'altro ha fatto ricorso per iscritto, tre pagine, con disegno."
+    ],
+    "parziale": [
+      "La domenica dopo",
+      "La lite è finita in assemblea. Hanno votato per rimandarla."
+    ],
+    "male": [
+      "La domenica dopo",
+      "I due skipper non si parlano più. In compenso parlano tutti e due della centrale."
+    ]
+  },
+  "muta": {
+    "bene": [
+      "Dopo tre mesi",
+      "La donna vive in un'altra città e ha testimoniato. Nel fascicolo c'è la trascrizione della telefonata: pagine in cui lei non dice niente e qualcuno capisce."
+    ],
+    "parziale": [
+      "Dopo tre mesi",
+      "È in una casa protetta. L'uomo ha un divieto di avvicinamento, che ha già violato una volta. La seconda telefonata l'ha fatta lei, parlando."
+    ],
+    "male": [
+      "Dopo due giorni",
+      "I vicini hanno chiamato di nuovo e la donna è finita in ospedale con una mandibola rotta. Agli atti risulta una telefonata muta, chiusa senza seguito."
+    ]
+  },
+  "incidente": {
+    "bene": [
+      "Dopo due mesi",
+      "Il ragazzo ha ripreso a muovere la gamba. Dario è passato in ospedale con una felpa nuova, uguale a quella di quella notte. Gliel'ha regalata."
+    ],
+    "parziale": [
+      "Dopo due mesi",
+      "Il ragazzo ha perso la milza e metà del secondo quadrimestre. La ragazza non sale più in macchina con nessuno, nemmeno con sua madre."
+    ],
+    "male": [
+      "Dopo un mese",
+      "Sulla provinciale c'è un mazzo di fiori legato al palo. Dario ci passa ogni mattina e adesso fa il giro lungo."
+    ]
+  },
+  "ictus": {
+    "bene": [
+      "Dopo un mese",
+      "La signora ha rifatto la maglia lasciata a metà. Al figlio ha detto che quella sera aveva solo sonno, e che ha esagerato lui."
+    ],
+    "parziale": [
+      "Dopo due mesi",
+      "Usa la mano sinistra per tutto e la destra per salutare. Il figlio ha imparato a farle le trecce."
+    ],
+    "male": [
+      "Dopo tre mesi",
+      "Il figlio ha messo il letto in soggiorno e venduto la macchina per pagare chi la assiste. L'ora in cui aveva iniziato a parlare male se la ricorda ancora."
+    ]
+  },
+  "convulsioni": {
+    "bene": [
+      "La settimana dopo",
+      "Sami ha rifatto la febbre. Amira ha guardato l'orologio, lo ha messo sul fianco e ha aspettato. Non ha dovuto chiamare nessuno."
+    ],
+    "parziale": [
+      "La settimana dopo",
+      "Sami sta bene. Amira dorme ancora con la mano sulla sua schiena."
+    ],
+    "male": [
+      "Dopo dieci giorni",
+      "Sami è stato dimesso dopo una polmonite. Amira ha chiesto per favore che qualcuno le spiegasse che cosa si fa. Adesso lo sa."
+    ]
+  },
+  "alcol": {
+    "bene": [
+      "La sera dopo",
+      "Nico è in punizione fino a Pasqua. L'amico che ha chiamato il 112 invece di andarsene è invitato a cena."
+    ],
+    "parziale": [
+      "Dopo una settimana",
+      "Nico ha perso la sensibilità in due dita dei piedi, forse torna. Non ricorda chi c'era con lui, e nessuno si è fatto avanti."
+    ],
+    "male": [
+      "Dopo un mese",
+      "Nico è uscito dalla terapia intensiva con dodici chili in meno. Gli amici di quella sera sono andati a trovarlo una volta sola."
+    ]
+  },
+  "anafilassi": {
+    "bene": [
+      "Dopo due settimane",
+      "Nell'appartamento ci sono due penne di adrenalina: una in borsa, una sul frigorifero. Marta sa usarle e lo ripete a chiunque entri."
+    ],
+    "parziale": [
+      "Dopo due settimane",
+      "Sta bene, ma legge le etichette ad alta voce, anche quelle dell'acqua. La penna adesso la porta."
+    ],
+    "male": [
+      "Dopo cinque giorni",
+      "Si è svegliata. Ha difficoltà a ricordare i nomi e i medici non promettono niente. Marta ha buttato tutto quello che c'era in dispensa."
+    ]
+  },
+  "ettore": {
+    "bene": [
+      "Il giovedì dopo",
+      "Una volontaria del Comune passa da Ettore due volte alla settimana. Giocano a scopa. Lui bara, lei lo sa."
+    ],
+    "parziale": [
+      "Dopo due settimane",
+      "Ettore ha richiamato, alle tre di notte. Aveva perso il telecomando."
+    ],
+    "male": [
+      "Dopo un mese",
+      "Ettore ha avuto dolore al petto per due giorni e non ha chiamato nessuno, per non disturbare. Se n'è accorta la postina."
+    ]
+  },
+  "parto": {
+    "bene": [
+      "Dopo tre giorni",
+      "La bambina si chiama Alba. Giorgio ha tenuto il laccio di scarpa con cui stava per legare il cordone, e lo mostra a chi va a trovarli."
+    ],
+    "parziale": [
+      "Dopo una settimana",
+      "Madre e figlia sono a casa. Giorgio tiene il riscaldamento a ventiquattro gradi e non accetta discussioni."
+    ],
+    "male": [
+      "Dopo tre settimane",
+      "La bambina è uscita dall'incubatrice. Ci saranno controlli per anni. I genitori hanno smesso di guardare il video che avevano fatto."
+    ]
+  },
+  "suocera": {
+    "bene": [
+      "Dopo un mese",
+      "La signora parla come prima, e anche di più. Fabrizio dice che lo rifarebbe. Lo dice piano."
+    ],
+    "parziale": [
+      "Dopo tre mesi",
+      "Alla logopedista chiama tutto «coso». Fabrizio invece lo chiama per nome, per la prima volta in undici anni."
+    ],
+    "male": [
+      "Dopo tre mesi",
+      "In casa sua adesso c'è silenzio. Fabrizio l'aveva chiesto per anni e non lo sopporta."
+    ]
+  },
+  "fantasma": {
+    "bene": [
+      "Dopo una settimana",
+      "La stufa è stata sostituita e c'è un rilevatore su ogni pianerottolo. La signora Irma dice che il marito, comunque, aveva avvisato."
+    ],
+    "parziale": [
+      "Dopo due settimane",
+      "La signora Irma è tornata a casa con il mal di testa e una stufa nuova. Dice che il marito non si è più fatto vedere e che un po' le dispiace."
+    ],
+    "male": [
+      "Dopo tre giorni",
+      "Al funerale c'erano i quattro del piano di sopra. Quella notte avevano mal di testa anche loro e avevano dormito con la finestra aperta."
+    ]
+  },
+  "frigo": {
+    "bene": [
+      "Dopo due settimane",
+      "Gino porta le bustine di zucchero in tasca, tutte prese al bar. Mirella ne ha una anche nel cassetto delle posate."
+    ],
+    "parziale": [
+      "Dopo due settimane",
+      "Hanno cambiato la dose di insulina a Gino. Mirella si sveglia ogni notte alle due e controlla che le risponda."
+    ],
+    "male": [
+      "Dopo un mese",
+      "Gino è sveglio ma non riconosce Mirella. Questa volta lo zucchero non c'entra."
+    ]
+  },
+  "flacone": {
+    "bene": [
+      "Dopo dieci giorni",
+      "Il signore ha scritto una lettera di ringraziamento al reparto, senza firma. In reparto sanno tutti chi è, e nessuno lo ha detto."
+    ],
+    "parziale": [
+      "Dopo un mese",
+      "È guarito. Alla moglie ha raccontato di un'appendicite. L'appendice gliel'avevano tolta nel 1994."
+    ],
+    "male": [
+      "Dopo un mese",
+      "È vivo, con una sacca che terrà per almeno sei mesi. Aveva aspettato quattordici ore prima di chiamare, per vergogna."
+    ]
+  },
+  "botto": {
+    "bene": [
+      "Dopo due mesi",
+      "Il dito riattaccato si piega. L'altro lo ha trovato il cane dei vicini, a gennaio."
+    ],
+    "parziale": [
+      "Dopo due mesi",
+      "Ha imparato a scrivere con la sinistra. Il cognato che aveva comprato i petardi gli paga la benzina e non passa a trovarlo."
+    ],
+    "male": [
+      "Dopo tre mesi",
+      "È in lista per una protesi. Il petardo lo avevano pagato quattro euro."
+    ]
+  },
+  "trenino": {
+    "bene": [
+      "Dopo un mese",
+      "La signora cammina. Ha tenuto la trombetta di quella sera sul comodino dell'ospedale e ci chiamava gli infermieri."
+    ],
+    "parziale": [
+      "Dopo un mese",
+      "È in riabilitazione e ha già detto che l'anno prossimo farà la locomotiva, così vede dove va."
+    ],
+    "male": [
+      "Dopo un mese",
+      "La signora è ancora ricoverata. Noemi ha il video del trenino sul telefono e non sa se cancellarlo."
+    ]
+  },
+  "spalatore": {
+    "bene": [
+      "Dopo tre settimane",
+      "Bruno è a casa. Il vialetto lo spala il vicino, quello che ha massaggiato con lei. Bruno lo guarda dalla finestra e dà indicazioni."
+    ],
+    "parziale": [
+      "Dopo due mesi",
+      "Bruno è sveglio e ha perso gli ultimi dieci anni di ricordi. Chiede a Ornella di chi siano quei nipoti."
+    ],
+    "male": [
+      "Dopo una settimana",
+      "Ornella ha lasciato la pala dov'era. La neve si è sciolta e la pala è ancora lì."
+    ]
+  },
+  "tamponamento": {
+    "bene": [
+      "Dopo un mese",
+      "Il signore con il collare ha tenuto in contatto gli altri undici. Hanno un gruppo. Si scrivono soprattutto dell'assicurazione."
+    ],
+    "parziale": [
+      "Dopo un mese",
+      "Quello investito mentre camminava sulla corsia ha due operazioni davanti. Era sceso per fotografare il paraurti."
+    ],
+    "male": [
+      "Dopo una settimana",
+      "L'autostrada ha riaperto dopo nove ore. Le vittime sono state tre, tutte ancora sedute in macchina."
+    ]
+  },
+  "pullman": {
+    "bene": [
+      "Dopo due settimane",
+      "La cena l'hanno rifatta, con un altro autista. Osvaldo ha voluto lo stesso posto, terza fila, corridoio."
+    ],
+    "parziale": [
+      "Dopo due settimane",
+      "Uno dei gravi ha perso un rene. Gli altri hanno mandato alla centrale una cartolina firmata da trentuno persone."
+    ],
+    "male": [
+      "Dopo un mese",
+      "L'inchiesta ha ricostruito gli orari minuto per minuto. Accanto alla prima richiesta di rinforzi c'è un punto di domanda."
+    ]
+  },
+  "vicini": {
+    "bene": [
+      "La sera dopo",
+      "Quelli del piano di sopra hanno portato una torta al signor Aldo. Lui l'ha tenuta e ha chiesto di abbassare lo stesso."
+    ],
+    "parziale": [
+      "La sera dopo",
+      "Il signor Aldo ha battuto sul soffitto con la scopa. Gli hanno risposto battendo sul pavimento."
+    ],
+    "male": [
+      "Dopo un mese",
+      "La faccenda è all'ordine del giorno dell'assemblea di condominio, punto sette. Dopo il tetto."
+    ]
+  },
+  "pipistrello": {
+    "bene": [
+      "Dopo una settimana",
+      "I bambini gli hanno dato un nome e lasciano la finestra aperta. La signora Patrizia la richiude."
+    ],
+    "parziale": [
+      "La mattina dopo",
+      "Il pipistrello è uscito da solo all'alba. La signora Patrizia ha dormito in macchina."
+    ],
+    "male": [
+      "La mattina dopo",
+      "Quando la squadra è arrivata il pipistrello non c'era più. Hanno firmato un verbale lo stesso, due copie."
+    ]
+  },
+  "corrente": {
+    "bene": [
+      "La mattina dopo",
+      "Kevin ha trovato tutto acceso: forno, televisione, lavatrice. E un messaggio dell'inquilino di sotto."
+    ],
+    "parziale": [
+      "La mattina dopo",
+      "Kevin ha buttato quello che c'era nel freezer. Ha scoperto che nel freezer c'era anche il regalo di compleanno di sua sorella."
+    ],
+    "male": [
+      "Due giorni dopo",
+      "Al terzo piano dello stesso palazzo c'era una signora con l'ossigeno elettrico. Si è salvata con la bombola di scorta. Nessuno sapeva di dover chiamare per lei."
+    ]
+  },
+  "passaggio": {
+    "bene": [
+      "Dopo una settimana",
+      "Il figlio ha lasciato il suo numero scritto grande sul telefono del padre. Il signor Ghezzi lo usa anche per il pane."
+    ],
+    "parziale": [
+      "La mattina dopo",
+      "Il signor Ghezzi è tornato con la corriera delle sei e dieci. In ciabatte, ma puntuale."
+    ],
+    "male": [
+      "Dopo una settimana",
+      "Quella notte, a quattro chilometri, un uomo ha aspettato l'ambulanza venticinque minuti. È andata bene. Il signor Ghezzi intanto ha ringraziato per la comodità."
+    ]
+  },
+  "capsula": {
+    "bene": [
+      "Dopo tre giorni",
+      "La signora Katia ha chiesto al dentista se poteva rimettere quella vecchia. Il dentista ha detto di no."
+    ],
+    "parziale": [
+      "Dopo tre giorni",
+      "La signora Katia ha controllato ogni giorno. Ha trovato la capsula, e ha raccontato i dettagli a tutto l'ufficio."
+    ],
+    "male": [
+      "Dopo due giorni",
+      "Ha provato a farsi vomitare e si è graffiata la gola. La capsula intanto era già passata."
+    ]
+  },
+  "ex": {
+    "bene": [
+      "Dopo un mese",
+      "Lei ha cambiato numero e la serratura. Denis ha smesso di cercarla quando ha capito che nessuno l'avrebbe fatto per lui."
+    ],
+    "parziale": [
+      "Dopo una settimana",
+      "Denis ha passato due notti sotto casa di lei, in macchina. Poi un vicino ha chiamato, e stavolta la domanda giusta l'hanno fatta."
+    ],
+    "male": [
+      "Dopo un mese",
+      "Gli hanno tolto la patente e dato un divieto di avvicinamento. Lei ha saputo della telefonata dal suo avvocato."
+    ]
+  },
+  "norma": {
+    "bene": [
+      "Dopo due settimane",
+      "La signora Norma ha organizzato il suo funerale: niente fiori, niente organo. Poi ha chiesto che ore erano, perché aveva il parrucchiere."
+    ],
+    "parziale": [
+      "Dopo due settimane",
+      "La signora Norma ha chiamato i vigili, le poste e il parroco. Il parroco è passato."
+    ],
+    "male": [
+      "Dopo due mesi",
+      "La signora Norma è caduta in bagno ed è rimasta lì dalla domenica al martedì. Quando le hanno chiesto perché non avesse chiamato, ha detto che era già stata scortese una volta."
+    ]
+  },
+  "palpebra": {
+    "bene": [
+      "Dopo una settimana",
+      "Il ragionier Sala ha cancellato la cronologia. Gli è rimasto il dubbio su un neo."
+    ],
+    "parziale": [
+      "La mattina dopo",
+      "Il ragionier Sala è andato dal medico con undici pagine stampate. Il medico gli ha prescritto di dormire."
+    ],
+    "male": [
+      "La mattina dopo",
+      "In pronto soccorso ha aspettato cinque ore accanto a gente che stava male davvero. La palpebra si è fermata alla terza."
+    ]
+  },
+  "gatto": {
+    "bene": [
+      "Dopo tre giorni",
+      "Il gatto è risalito sull'albero. Franco è rimasto a terra, e il gatto è sceso da solo."
+    ],
+    "parziale": [
+      "Dopo tre giorni",
+      "Franco ha la bronchite. Il gatto dorme sulla sua borsa dell'acqua calda."
+    ],
+    "male": [
+      "Dopo un mese",
+      "Franco ha due vertebre rotte e un busto fino a primavera. Il gatto era sceso prima di lui."
+    ]
+  },
+  "auguri": {
+    "bene": [
+      "Dopo un mese",
+      "Uno della tavolata ha richiamato, stavolta per la zia. Ha detto subito l'indirizzo e che cosa era successo."
+    ],
+    "parziale": [
+      "Il primo gennaio",
+      "Il video della telefonata ha avuto undici visualizzazioni. Dieci erano loro."
+    ],
+    "male": [
+      "Il primo gennaio",
+      "La tavolata ha protestato per i modi con una recensione. Una stella. Alla centrale dell'emergenza."
+    ]
+  },
+  "perso": {
+    "bene": [
+      "Dopo una settimana",
+      "Il signor Piero ha comprato il navigatore. Il genero gli ha chiesto di tenerlo acceso anche quando la strada la sa."
+    ],
+    "parziale": [
+      "Dopo una settimana",
+      "Il signor Piero ha preso il raffreddore e la decisione di non guidare più con la nebbia. A Novara significa da novembre a marzo."
+    ],
+    "male": [
+      "Dopo una settimana",
+      "La macchina è dal carrozziere. Il signor Piero dice che il fosso, l'anno scorso, era più in là."
+    ]
+  },
+  "catene": {
+    "bene": [
+      "Dopo due giorni",
+      "Ha provato a montarle in cortile, all'asciutto, con il libretto. Quaranta minuti. Adesso sa quanto ci mette."
+    ],
+    "parziale": [
+      "La mattina dopo",
+      "Una catena si è rotta a cento metri da casa. L'altra l'ha regalata."
+    ],
+    "male": [
+      "La mattina dopo",
+      "Il muretto era del Comune. La multa per le gomme è arrivata insieme al conto del muretto."
+    ]
+  },
+  "coda": {
+    "bene": [
+      "La mattina dopo",
+      "Il primo ferito è arrivato in ospedale con otto minuti di anticipo sul previsto. Il conducente in coda non lo saprà mai."
+    ],
+    "parziale": [
+      "La mattina dopo",
+      "I due minuti non hanno cambiato niente, quella volta. Nel rapporto dell'equipaggio ci sono lo stesso."
+    ],
+    "male": [
+      "Dopo una settimana",
+      "Quattro minuti sono finiti nel rapporto dell'equipaggio, sottolineati. L'auto in mezzo aveva le quattro frecce e nessuno dentro."
+    ]
+  },
+  "tina": {
+    "bene": [
+      "Dopo una settimana",
+      "Tina è tornata a casa con un braccio al collo. Osvaldo le taglia la carne e lei gli dice che la taglia male."
+    ],
+    "parziale": [
+      "Dopo una settimana",
+      "Osvaldo ha girato due ospedali prima di trovare Tina. Al secondo aveva finito i soldi del taxi."
+    ],
+    "male": [
+      "Dopo una settimana",
+      "Tina ha passato la notte a chiedere di Osvaldo. Gli infermieri le hanno detto che stava arrivando. Non lo sapevano."
+    ]
+  },
+  "_nessuno": {
+    "bene": [
+      "Più tardi",
+      "Non era un'emergenza, e si è risolta senza di voi."
+    ],
+    "parziale": [
+      "Più tardi",
+      "Non era un'emergenza, e si è risolta senza di voi."
+    ],
+    "male": [
+      "Più tardi",
+      "Ha riprovato dopo mezz'ora e ha risposto un'altra postazione. Non era un'emergenza, ma nessuno poteva saperlo dallo squillo."
+    ]
+  }
+}

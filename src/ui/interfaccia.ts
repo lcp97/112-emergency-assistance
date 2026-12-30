@@ -1,9 +1,14 @@
+import { Vector3 } from 'three';
 import type { Chiamata, Codice, Ente, Mezzo } from '../gioco/tipi.ts';
 import { NOMI_ENTE, orario, secondi, type Segnale, type Turno } from '../gioco/turno.ts';
 import { BISOGNI, PAUSE } from '../gioco/bisogni.ts';
 import { INTENSITA, NOTTI, type Intensita } from '../gioco/notti.ts';
 import { TU, chiamata, domande, type Domanda } from '../gioco/radio.ts';
 import { pagella } from '../gioco/titoli.ts';
+import { rumoriOra } from '../linea.ts';
+import { VOCI_CARRIERA, chiudi, nuovaCarriera, riposa, type Carriera } from '../gioco/carriera.ts';
+import { casa } from './casa.ts';
+import { STORIE, storie } from '../gioco/storie.ts';
 import voci from '../../data/voci_sala.json';
 import { lunga, muovi, riquadro } from './manovra.ts';
 import { Pause } from '../mondo/pause.ts';
@@ -40,6 +45,13 @@ export class Interfaccia {
   radioCon = '';
   private radioDetto = '';
   private condiviso = '';
+  /** A fine turno prima le storie, poi i numeri. */
+  private storieLette = false;
+  /** Notti collegate; null finché non si comincia. `finali` = seguiti già letti, come «caso:esito». */
+  carriera: Carriera | null = null;
+  finali = new Set<string>();
+  private finaliNuovi = new Set<string>();
+  private aCasa = false; private daCapo = false;
   /** Conferma in corso: chiudere la telefonata, richiamare o spostare un mezzo. */
   chiede: { t: 'chiudi' | 'sposta' } | { t: 'richiama'; mezzo: string } | null = null;
   /** Scelta aperta accanto a Invia. */
@@ -59,7 +71,8 @@ export class Interfaccia {
   private russata = 0;
   private tuttiMezzi = false;
   passa = false;
-  cuffie = true;
+  /** Con le cuffie si risponde premendo un tasto e restano libere tutte e due le mani; senza, si alza la cornetta. */
+  cuffie = false;
   private el: Record<string, HTMLElement> = {};
   private html = new WeakMap<HTMLElement, string>();
   private premuto = false;
@@ -80,7 +93,7 @@ export class Interfaccia {
   private faro: Faro;
   opz: Opzioni;
   private prot: Protocollo[];
-  private azioniGioco: { nuovo: (notte: string, quanto: Intensita) => void; continua: () => void; qualita: () => void; guida: (capitolo: number) => void; salva: () => void };
+  private azioniGioco: { nuovo: (notte: string, quanto: Intensita) => void; continua: () => void; qualita: () => void; guida: (capitolo: number) => void; salva: () => void; /** comincia la prossima notte di carriera */ carriera: () => void; salvaCarriera: () => void };
   private radice: HTMLElement;
 
   constructor(radice: HTMLElement, d: { turno: Turno; scena: Scena; audio: Audio112; faro: Faro; opz: Opzioni; prot: Protocollo[]; fatte: string[]; azioni: Interfaccia['azioniGioco'] }) {
@@ -230,16 +243,37 @@ export class Interfaccia {
     else if (this.posto === 'sala' && this.scena.regia.vista !== 'libera') this.scena.regia.torna();
   }
 
+  private get gesti() { return this.scena.gesti?.pronti ? this.scena.gesti : null; }
+  private conCornetta = false;
+  /** La mano fa quello che è appena successo: cornetta all'orecchio, o dito sul tasto se ci sono le cuffie. */
+  private solleva(linea: number) {
+    const g = this.gesti;
+    if (!g || g.cornetta) return;
+    if (this.cuffie && !this.conCornetta) g.preme(linea ? 'centralino_Linea' + linea : 'centralino_TastoRispondi');
+    else g.alza();
+    this.conCornetta = false;
+  }
+  private riaggancia(stato: string) {
+    const g = this.gesti;
+    if (!g) return;
+    if (g.cornetta) g.posa(); else if (stato !== 'persa') g.preme(stato === 'attesa' ? 'centralino_TastoAttesa' : 'centralino_TastoChiudi');
+    if (stato === 'chiusa') setTimeout(() => { if (!this.turno.attiva && !this.pause.pausa) g.annota(); }, 700);
+  }
+
   segnale(s: Segnale) {
     const t = this.turno;
     if (s.t === 'squilla') { this.faro.pausa(); this.azioniGioco.salva(); }
     else if (s.t === 'battuta') {
+      if (s.chi === 'op') this.gesti?.batti(1 + s.testo.length * 0.022);
       if (s.chi === 'ch') {
-        this.audio.parla(s.testo, this.cuffie ? t.caso(s.id).voce : '');
+        this.gesti?.batti(0.5);
+        this.audio.parla(s.testo, t.caso(s.id).voce);
         if (/\(Bip/.test(s.testo)) { this.audio.suona('bip'); if (/bip\.\)/.test(s.testo)) setTimeout(() => this.audio.suona('bip'), 420); }
       }
     } else if (s.t === 'stato') {
       const c = t.ch(s.id);
+      if (c.stato === 'attiva') this.solleva(c.linea);
+      else if (!t.attiva && (c.stato === 'chiusa' || c.stato === 'attesa' || c.stato === 'persa')) this.riaggancia(c.stato);
       if (c.stato === 'attiva') { this.selezione = c.id; this.protManuale = false; this.passa = false; this.chiede = null; this.telefonoAmpio = true; this.audio.suona('aggancia'); this.faro.pausa(); this.impara('risposta'); }
       if (c.stato === 'chiusa' || c.stato === 'attesa' || c.stato === 'persa') { this.audio.zitto(); this.passa = false; if (this.chiede?.t === 'chiudi') this.chiede = null; }
       if (c.stato === 'persa') this.primaVolta('persa');
@@ -258,8 +292,13 @@ export class Interfaccia {
     else if (s.t === 'fine') {
       const m = Math.round(t.s.chiamate.reduce((a, c) => a + c.esito!.punti, 0) / t.s.chiamate.length);
       t.s.record = m;
+      if (t.s.carriera && !t.s.carriera.chiuso && this.carriera) { t.s.carriera.chiuso = true; this.carriera = chiudi(this.carriera, t); }
+      this.finaliNuovi.clear();
+      for (const c of t.s.chiamate) { const k = `${c.id}:${c.esito!.livello}`; if (c.esito!.risposta !== null && !this.finali.has(k)) { this.finali.add(k); this.finaliNuovi.add(k); } }
+      this.azioniGioco.salvaCarriera();
       this.azioniGioco.salva();
       this.audio.zitto();
+      this.storieLette = false;
       this.vai('rapporto');
     }
   }
@@ -268,12 +307,17 @@ export class Interfaccia {
   private bisogno(s: Extract<Segnale, { t: 'bisogno' }>) {
     const b = BISOGNI.find((x) => x.id === s.id)!, a = (v?: string[]) => v?.[Math.min(v.length, s.volta) - 1] ?? '';
     if (s.che === 'avviso' || s.che === 'allarme') { this.avvisa(b.testi[s.che], s.che === 'allarme' ? 'giallo' : 'nota', 8); return; }
-    if (s.che === 'fine') { this.audio.suona('sobbalzo'); this.avvisa(a(b.testi.fine)); this.disegna(true); return; }
+    if (s.che === 'fine') { this.audio.suona('sobbalzo'); this.avvisa(b.pieno === 'dorme' && this.turno.bisogni.scorcia < 1 ? VOCI_CARRIERA.gomitata[s.volta % VOCI_CARRIERA.gomitata.length] : a(b.testi.fine)); this.disegna(true); return; }
     this.opzioniAperte = this.aiutoAperto = false;
     if (this.scena.vicino) this.scena.lontano();
     this.vai('sala');
     this.scena.regia.torna();
-    if (b.pieno === 'dorme') { this.disegna(true); return; }
+    if (b.pieno === 'dorme') {
+      // la prima volta la mano cade sulla tazza
+      if (s.volta === 1 && this.gesti && this.gesti.sorso > 0.1) setTimeout(() => { if (this.gesti?.rovescia()) this.versata('Ti sei addormentato e la mano è finita sulla tazza.'); }, 1600);
+      this.disegna(true);
+      return;
+    }
     this.audio.suona('ops');
     this.avvisa(a(b.testi.pieno), 'giallo', 9);
     this.avvisa(b.testi.colleghi![(s.volta - 1) % b.testi.colleghi!.length], '', 9, 3.2);
@@ -296,21 +340,34 @@ export class Interfaccia {
     const t = this.turno;
     if (b.tipo === 'schermo') this.apri(b.nome);
     else if (b.tipo === 'linea') this.linea(b.n);
-    else if (b.tipo === 'telefono') { const c = t.con('squilla')[0] ?? t.con('attesa')[0]; if (c && !t.attiva) this.rispondi(c.id); else if (!t.attiva) this.avvisa('Nessuna chiamata in arrivo.'); }
+    else if (b.tipo === 'telefono') { const c = t.con('squilla')[0] ?? t.con('attesa')[0]; if (c && !t.attiva) { this.conCornetta = true; this.rispondi(c.id); } else if (!t.attiva) this.avvisa('Nessuna chiamata in arrivo.'); }
     else if (b.tipo === 'tasto') {
       if (b.nome === 'Rispondi') { const c = t.con('squilla')[0] ?? t.con('attesa')[0]; if (c) this.rispondi(c.id); }
       else if (b.nome === 'Attesa') t.attesa();
       else if (b.nome === 'Chiudi') this.chiudi();
       else if (t.attiva) { this.passa = !this.passa; this.chiede = null; }
       this.audio.suona('clic');
-    } else if (b.tipo === 'lampada') { this.audio.suona('clic'); this.scena.accendi(!this.scena.accesa); }
-    else if (b.tipo === 'cuffie') { this.cuffie = !this.cuffie; this.scena.cuffieVisibili(!this.cuffie); if (!this.cuffie) this.audio.zitto(); this.audio.suona('clic'); this.avvisa(this.cuffie ? 'Cuffie indossate: senti le voci.' : 'Cuffie appoggiate: leggi soltanto.'); }
-    else if (b.tipo === 'tazza') { this.audio.suona('sorso'); this.avvisa(this.sorsi++ % 2 ? 'Bandiere sulla tazza: pennello 1, Primo Ripetitore, pennello 2. Si legge 112.' : ['Il caffè è ancora caldo.', 'Il caffè è tiepido.', 'Il caffè è freddo. Lo bevi lo stesso.'][Math.min(2, Math.floor(t.s.ora / 7200))]); }
-    else if (b.tipo === 'fischietto') { this.audio.suona('fischio'); this.avvisa(['Un fischio, una bandiera, una sola decisione. Poi si torna al telefono.', 'Mure a sinistra dà acqua a mure a dritta. Stanotte però dai la precedenza a chi chiama.', 'Il comitato di regata ti sente. Anche il collega là in fondo.'][this.fischi++ % 3]); }
+    } else if (b.tipo === 'lampada') { const f = () => { this.audio.suona('clic'); this.scena.accendi(!this.scena.accesa); }; if (this.gesti) this.gesti.preme('lampada_Luce', 'r', { dopo: f, normale: new Vector3(0, 0.25, 0.97), dita: new Vector3(0.35, 0.25, -0.9) }); else f(); }
+    else if (b.tipo === 'penna') this.gesti?.spingiPenna();
+    else if (b.tipo === 'cuffie') { this.cuffie = !this.cuffie; if (this.gesti) this.gesti.cuffie(this.cuffie); else this.scena.cuffieVisibili(!this.cuffie); this.audio.suona('clic'); this.avvisa(this.cuffie ? 'Cuffie indossate: rispondi con un tasto e scrivi con due mani.' : 'Cuffie appese: rispondi con la cornetta.'); }
+    else if (b.tipo === 'tazza') this.tazza();
+    else if (b.tipo === 'fischietto') { const f = () => { this.audio.suona('fischio'); this.scena.colleghi.occhiate(); }; if (this.gesti) this.gesti.alViso('fischietto_Fischietto', 'r', f); else f(); this.avvisa(['Un fischio, una bandiera, una sola decisione. Poi si torna al telefono.', 'Mure a sinistra dà acqua a mure a dritta. Stanotte però dai la precedenza a chi chiama.', 'Il comitato di regata ti sente. Anche il collega là in fondo.'][this.fischi++ % 3]); }
     else if (b.tipo === 'barca') { this.audio.suona('clic'); this.avvisa(['In porto, stanotte: fuori piove e tu sei di turno.', 'Sopravvento si tiene discosto da sottovento. Il davanzale non fa ricorso.', 'Una vela così passa anche davanti al faro, sul portatile.'][this.barche++ % 3]); }
     else if (b.tipo === 'calendario') { this.audio.suona('clic'); this.scena.avvicina(); this.avvisa(['Il 27 è cerchiato: Regata del Cambio Turno, ad Arona.', 'Intelligenza a riva: regata differita. Il turno di notte, mai.'][this.pagine++ % 2]); }
     this.disegna(true);
   }
+
+  /** Si beve, si rovescia se la mano è già occupata a fare altro o se si è troppo stanchi, si asciuga. */
+  private tazza() {
+    const t = this.turno, g = this.gesti;
+    if (!g) { this.audio.suona('sorso'); return; }
+    if (g.rovesciata) { if (g.asciuga()) this.avvisa('Due fazzoletti e il banco è salvo. Gli appunti si leggono ancora, più o meno.'); return; }
+    const stanco = BISOGNI.some((b) => b.pieno === 'dorme' && t.bisogni.attivi && t.bisogni.livello(b.id) >= b.allarme);
+    if (g.mani.r.occupata || (stanco && Math.random() < 0.4)) { if (g.rovescia()) this.versata(g.mani.r.occupata ? 'Una mano per due cose: la tazza è finita sugli appunti.' : 'Con gli occhi chiusi la tazza la trovi di striscio. Era quasi piena.'); return; }
+    if (g.sorso <= 0.02) { this.avvisa('La tazza è vuota. Il prossimo caffè è alla macchinetta.'); return; }
+    if (g.beve()) { t.bisogni.sorseggia(); this.avvisa(this.sorsi++ % 2 ? 'Bandiere sulla tazza: pennello 1, Primo Ripetitore, pennello 2. Si legge 112.' : ['Il caffè è ancora caldo.', 'Il caffè è tiepido.', 'Il caffè è freddo. Lo bevi lo stesso.'][Math.min(2, Math.floor(t.s.ora / 7200))]); }
+  }
+  private versata(testo: string) { this.avvisa(testo + ' Toccala per asciugare.', 'giallo', 8); this.scena.colleghi.reagisce('sinistra', 'ride', 0.8); }
 
   private linea(n: number) { const c = this.turno.linea(n); if (c && c.stato !== 'attiva') this.rispondi(c.id); else if (!c) this.audio.suona('clic'); }
   private rispondi(id: string) {
@@ -410,6 +467,13 @@ export class Interfaccia {
     else if (a === 'prot') { this.protScelto = v; this.protManuale = true; }
     else if (a === 'opzioni') this.opzioniAperte = !this.opzioniAperte;
     else if (a === 'nuovo') { this.scegliNotte = true; if (this.posto === 'rapporto') this.vai('menu'); }
+    else if (a === 'storie') { this.storieLette = v === 'no'; this.disegna(true); this.el.rapporto.scrollTop = 0; }
+    else if (a === 'carriera') { this.aCasa = true; this.daCapo = false; if (this.posto !== 'menu') this.vai('menu'); this.disegna(true); this.el.menu.scrollTop = 0; }
+    else if (a === 'carriera-no') this.aCasa = false;
+    else if (a === 'carriera-nuova') { this.carriera = nuovaCarriera(Math.floor(Math.random() * 1e6)); this.azioniGioco.salvaCarriera(); }
+    else if (a === 'carriera-riposo' && this.carriera?.casa) { this.carriera = riposa(this.carriera, v); this.azioniGioco.salvaCarriera(); }
+    else if (a === 'carriera-azzera') { if (v === 'si') { this.carriera = null; this.azioniGioco.salvaCarriera(); } this.daCapo = !v; }
+    else if (a === 'carriera-notte' && this.carriera && !this.carriera.casa) { this.aCasa = false; this.condiviso = ''; this.azioniGioco.carriera(); }
     else if (a === 'notti-no') this.scegliNotte = false;
     else if (a === 'quanto') { this.opz.quanto = v as Intensita; this.salvaOpz(); }
     else if (a === 'notte') { this.scegliNotte = false; this.condiviso = ''; this.azioniGioco.nuovo(v, this.opz.quanto); }
@@ -577,6 +641,7 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     const oltre = (x: typeof s) => (sala && b.attivi ? Math.max(0, (b.livello(x.id) - x.avviso) / (1 - x.avviso)) : 0), dorme = sala && b.dorme > 0;
     this.palpebre.aggiorna(adesso, dt, this.pause.pausa || this.scena.regia?.movimentoRidotto ? 0 : oltre(s), dorme, !!t.attiva, !dorme ? '' : t.con('squilla').length ? 'Il telefono squilla. Tocca, svegliati!' : s.testi.pieno[0]);
     this.scena.stanco = dorme ? 1 : 0;
+    this.scena.assonnato = this.pause.pausa || dorme ? 0 : oltre(s) * (t.attiva ? 0.5 : 1); // al telefono ci si concentra
     this.scena.fretta = oltre(v);
     if (dorme && adesso > this.russata) { this.russata = adesso + 3.4; this.audio.suona('russa'); }
     this.pause.aggiorna(dt);
@@ -644,8 +709,9 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     if (this.chiede?.t === 'chiudi') return testa + `<div class="passa" role="alertdialog" aria-label="Conferma la chiusura"><p>Prima di chiudere: ${t.sospesi(c).join(', ')}.</p><button class="tasto primo" data-a="no">Resta in linea</button><button class="tasto chiude" data-a="chiudi-si">Chiudi comunque</button></div>`;
     if (this.passa) return testa + `<div class="passa"><p>Passa voce e scheda a un'altra centrale. La telefonata prosegue con loro.</p>${(['FFO', 'VVF', 'GM'] as Ente[]).map((x) => `<button class="tasto" data-a="trasferisci" data-v="${x}">${NOMI_ENTE[x]}</button>`).join('')}<button class="tasto" data-a="passa">Annulla</button></div>`;
     const righe = c.trasc.filter((r) => r.chi !== 'sis'), ch = righe.filter((r) => r.chi === 'ch').at(-1), op = righe.filter((r) => r.chi === 'op').at(-1);
+    const fondo = t.guidata ? '' : rumoriOra(c.id, c.flag).map((r) => r.dice).filter(Boolean).join('; ');
     const corpo = `${completa ? `<div class="storia">${c.trasc.filter((r) => r !== ch).slice(-14).map((r) => `<p class="${r.chi}">${e(r.testo)}</p>`).join('')}</div>` : ''}
-      <div class="voce">${!completa && op ? `<p class="mia">${e(op.testo)}</p>` : ''}<p>${e(ch?.testo ?? '')}</p></div>`;
+      <div class="voce">${!completa && op ? `<p class="mia">${e(op.testo)}</p>` : ''}<p>${e(ch?.testo ?? '')}</p>${fondo ? `<p class="fondo">In sottofondo: ${e(fondo)}.</p>` : ''}</div>`;
     const sc = t.scelte(), m = t.manovra, man = m && (lunga(m) || t.s.parla <= 0) ? riquadro(m) : '';
     if (m && lunga(m)) this.primaVolta('ritmo');
     if (sc.some((b) => b.sarcasmo)) this.primaVolta('sarcasmo');
@@ -789,13 +855,15 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
       <div class="elenco">${NOTTI.map((n) => `<button class="notte" data-a="notte" data-v="${n.id}"><b>${n.nome}</b><span>${n.sotto}</span></button>`).join('')}</div>${this.ripresa ? '<p class="nota">Una notte nuova cancella il turno lasciato a metà.</p>' : ''}</div>`);
   }
   private menu() {
+    if (this.aCasa && this.caricato) { this.metti('menu', casa(this.carriera, ICO.indietro, this.daCapo, this.ripresa)); return; }
     if (this.scegliNotte && this.caricato) { this.menuNotti(); return; }
     const az = !this.caricato ? '<p class="nota">Preparo la sala operativa</p><div class="progresso"><i></i></div>'
       : (() => {
         const cap = this.guidaCapitolo, primoTurno = this.ripresa || this.guidaFatta;
         const g = `<button class="tasto ${primoTurno ? '' : 'primo'}" data-a="guida" data-v="${Math.max(0, cap)}">${cap > 0 ? `Notte guidata, capitolo ${cap + 1}` : 'Notte guidata'}</button>`;
         const n = this.ripresa ? `<button class="tasto primo" data-a="continua">Riprendi il turno, ${orario(this.oraSalvata)}</button><button class="tasto" data-a="nuovo">Nuovo turno</button>` : `<button class="tasto ${primoTurno ? 'primo' : ''}" data-a="nuovo">Inizia il turno</button>`;
-        return `${primoTurno ? '' : '<p class="nota">Prima volta? La Notte guidata ti mostra le cose base in sei minuti, con una collega accanto.</p>'}<div class="azioni">${primoTurno ? n + g : g + n}<button class="tasto" data-a="opzioni">Opzioni</button></div>`;
+        const car = `<button class="tasto" data-a="carriera">Carriera${this.carriera ? `, notte ${this.carriera.notti.length + (this.carriera.casa ? 0 : 1)}` : ''}</button>`;
+        return `${primoTurno ? '' : '<p class="nota">Prima volta? La Notte guidata ti mostra le cose base in sei minuti, con una collega accanto.</p>'}<div class="azioni">${primoTurno ? n + car + g : g + n + car}<button class="tasto" data-a="opzioni">Opzioni</button></div>`;
       })();
     this.metti('menu', `<div><h1>112<small>Turno di notte</small></h1><p class="nota">Dalle 22 alle 6 rispondi tu. Ascolta, trova il posto, manda i mezzi giusti, resta in linea.</p>${az}<p class="nota">È un gioco, non formazione sanitaria. In un'emergenza vera chiama il 112.</p><p class="nota">Mappa: © collaboratori di OpenStreetMap, licenza ODbL.</p></div>`);
   }
@@ -822,8 +890,19 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     this.disegna(true);
   }
 
+  private finale() {
+    const CASI = Object.keys(STORIE).length - 1, ss = storie(this.turno), una = (s: (typeof ss)[number], i: number) => `<li class="destino" style="animation-delay:${Math.min(i, 7) * 0.45 + 0.4}s"><p class="chi"><b>${e(s.chi)}</b> <span>${s.ora}, ${e(s.titolo.toLowerCase())}</span></p>
+      <p class="quando">${e(s.quando)}</p><p class="seguito">${e(s.testo)}</p>${s.parte ? `<p class="parte ${s.livello}"><b>La tua parte.</b> ${e(s.parte)}</p>` : ''}</li>`;
+    const gravi = ss.filter((s) => s.grave), altri = ss.filter((s) => !s.grave);
+    this.metti('rapporto', `<div class="foglio finale"><header><h2>Com'è andata a finire</h2><button class="tasto primo" data-a="storie" data-v="no">Vedi il rapporto</button></header>
+      <p class="voto">Di solito, dopo che hai riattaccato, non lo sai più. Stavolta sì. <span class="finali">Finali scoperti: ${this.finali.size} su ${CASI * 3}${this.finaliNuovi.size ? `, ${this.finaliNuovi.size} stanotte` : ''}.</span></p>
+      ${gravi.length ? `<ol>${gravi.map(una).join('')}</ol>` : ''}
+      ${altri.length ? `<details><summary>E gli altri che hanno chiamato (${altri.length})</summary><ol>${altri.map(una).join('')}</ol></details>` : ''}
+      <button class="tasto primo fondo" data-a="storie" data-v="no">Vedi il rapporto</button></div>`);
+  }
   private rapporto() {
     if (this.guida) { this.metti('rapporto', this.guida.rapporto()); return; }
+    if (!this.storieLette) { this.finale(); return; }
     const t = this.turno, cs = t.s.chiamate, p = Math.round(cs.reduce((a, c) => a + (c.esito?.punti ?? 0), 0) / cs.length);
     const n = (l: string) => cs.filter((c) => c.esito?.livello === l).length;
     const ris = cs.filter((c) => c.esito?.risposta != null).map((c) => c.esito!.risposta!), med = ris.length ? Math.round(ris.reduce((a, b) => a + b, 0) / ris.length) : 0;
@@ -835,7 +914,7 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     const g = pagella(t), k = t.s.stat!, fuori = [riassunto(t.bisogni), k.sarcasmi && `${k.sarcasmi} ${k.sarcasmi === 1 ? 'battuta' : 'battute'}`].filter(Boolean).join(', ');
     this.metti('rapporto', `<div class="foglio"><section class="pagella"><p>${e(t.notte.nome)}. Il tuo titolo di stanotte:</p><h2>${e(g.primo.nome)}</h2><p>${e(g.primo.testo)}</p>
       ${g.altri.length ? `<ul>${g.altri.map((x) => `<li><b>${e(x.nome)}</b> ${e(x.testo)}</li>`).join('')}</ul>` : ''}<p class="marta">${e(g.marta)}</p><button class="tasto" data-a="condividi">${this.condiviso || 'Manda la pagella agli amici'}</button></section>
-      <header><h2>Rapporto di fine turno</h2><button class="tasto primo" data-a="nuovo">Nuovo turno</button></header>
+      <header><h2>Rapporto di fine turno</h2><span class="tasti"><button class="tasto" data-a="storie">Com'è andata a finire</button>${t.s.carriera ? '<button class="tasto primo" data-a="carriera">Vai a casa</button>' : '<button class="tasto primo" data-a="nuovo">Nuovo turno</button>'}</span></header>
       <div class="somma"><div><strong>${p}</strong><span>su 100</span></div><div><strong>${ris.length}/${cs.length}</strong><span>risposte</span></div><div><strong>${med} s</strong><span>attesa media</span></div><div><strong>${n('bene')} · ${n('parziale')} · ${n('male')}</strong><span>bene, in parte, male</span></div>${this.faro.record ? `<div><strong>${this.faro.record}</strong><span>record Guardafaro</span></div>` : ''}</div>
       <p class="voto">${voto}</p>${fuori ? `<p class="nota">Fuori verbale: ${fuori}.</p>` : ''}${p >= 95 ? '<p class="giuria">Comunicato del comitato delle proteste: nessuna protesta, nessuna penalità. La classifica della notte è confermata.</p>' : ''}
       ${cs.map((c) => { const k = t.caso(c.id), x = c.esito; if (!x) return ''; return `<details class="caso"><summary><span class="punto esito-${x.livello}"></span><time>${k.ora}</time><span>${c.n ? `<b>Evento ${c.n}</b> ` : ''}${e(k.titolo)}</span><span class="p">${x.punti}</span></summary>

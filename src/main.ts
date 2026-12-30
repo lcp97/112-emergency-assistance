@@ -4,14 +4,17 @@ import datiCasi from '../data/casi.json';
 import datiNotte from '../data/casi_notte.json';
 import datiCitta from '../data/citta.json';
 import datiProt from '../data/protocolli.json';
+import { porta, tocca, type Carriera } from './gioco/carriera.ts';
+import { RUMORI, rumoriOra } from './linea.ts';
 import datiGuida from '../data/guida.json';
 import type { Caso, Citta, Stato } from './gioco/tipi.ts';
 import { NOTTI, componi, notte, prepara, type Intensita } from './gioco/notti.ts';
-import { Turno, VERSIONE } from './gioco/turno.ts';
+import { orario, Turno, VERSIONE } from './gioco/turno.ts';
 import { Audio112 } from './audio.ts';
 import { Faro } from './ui/faro.ts';
 import { Guida, type DatiGuida } from './ui/guida.ts';
 import { Interfaccia, type Opzioni, type Protocollo } from './ui/interfaccia.ts';
+import { Gesti } from './mondo/gesti.ts';
 import { Scena, type Qualita } from './mondo/scena.ts';
 import { Schermi } from './mondo/schermi.ts';
 import { leggi, scrivi } from './salva.ts';
@@ -67,10 +70,18 @@ try { scena = new Scena(vista, opz.qualita === 'auto' ? qualitaAuto() : opz.qual
   ui.innerHTML = '<div class="velo"><h2>Questo browser non mostra la grafica 3D (WebGL2).</h2><p>Aggiornalo o prova con un altro browser.</p></div>';
   throw err;
 }
+scena.gesti = new Gesti(scena, audio);
 const I = new Interfaccia(ui, {
   turno, scena, audio, faro, opz, prot, fatte: leggi<string[]>('fatte', []),
   azioni: {
     nuovo: (id, quanto) => { finisciGuida(); turno = nuovaNotte(id, quanto); scrivi('turno', null); entra(); I.apreNotte(); },
+    carriera: () => {
+      finisciGuida();
+      const c = I.carriera!, q = tocca(c, NOTTI);
+      turno = nuovaNotte(q.notte.id, q.quanto); turno.porta(porta(c), true);
+      scrivi('turno', null); entra(); I.apreNotte();
+    },
+    salvaCarriera: () => { scrivi('carriera', I.carriera); scrivi('finali', [...I.finali]); },
     continua: () => { if (turno.guidata) turno = daSalvato(riprendi()); entra(); },
     guida: (capitolo) => {
       finisciGuida();
@@ -83,6 +94,8 @@ const I = new Interfaccia(ui, {
     qualita: () => scena.impostaQualita(opz.qualita === 'auto' ? qualitaAuto() : opz.qualita),
   },
 });
+{ const c = leggi<Carriera | null>('carriera', null); I.carriera = c?.v === 1 && Array.isArray(c.notti) ? c : null; }
+I.finali = new Set(leggi<string[]>('finali', []));
 I.ripresa = !!valido;
 I.oraSalvata = valido?.ora ?? 0;
 I.guidaCapitolo = leggi('guida', -1);
@@ -97,12 +110,25 @@ function finisciGuida() {
   I.oraSalvata = x?.ora ?? 0;
 }
 
+/** Le righe sul blocco: una per telefonata chiusa, come le scriverebbe chi ha fretta. */
+let righe: string[] = [];
+function appunti() {
+  const c = turno.s.chiamate.filter((x) => x.tChiusa > 0 && x.n);
+  if (c.length !== righe.length || turno !== diChi) {
+    diChi = turno;
+    righe = c.sort((a, b) => a.tChiusa - b.tChiusa).map((x) => `${orario(x.tRisposta)}  ${turno.caso(x.id).titolo.toLowerCase()}`);
+  }
+  return righe;
+}
+let diChi: Turno | null = null;
+
 function entra() {
   I.cambiaTurno(turno);
   scena.meteo(turno.guidata ? 'pioggia' : turno.notte.meteo);
   audio.meteo(turno.guidata ? 'pioggia' : turno.notte.meteo);
   scena.regia.imb = 0;
-  scena.regia.bec = -0.2;
+  scena.regia.bec = -0.24;
+  scena.gesti?.azzera(appunti(), turno.bisogni.s.conti.caffe ?? 0);
   I.vai('sala');
 }
 
@@ -163,15 +189,17 @@ function giro(ms: number) {
     audio.suoneria(STATI.includes('squilla'));
     const m = turno.manovra;
     audio.metronomo(m && m.bpm ? m.bpm : 0);
+    if (adesso > prossimaUi) { const c = turno.attiva; audio.sottofondo(c?.id ?? '', c && !turno.guidata ? rumoriOra(c.id, c.flag) : [], turno.s.parla > 0); if (!turno.guidata) for (const x of turno.con('squilla')) audio.prepara(RUMORI[x.id] ?? []); }
     if (adesso > prossimoSalvo) { prossimoSalvo = adesso + 4; salva(); }
-  } else { audio.suoneria(false); audio.metronomo(0); }
+  } else { audio.suoneria(false); audio.metronomo(0); audio.sottofondo('', [], false); }
   if (adesso > prossimaUi) { prossimaUi = adesso + 0.12; I.disegna(); }
   I.anima(adesso, inGioco ? dt : 0);
   guida?.aggiorna(adesso);
   // Con un'interfaccia a pieno schermo davanti la sala non si vede: niente 3D, il telefono ringrazia.
   if (I.posto !== 'banco' && I.posto !== 'pc') {
     scena.spie(STATI, adesso);
-    scena.cornetta(!!turno.attiva && !I.cuffie);
+    const m = scena.momento;
+    m.telefono = !!turno.attiva; m.dorme = turno.bisogni.dorme > 0; m.pausa = !!I.pause.pausa; m.caffe = turno.bisogni.s.conti.caffe ?? 0; m.righe = appunti();
     schermi.evento = I.corrente()?.id ?? '';
     schermi.protocollo = I.protocolloAttuale();
     schermi.aggiorna(turno, scena, adesso, scena.qualita === 'alta' ? 0.05 : 0.14);
@@ -195,12 +223,13 @@ function adatta(adesso: number, dt: number) {
 }
 
 I.disegna(true);
+void document.fonts?.load('500 33px Caveat').catch(() => {});
 void document.fonts?.load('700 20px "B612"').catch(() => {});
 void document.fonts?.load('700 20px "B612 Mono"').catch(() => {});
 scena.carica(schermi.tele, (f) => I.progresso(f)).then(() => {
   scena.meteo(turno.notte.meteo);
   scena.esterno.scoppio = (v) => { if (I.posto === 'sala' || I.posto === 'banco') audio.botto(v); };
-  scena.cuffieVisibili(false); // l'operatore le indossa
+  scena.cuffieVisibili(!I.cuffie);
   scena.regia.sensibilita = opz.sensibilita;
   scena.regia.movimentoRidotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   schermi.aggiorna(turno, scena, 0, 0, true);

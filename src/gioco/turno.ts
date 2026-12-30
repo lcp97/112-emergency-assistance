@@ -1,3 +1,4 @@
+import { VOCI_CARRIERA, type Portato } from './carriera.ts';
 import type { Battuta, Caso, Chiamata, Citta, Codice, Ente, Mezzo, Punto, Stato } from './tipi.ts';
 import { Bisogni, type SegnaleBisogno } from './bisogni.ts';
 import voci from '../../data/voci_sala.json' with { type: 'json' };
@@ -76,6 +77,24 @@ export class Turno {
     this.notte = notte(this.s.notte);
     this.bisogni = new Bisogni(this.s.bisogni);
     this.s.bisogni = this.bisogni.s;
+    this.porta(this.s.carriera);
+  }
+  /** Notte di carriera: la stanchezza dei giorni prima e i colleghi che, se si fidano, danno una mano. */
+  porta(p?: Portato, inizio = false) {
+    if (!p) return;
+    this.s.carriera = p;
+    this.bisogni.stanco = p.stanchezza / 100;
+    this.bisogni.scorcia = p.fiducia >= 60 ? 0.5 : p.fiducia < 30 ? 1.3 : 1;
+    if (inizio) this.bisogni.s.livelli.sonno = Math.min(0.55, this.bisogni.livello('sonno') + p.stanchezza * 0.004);
+  }
+  /** Una linea sta per cadere: un collega che si fida la tiene viva ancora un po'. */
+  private coperta(c: Chiamata) {
+    const p = this.s.carriera;
+    if (!p || p.coperte <= 0) return false;
+    this.ascolta({ t: 'sala', testo: VOCI_CARRIERA.coperta[(p.coperte + this.s.seme!) % VOCI_CARRIERA.coperta.length], tono: 'giallo' });
+    p.coperte--;
+    c.tStato = this.s.ora;
+    return true;
   }
 
   // ---------------------------------------------------------------- letture
@@ -90,7 +109,7 @@ export class Turno {
   scelte(): Battuta[] {
     const c = this.attiva;
     if (!c || this.s.parla > 0 || (this.manovra && !lunga(this.manovra))) return [];
-    const ok = this.disponibili(c);
+    const ok = this.disponibili(c).filter((b) => !b.suono || !this.guidata);
     const giuste = ok.filter((b) => (b.p ?? 0) >= 0 && !b.sarcasmo).slice(0, 3);
     // La battuta cattiva prende il posto di quella sbagliata, finché c'è: mai più di quattro frasi.
     const cattive = 'arrivati' in c.flag || !giuste.length ? [] : ok.filter((b) => b.sarcasmo).slice(0, 1);
@@ -289,6 +308,8 @@ export class Turno {
     if (!b) return;
     c.usate.push(b.id);
     for (const f of b.da ?? []) if (!(f in c.flag)) c.flag[f] = this.s.ora;
+    // chi ha colto il rumore non deve rifare la domanda
+    if (b.suono) for (const x of this.caso(c.id).battute) if (x.da?.length && (x.p ?? 0) >= 0 && x.da.every((f) => b.da!.includes(f))) c.usate.push(x.id);
     if ((b.p ?? 0) < 0) c.errori.push(b.nota ?? '');
     this.dici(c, 'op', b.op);
     this.dici(c, 'ch', b.r);
@@ -447,8 +468,8 @@ export class Turno {
       if (c.stato === 'futura' && !this.guidata && ora >= secondi(caso.ora)) {
         // Inizio graduale: la seconda telefonata aspetta che la prima sia finita.
         if (this.s.chiamate.indexOf(c) !== 1 || !this.con('squilla', 'attiva', 'attesa', 'persa').length) this.squilla(c.id);
-      } else if (c.stato === 'squilla' && ora - c.tStato > caso.pazienza) this.perdi(c, 'Ha riattaccato prima della risposta');
-      else if (c.stato === 'attesa' && ora - c.tStato > caso.max_attesa && !('arrivati' in c.flag)) this.perdi(c, 'Caduta la linea durante l\'attesa');
+      } else if (c.stato === 'squilla' && ora - c.tStato > caso.pazienza) { if (!this.coperta(c)) this.perdi(c, 'Ha riattaccato prima della risposta'); }
+      else if (c.stato === 'attesa' && ora - c.tStato > caso.max_attesa && !('arrivati' in c.flag)) { if (!this.coperta(c)) this.perdi(c, 'Caduta la linea durante l\'attesa'); }
       else if (c.stato === 'attiva') this.eventi(c, caso);
     }
     for (const c of this.s.chiamate) {
