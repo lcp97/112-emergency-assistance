@@ -21,7 +21,7 @@ Di [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com), lic
 | Mela | [food_apple_01](https://polyhaven.com/a/food_apple_01) |
 | Portablocco | [clipboard](https://polyhaven.com/a/clipboard) |
 
-Colleghi e mani in prima persona: corpi, volti, vestiti e capelli di [MakeHuman](http://www.makehumancommunity.org), licenza CC0, generati con [MPFB2](https://github.com/makehumancommunity/mpfb2) e i pacchetti di [MH2_Asset_Repository_CCO](https://github.com/Makehuman-2/MH2_Asset_Repository_CCO). Persone inventate. Divise ricolorate, cuffie, espressioni e movimenti sono fatti in `blender/colleghi.py`.
+Colleghi e mani in prima persona: corpi, volti, vestiti e capelli di [MakeHuman](http://www.makehumancommunity.org), licenza CC0, generati con [MPFB2](https://github.com/makehumancommunity/mpfb2) e i pacchetti di [MH2_Asset_Repository_CCO](https://github.com/Makehuman-2/MH2_Asset_Repository_CCO). Persone inventate. Divise ricolorate, cuffie, espressioni e movimenti sono fatti in `blender/colleghi.py`. Proporzioni delle mani e prese sugli oggetti sono fatte in `blender/mani.py` e `blender/prese.py`.
 
 Mappa, vie e coordinate: **© collaboratori di [OpenStreetMap](https://www.openstreetmap.org/copyright)**, dati con licenza [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Sono opere derivate da quei dati, con la stessa licenza: `data/citta.json` (parte geografica) e `data/osm/`. Le richieste usate sono in `strumenti/osm/`, la trasformazione in `strumenti/geografia.py`.
 

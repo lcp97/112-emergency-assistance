@@ -194,6 +194,32 @@ export class Pozza {
   }
 }
 
+/** Il fazzoletto di carta con cui si asciuga: sta sotto la mano e la segue, piatto sul banco. */
+export class Panno {
+  maglia: THREE.Mesh;
+  private d = new THREE.Vector3();
+  constructor(luce: THREE.Vector3[]) {
+    const g = new THREE.PlaneGeometry(0.155, 0.175, 22, 24), p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), bordo = Math.min(1, Math.hypot(x / 0.077, y / 0.087) ** 3), onda = Math.sin(x * 95 + y * 40) + Math.sin(y * 120 - x * 60 + 1) + Math.sin((x + y) * 170 + 2) * 0.6;
+      p.setXYZ(i, x * (1 - bordo * 0.06 * onda), y * (1 - bordo * 0.05 * Math.sin(x * 130)), 0.0045 + onda * 0.0011 + bordo * (0.004 + onda * 0.0028));
+    }
+    g.computeVertexNormals();
+    const m = new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.95, envMapIntensity: 0.4, side: THREE.DoubleSide });
+    illumina(m, luce, false);
+    this.maglia = new THREE.Mesh(g, m);
+    this.maglia.rotation.order = 'YXZ'; this.maglia.rotation.x = -Math.PI / 2;
+    this.maglia.visible = false;
+  }
+  mostra(si: number, mano: THREE.Matrix4, avanti: THREE.Vector3) {
+    this.maglia.visible = si > 0;
+    if (!si) return;
+    this.maglia.position.setFromMatrixPosition(mano).add(this.d.copy(avanti).setY(0).setLength(0.115));
+    this.maglia.position.y = Math.max(BANCO + 0.0008, this.maglia.position.y - 0.047);
+    this.maglia.rotation.y = Math.atan2(-avanti.x, -avanti.z);
+  }
+}
+
 /** Blocco degli appunti: una riga per telefonata, con la penna di chi gioca. Il caffè ci lascia l'alone. */
 export class Appunti {
   maglia: THREE.Mesh;

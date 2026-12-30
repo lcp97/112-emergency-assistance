@@ -17,6 +17,7 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 
 FOTO = C.FOTO
 CORPO = dict(gender=1.0, age=0.55, weight=0.5, muscle=0.62, height=0.53, proportions=0.65)
+DETTAGLI = {"fingers-length-incr": 0.75, "fingers-diameter-decr": 0.25, "scale-decr": 0.75}
 PELLE = "young_caucasian_male"
 DITA = ("thumb", "index", "middle", "ring", "pinky")
 LATO = 1024
@@ -58,6 +59,9 @@ def corpo():
     m.update(CORPO)
     m["race"] = dict(asian=0.0, caucasian=1.0, african=0.0)
     h = C.HumanService.create_human(macro_detail_dict=m)
+    for s in "lr":  # le mani di partenza hanno dita corte e tozze: si vedono da vicino tutta la notte
+        for n, v in DETTAGLI.items():
+            C.TargetService.load_target(h, C.TargetService.target_full_path(f"{s}-hand-{n}"), weight=v)
     C.TargetService.bake_targets(h)
     rig = C.HumanService.add_builtin_rig(h, "game_engine")
     rig.name = "Braccia"
@@ -84,7 +88,7 @@ def mani(rig, h):
         s = "l" if v.co.x > 0 else "r"
         w = sum(v[d].get(g[f"{n}_{s}"], 0) for n in ["hand"] + [f"{q}_0{i}" for q in DITA for i in (1, 2, 3)])
         k = lungo(v.co, ossa["lowerarm_" + s].head_local, ossa["hand_" + s].head_local)
-        if g["body"] not in v[d] or (w < 0.5 and not (k > 0.72 and v[d].get(g["lowerarm_" + s], 0) > 0.4)):
+        if g["body"] not in v[d] or (w < 0.5 and not (k > 0.55 and v[d].get(g["lowerarm_" + s], 0) > 0.4)):
             via.append(v)
     bmesh.ops.delete(b, geom=via, context="VERTS")
     uv = b.loops.layers.uv.active

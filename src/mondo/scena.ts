@@ -232,6 +232,7 @@ export class Scena {
       m.matrixAutoUpdate = false;
       m.updateMatrix();
     });
+    this.spezzaCuffie();
     this.scena.add(gltf.scene, this.esterno.gruppo, this.rgb.riflesso);
     for (const n of ['caffe_Getto', 'caffe_Liquido', 'bagno_Acqua']) { const o = this.nodi.get(n); if (o) { this.aCasa(o).v = false; o.visible = false; } } // compaiono solo quando servono
     this.etichette();
@@ -380,6 +381,7 @@ export class Scena {
     return c;
   }
   casa(o: THREE.Object3D) { return this.aCasa(o).p; }
+  casaGiro(o: THREE.Object3D) { return this.aCasa(o).q.clone(); }
   /** Applica `come` partendo sempre dalla posizione di riposo. */
   muovi(n: string, k: number, come: (o: THREE.Object3D, k: number) => void) {
     const o = this.nodi.get(n);
@@ -417,7 +419,36 @@ export class Scena {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
-  cuffieVisibili(si: boolean) { const n = this.nodi.get('cuffie_Cuffie'); if (n) n.visible = si; this.renderer.shadowMap.needsUpdate = true; }
+  /** Il modello è un pezzo solo: qui si staccano il piedistallo, che resta sul banco, e il cavo, che si vede solo a cuffie appese. */
+  private spezzaCuffie() {
+    const n = this.nodi.get('cuffie_Cuffie'), v = new THREE.Vector3();
+    n?.updateWorldMatrix(true, true);
+    n?.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.geometry.index) return;
+      const x = m.geometry.index, p = m.geometry.attributes.position, parti: [number[], number[], number[]] = [[], [], []];
+      for (let i = 0; i < x.count; i += 3) {
+        let gancio = true, cavo = true;
+        for (let j = 0; j < 3; j++) {
+          v.fromBufferAttribute(p, x.getX(i + j)).applyMatrix4(m.matrixWorld);
+          if (!(v.y < 0.7535 || (v.y < 1.041 && Math.hypot(v.x + 2.1, v.z - 1.58) < 0.0075))) gancio = false;
+          if (!(v.x > -2.027 && v.y < 0.931 && v.z < 1.552)) cavo = false;
+        }
+        (cavo ? parti[2] : gancio ? parti[1] : parti[0]).push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
+      }
+      const pezzo = (q: number[]) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(m.geometry.attributes)) g.setAttribute(k, a); g.setIndex(q); return g; };
+      for (const [i, q] of [parti[1], parti[2]].entries()) {
+        if (!q.length) continue;
+        const f = new THREE.Mesh(pezzo(q), m.material); // fermi dove sono, qualunque cosa facciano le cuffie
+        f.matrixAutoUpdate = false; f.matrix.copy(m.matrixWorld); f.castShadow = f.receiveShadow = true;
+        this.scena.add(f);
+        if (i === 1) this.cavoCuffie.push(f);
+      }
+      m.geometry = pezzo(parti[0]);
+    });
+  }
+  cavoCuffie: THREE.Object3D[] = [];
+  cuffieVisibili(si: boolean) { const n = this.nodi.get('cuffie_Cuffie'); if (n) n.visible = si; for (const f of this.cavoCuffie) f.visible = si; this.renderer.shadowMap.needsUpdate = true; }
 
   /** Spie delle linee: 'spenta' | 'squilla' | 'attiva' | 'attesa' | 'persa' */
   spie(stati: string[], t: number) {

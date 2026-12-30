@@ -90,7 +90,7 @@ export class Regia {
     p.x += -Math.sin(mi) * 0.07;
     p.z += (1 - Math.cos(mi)) * 0.05;
     this.testa.copy(p);
-    p.addScaledVector(this.sporge, 0.55);
+    p.addScaledVector(this.sporge, 0.8);
     q.setFromEuler(new THREE.Euler(mb, mi, 0, 'YXZ'));
   }
 
@@ -186,7 +186,7 @@ export class Regia {
       this.camera.position.sub(this.inPiu);
       if (this.via) this.procedi(dt);
       this.testa.copy(this.camera.position);
-      this.camera.position.add(this.inPiu.copy(this.sporge).multiplyScalar(this.via ? 0 : 0.5));
+      this.camera.position.add(this.inPiu.copy(this.sporge).multiplyScalar(this.via ? 0 : 0.8));
       return;
     }
     this.inPiu.set(0, 0, 0);

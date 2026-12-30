@@ -98,7 +98,7 @@ Blender -b --factory-startup -P blender/componi_sala.py -- cuoci 256 4096
 node strumenti/comprimi.mjs public/mondo/sala.glb sala_ridotta.glb
 ```
 
-Le mani in prima persona: `python3 blender/mani.py cartella_mpfb2 cartella_asset public/mondo/mani.glb`. Come si muovono è scritto in `src/mondo/gesti.ts`: un gesto nuovo è una funzione lì dentro.
+Le mani in prima persona: `python3 blender/mani.py cartella_mpfb2 cartella_asset public/mondo/mani.glb`. Come tengono gli oggetti lo calcola `python3 blender/prese.py`, che cerca per ogni oggetto il polso e le dita che lo toccano senza entrarci e scrive `data/prese.json`: va rilanciato se cambia la mano o si sposta un oggetto. Come si muovono è scritto in `src/mondo/gesti.ts`: un gesto nuovo è una funzione lì dentro. Dopo ogni calcolo delle luci, `python3 blender/togli_ombra.py public/mondo` leva la macchia sotto la tazza.
 
 I colleghi si rifanno a parte con `python3 blender/colleghi.py cartella_mpfb2 cartella_asset public/mondo/colleghi.glb`: le istruzioni sono in testa allo script.
 
