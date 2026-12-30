@@ -1,32 +1,278 @@
 {
  "titoli": [
-  { "nome": "Strage colposa", "testo": "Non hai risposto quasi a nessuno. Le pompe funebri hanno mandato un cesto.", "peso": 100, "se": { "risposteP": [0, 30] } },
-  { "nome": "Vescica d'acciaio", "testo": "Otto ore, zero bagno, sedia asciutta. L'urologo vuole studiarti.", "peso": 88, "se": { "bagno": [0, 0], "vescica": [0, 0], "conBisogni": [1, 1] } },
-  { "nome": "Sommelier di cialde", "testo": "Hai bevuto tanti caffè da sentire i colori. Gianni ti ha denunciato.", "peso": 80, "se": { "caffe": [5, 99] } },
-  { "nome": "Bella addormentata", "testo": "Hai russato in cuffia. Un chiamante si è rilassato molto.", "peso": 84, "se": { "sonno": [1, 99] } },
-  { "nome": "Il Pannolone", "testo": "La sedia è stata avviata a smaltimento speciale, codice rifiuto sanitario.", "peso": 90, "se": { "vescica": [1, 99] } },
-  { "nome": "Lingua biforcuta", "testo": "Hai detto quello che tutti pensano. Marta ha detto quello che pensa il regolamento.", "peso": 95, "se": { "richiami": [3, 99] } },
-  { "nome": "Ninja del sarcasmo", "testo": "Tante battute, nessun richiamo. Marta sospetta. Marta non ha prove.", "peso": 85, "se": { "sarcasmi": [4, 99], "richiami": [0, 0] } },
-  { "nome": "Santo subito", "testo": "Nemmeno una battuta. O sei una brava persona o ti sei già spento dentro.", "peso": 62, "se": { "sarcasmi": [0, 0], "occasioni": [4, 99], "risposteP": [90, 100] } },
-  { "nome": "DJ della rianimazione", "testo": "Ritmo perfetto. Cento e passa colpi al minuto e il pubblico, alla fine, si è alzato.", "peso": 82, "se": { "rcp": [75, 100] } },
-  { "nome": "Fuori tempo", "testo": "Massaggio cardiaco in tre quarti. Bello il valzer, ma il paziente non ballava.", "peso": 70, "se": { "rcp": [0, 35] } },
-  { "nome": "Fiuto da cane molecolare", "testo": "Sembravano scemenze e invece stavano morendo. Le hai prese tutte.", "peso": 87, "se": { "nascosteBene": [2, 99], "nascosteMale": [0, 0] } },
-  { "nome": "«Sarà lo stress»", "testo": "Una chiamata ridicola non era ridicola. Il parente ha tenuto il tuo numero di matricola.", "peso": 83, "se": { "nascosteMale": [1, 99] } },
-  { "nome": "Tassista senza licenza", "testo": "Ambulanze mandate a gente che stava benissimo. Il tassametro correva.", "peso": 78, "se": { "sprechi": [1, 99] } },
-  { "nome": "Radio Maria", "testo": "Hai tenuto compagnia agli equipaggi tutta la notte. Uno ti ha chiesto la benedizione.", "peso": 59, "se": { "radio": [8, 999] } },
-  { "nome": "Attila dei mezzi", "testo": "Dove passi tu, in base non resta più un'ambulanza.", "peso": 60, "se": { "mezzi": [26, 99] } },
-  { "nome": "Fulmine alla cornetta", "testo": "Rispondi prima che si facciano male.", "peso": 58, "se": { "attesa": [0, 12], "risposteP": [95, 100] } },
-  { "nome": "«Tutti gli operatori sono occupati»", "testo": "Il tuo tempo di risposta ha una musichetta d'attesa tutta sua.", "peso": 64, "se": { "attesa": [45, 9999], "risposteP": [31, 100] } },
-  { "nome": "Macchina da guerra", "testo": "Tutti vivi, tutti contenti, scheda compilata. Nessuno ti ringrazierà mai.", "peso": 57, "se": { "punti": [93, 100], "male": [0, 0] } },
-  { "nome": "Affidabile come un MSB", "testo": "Niente sirene, niente gloria. Ma arrivi.", "peso": 30, "se": { "punti": [70, 92] } },
-  { "nome": "Tirocinante a vita", "testo": "Matteo, che è qui da due settimane, ti ha offerto dei consigli.", "peso": 31, "se": { "punti": [40, 69] } },
-  { "nome": "Cliente fisso dell'ufficio legale", "testo": "Hanno chiamato tre avvocati. Uno era il tuo e ha riattaccato.", "peso": 32, "se": { "punti": [0, 39] } }
+  {
+   "nome": "Il telefono squillava",
+   "testo": "Hai risposto a pochi. Gli altri hanno richiamato, o hanno smesso.",
+   "peso": 100,
+   "se": {
+    "risposteP": [
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "nome": "Sedia da cambiare",
+   "testo": "Domani arriva quella nuova. Nessuno ha chiesto perché.",
+   "peso": 90,
+   "se": {
+    "vescica": [
+     1,
+     99
+    ]
+   }
+  },
+  {
+   "nome": "Otto ore senza bagno",
+   "testo": "Nessun incidente. Il medico del lavoro preferirebbe non saperlo.",
+   "peso": 88,
+   "se": {
+    "bagno": [
+     0,
+     0
+    ],
+    "vescica": [
+     0,
+     0
+    ],
+    "conBisogni": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "nome": "Ci avevi visto giusto",
+   "testo": "Sembravano telefonate da niente. Hai fatto la domanda in più, ed era quella buona.",
+   "peso": 87,
+   "se": {
+    "nascosteBene": [
+     2,
+     99
+    ],
+    "nascosteMale": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "nome": "Colpo di sonno",
+   "testo": "Ti sei addormentato in cuffia. I colleghi hanno risposto per te, e te lo ricorderanno.",
+   "peso": 84,
+   "se": {
+    "sonno": [
+     1,
+     99
+    ]
+   }
+  },
+  {
+   "nome": "«Sarà lo stress»",
+   "testo": "Una chiamata sembrava una sciocchezza e non lo era.",
+   "peso": 83,
+   "se": {
+    "nascosteMale": [
+     1,
+     99
+    ]
+   }
+  },
+  {
+   "nome": "Mano ferma",
+   "testo": "Hai tenuto il ritmo del massaggio fino all'arrivo dei soccorsi.",
+   "peso": 82,
+   "se": {
+    "rcp": [
+     75,
+     100
+    ]
+   }
+  },
+  {
+   "nome": "Quinto caffè",
+   "testo": "A un certo punto la macchinetta ti ha riconosciuto.",
+   "peso": 80,
+   "se": {
+    "caffe": [
+     5,
+     99
+    ]
+   }
+  },
+  {
+   "nome": "Servizio taxi",
+   "testo": "Hai mandato un'ambulanza a chi stava bene. Altrove ne mancava una.",
+   "peso": 78,
+   "se": {
+    "sprechi": [
+     1,
+     99
+    ]
+   }
+  },
+  {
+   "nome": "Battuta pronta",
+   "testo": "Le hai dette tutte. Le telefonate sono registrate, comunque.",
+   "peso": 74,
+   "se": {
+    "sarcasmi": [
+     4,
+     99
+    ]
+   }
+  },
+  {
+   "nome": "Fuori tempo",
+   "testo": "Il massaggio cardiaco andava guidato: cento, centoventi al minuto.",
+   "peso": 70,
+   "se": {
+    "rcp": [
+     0,
+     35
+    ]
+   }
+  },
+  {
+   "nome": "Tutti gli operatori sono occupati",
+   "testo": "In media ti hanno aspettato a lungo. Qualcuno ha imparato la frase a memoria.",
+   "peso": 64,
+   "se": {
+    "attesa": [
+     45,
+     9999
+    ],
+    "risposteP": [
+     31,
+     100
+    ]
+   }
+  },
+  {
+   "nome": "Professionale",
+   "testo": "Avevi la battuta pronta e te la sei tenuta. Sempre.",
+   "peso": 62,
+   "se": {
+    "sarcasmi": [
+     0,
+     0
+    ],
+    "occasioni": [
+     4,
+     99
+    ],
+    "risposteP": [
+     90,
+     100
+    ]
+   }
+  },
+  {
+   "nome": "Nessuno in base",
+   "testo": "Hai mandato fuori tutto quello che aveva le ruote.",
+   "peso": 60,
+   "se": {
+    "mezzi": [
+     26,
+     99
+    ]
+   }
+  },
+  {
+   "nome": "Voce amica",
+   "testo": "Gli equipaggi ti hanno sentito spesso. Dicono che aiuta.",
+   "peso": 59,
+   "se": {
+    "radio": [
+     8,
+     999
+    ]
+   }
+  },
+  {
+   "nome": "Primo squillo",
+   "testo": "Rispondevi prima che finissero di comporre.",
+   "peso": 58,
+   "se": {
+    "attesa": [
+     0,
+     12
+    ],
+    "risposteP": [
+     95,
+     100
+    ]
+   }
+  },
+  {
+   "nome": "Notte pulita",
+   "testo": "Nessuno sbaglio serio. Non se ne accorgerà nessuno, e va bene così.",
+   "peso": 57,
+   "se": {
+    "punti": [
+     93,
+     100
+    ],
+    "male": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "nome": "Turno finito",
+   "testo": "Qualcosa è andato bene, qualcosa meno. Come quasi sempre.",
+   "peso": 30,
+   "se": {
+    "punti": [
+     70,
+     92
+    ]
+   }
+  },
+  {
+   "nome": "Da affiancare",
+   "testo": "Matteo è qui da due settimane. Domani vi sedete vicini.",
+   "peso": 31,
+   "se": {
+    "punti": [
+     40,
+     69
+    ]
+   }
+  },
+  {
+   "nome": "Riunione alle nove",
+   "testo": "La direzione vuole riascoltare alcune telefonate. Con te.",
+   "peso": 32,
+   "se": {
+    "punti": [
+     0,
+     39
+    ]
+   }
+  }
  ],
  "marta": [
-  { "da": 90, "testo": "Marta: «Non ho niente da dirti. Goditi il momento, non ricapita.»" },
-  { "da": 75, "testo": "Marta: «Bravo. Adesso vai a casa prima che cambi idea.»" },
-  { "da": 55, "testo": "Marta: «Ho visto di peggio. Era sempre qualcuno che poi ha cambiato lavoro.»" },
-  { "da": 35, "testo": "Marta: «Riascoltiamo due telefonate insieme. Porta i fazzoletti.»" },
-  { "da": 0, "testo": "Marta: «Hai mai pensato ai fiori? Vendere fiori. Con la domanda che hai creato stanotte.»" }
+  {
+   "da": 90,
+   "testo": "Marta: «Bel turno. Vai a dormire.»"
+  },
+  {
+   "da": 75,
+   "testo": "Marta: «Bene. Due cose le guardiamo domani.»"
+  },
+  {
+   "da": 55,
+   "testo": "Marta: «Poteva andare peggio. Riposati, poi ne parliamo.»"
+  },
+  {
+   "da": 35,
+   "testo": "Marta: «Un paio di telefonate le riascoltiamo insieme.»"
+  },
+  {
+   "da": 0,
+   "testo": "Marta: «Siediti un attimo, prima di andare via.»"
+  }
  ]
 }

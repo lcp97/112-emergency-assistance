@@ -54,10 +54,10 @@ Barre, soglie, testi e pause stanno in `data/bisogni.json`. Per aggiungere un bi
 ## Notti, chiamate e umorismo
 
 - **Notti**: `data/notti.json`. Meteo, velocità dei mezzi, chiamate fisse e frase d'apertura. Una voce nuova compare da sola nel menu. L'intensità (tranquilla, normale, pesante) moltiplica le chiamate. Le regole sono in `src/gioco/notti.ts`.
-- **Chiamate**: `data/casi.json` e `data/casi_notte.json`. In una battuta: `sarcasmo` è la risposta cattiva (sveglia chi la dice, ma Marta può sentire), `manovra` avvia una manovra guidata, `chiude` fa riattaccare chi chiama. In un caso: `nascosta` vuol dire che sembra una scemenza e non lo è, `notti` lo limita a certe notti, `commenti` è quello che si dice in sala dopo, `radio` quello che racconta l'equipaggio.
+- **Chiamate**: `data/casi.json` e `data/casi_notte.json`. In una battuta: `sarcasmo` è la battuta (toglie un po' di sonno, non toglie punti), `manovra` avvia una manovra guidata, `chiude` fa riattaccare chi chiama. In un caso: `nascosta` vuol dire che sembra una scemenza e non lo è, `notti` lo limita a certe notti, `commenti` è quello che si dice in sala dopo, `radio` quello che racconta l'equipaggio.
 - **Manovre al telefono**: `data/manovre.json`. Ritmo del massaggio, colpi e spinte, pressione sulla ferita, spinte del parto.
 - **Radio con gli equipaggi**: `data/radio.json`. Le loro domande, le tue risposte e gli effetti su tempi e umore.
-- **Voci della sala** e richiami di Marta: `data/voci_sala.json`. **Titoli della pagella**: `data/titoli.json`.
+- **Voci della sala**: `data/voci_sala.json`. **Titoli della pagella**: `data/titoli.json`.
 
 Per provare tutto: `npm test`. Per una notte sola: `node test/notte.test.ts capodanno`.
 

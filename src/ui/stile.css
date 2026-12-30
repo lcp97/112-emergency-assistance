@@ -265,7 +265,7 @@ table { border-collapse: collapse; width: 100%; } td { padding: 5px 8px 5px 0; v
 .corpo.stretto .manovra { grid-template-columns: 60px minmax(0, 1fr); padding: 5px 10px; } .corpo.stretto .batti { width: 56px; height: 56px; } .corpo.stretto .batti svg { display: none; } .corpo.stretto .m-dati strong { display: none; }
 
 /* ---- battutacce, sala, radio */
-.scelta.cattiva { border-style: dashed; border-color: #b58ae0; background: #241d31; } .scelta em { display: block; margin-top: 2px; font-style: normal; color: #cdb2ea; } .scelta em.sente { color: var(--ambra); }
+.scelta.cattiva { border-style: dashed; border-color: #b58ae0; background: #241d31; } .scelta em { display: block; margin-top: 2px; font-style: normal; color: #cdb2ea; }
 .avviso.sala { border-color: #b58ae0; background: rgba(33, 26, 45, .94); }
 .striscia.sala { border-color: #b58ae0; color: #e6d8f6; }
 .chiama-radio { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 18px 6px 12px; border-radius: 6px; background: #46300c; border: 1px solid var(--ambra); color: #ffe3b0; animation: entra .25s ease-out; }

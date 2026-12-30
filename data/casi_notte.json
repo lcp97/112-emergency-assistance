@@ -1,44 +1,159 @@
 [
  {
   "id": "suocera",
-  "arrivo": "È arrivata l'ambulanza. Lei ha indicato me e ha fatto di no con la testa. Credo stia meglio.",
-  "radio": "Confermo: ictus, e in tempo. La signora mi ha appena detto «incapace». Quindi il linguaggio sta tornando.",
-  "titolo": "La suocera tace",
+  "arrivo": "È arrivata l'ambulanza. Le ho messo nella borsa gli occhiali e le medicine.",
+  "radio": "Confermo l'ictus, e siamo nei tempi. Il genero viene con noi: lei non gli molla la manica.",
+  "titolo": "La suocera non parla",
   "ora": "22:40",
   "genere": "soccorso",
   "voce": "uomo",
   "chiamante": "Fabrizio, il genero",
   "numero": "338 555 0201",
   "rete": "mobile",
-  "pos": [762.29, 914.36],
+  "pos": [
+   762.29,
+   914.36
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Via Milano 212, Trecate", "ok": true}, {"t": "Via Milano 212, Arona", "pos": [588.32, 549.32]}],
-  "apertura": "Buonasera. Non è un'emergenza, eh. Mia suocera ha smesso di parlare. Di colpo, mentre mi insultava. Non so se chiamare voi o ringraziare qualcuno.",
-  "battute": [
-   {"id": "come", "op": "Smesso in che senso? Se le parla, le risponde?", "r": "Muove la bocca, ma esce roba senza senso. E dire che «fallito» lo pronunciava benissimo.", "da": ["parola"]},
-   {"id": "dove", "op": "Mi dia l'indirizzo: via, numero e comune.", "r": "Via Milano duecentododici, Trecate. Casa sua. Me lo ricorda spesso, che è casa sua.", "da": ["indirizzo"]},
-   {"id": "faccia", "op": "Le chieda di sorridere. La bocca è dritta?", "r": "Sorridere? In ventidue anni mai... aspetti. No. Un lato non si muove. È proprio giù.", "se": ["parola"], "da": ["faccia"]},
-   {"id": "braccia", "op": "Le faccia alzare tutte e due le braccia. Restano su?", "r": "Il destro cade. È quello con cui mi indica la porta.", "se": ["parola"], "da": ["braccia"]},
-   {"id": "quando", "op": "Quando stava ancora bene? Mi serve l'ora precisa.", "r": "Venti minuti fa mi ha dato dell'incapace. Lucidissima.", "se": ["parola"], "da": ["esordio"]},
-   {"id": "niente", "op": "Niente acqua, niente pastiglie. Testa un po' alzata, e non la lasci sola.", "r": "Va bene. Le tengo la mano. ...Non lo dica a nessuno.", "se": ["parola"], "da": ["niente_bocca"]},
-   {"id": "silenzio", "op": "Non la svegli. Si goda il silenzio.", "r": "Ah! Ah ah. Eh, infatti... Però sbava, da una parte. È normale?", "sarcasmo": true},
-   {"id": "reso", "op": "Se la vuole restituire, il reso è entro trenta giorni.", "r": "Sono ventidue anni. Lo scontrino ce l'ha mia moglie.", "se": ["parola"], "sarcasmo": true},
-   {"id": "niente_male", "op": "Se non parla sta riposando. Buona serata.", "r": "Ah, ok. Paola, dicono che è normale! ...Buonanotte!", "p": -1, "nota": "Chi smette di parlare di colpo ha un ictus fino a prova contraria. Anche se il genero è contento.", "chiude": true}
+  "indirizzi": [
+   {
+    "t": "Via Milano 212, Trecate",
+    "ok": true
+   },
+   {
+    "t": "Via Milano 212, Arona",
+    "pos": [
+     588.32,
+     549.32
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Neurologico", "codici": {"rosso": 1, "giallo": 1}, "mezzi": [["MSI", "MSA", "MSB"]], "extra": 1, "tempi": [12, 26], "ipa": ["niente_bocca"], "chiave": ["indirizzo", "parola", "faccia", "braccia", "esordio"], "coscienza": "si", "respiro": "normale"},
-  "esiti": {"bene": "Trombolisi in tempo. Dopo quaranta minuti la suocera ha ripreso a parlare. La prima parola è stata «fallito». I medici parlano di ottima prognosi.", "parziale": "Parla, ma piano, e certe parole non le trova. Il genero le suggerisce gli insulti.", "male": "Non ha più ripreso a parlare. Il genero cena ancora con la tele bassa, per abitudine."},
-  "impara": "Bocca storta, un braccio che cade, parole senza senso: ictus. Conta l'ora in cui stava bene, e nessuno te la dirà se non la chiedi.",
-  "commenti": ["Gianni: «Ventidue anni di insulti e gli ha salvato la vita. Io avrei finito il telegiornale.»"],
-  "assurda": true,
+  "apertura": "Buonasera. Non so se è il caso di chiamare. Stavo discutendo con mia suocera e di colpo ha smesso di parlare.",
+  "battute": [
+   {
+    "id": "come",
+    "op": "Smesso in che senso? Se le parla, le risponde?",
+    "r": "Muove la bocca, ma le parole non si capiscono. Pensavo lo facesse apposta.",
+    "da": [
+     "parola"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Mi dia l'indirizzo: via, numero e comune.",
+    "r": "Via Milano duecentododici, a Trecate. È casa sua, noi siamo qui a cena.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "faccia",
+    "op": "Le chieda di sorridere. La bocca è dritta?",
+    "r": "Rosa, sorrida un attimo... No. Da un lato non si muove. È proprio giù.",
+    "se": [
+     "parola"
+    ],
+    "da": [
+     "faccia"
+    ]
+   },
+   {
+    "id": "braccia",
+    "op": "Le faccia alzare tutte e due le braccia. Restano su?",
+    "r": "Il sinistro sì. Il destro cade.",
+    "se": [
+     "parola"
+    ],
+    "da": [
+     "braccia"
+    ]
+   },
+   {
+    "id": "quando",
+    "op": "Quando stava ancora bene? Mi serve l'ora precisa.",
+    "r": "Venti minuti fa parlava benissimo. Mi stava spiegando come si parcheggia.",
+    "se": [
+     "parola"
+    ],
+    "da": [
+     "esordio"
+    ]
+   },
+   {
+    "id": "niente",
+    "op": "Niente acqua, niente pastiglie. Testa un po' alzata, e non la lasci sola.",
+    "r": "Va bene. Mi siedo qui con lei.",
+    "se": [
+     "parola"
+    ],
+    "da": [
+     "niente_bocca"
+    ]
+   },
+   {
+    "id": "silenzio",
+    "op": "Ha chiamato subito o si è goduto il silenzio?",
+    "r": "...Un minuto, forse. Però le cola la saliva, da una parte. È normale?",
+    "sarcasmo": true
+   },
+   {
+    "id": "niente_male",
+    "op": "Si sarà offesa. La lasci tranquilla.",
+    "r": "Dice? Va bene. Paola, dicono di lasciarla stare. ...Buonanotte.",
+    "p": -1,
+    "chiude": true,
+    "nota": "Chi smette di parlare di colpo ha un ictus fino a prova contraria."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Neurologico",
+   "codici": {
+    "rosso": 1,
+    "giallo": 1
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA",
+     "MSB"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    12,
+    26
+   ],
+   "ipa": [
+    "niente_bocca"
+   ],
+   "chiave": [
+    "indirizzo",
+    "parola",
+    "faccia",
+    "braccia",
+    "esordio"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Trombolisi in tempo. Dopo quaranta minuti la signora ha ripreso a parlare. Al genero ha chiesto se aveva chiuso la macchina.",
+   "parziale": "Parla piano e certe parole non le trova. Con la riabilitazione migliorerà, non si sa quanto.",
+   "male": "È arrivata tardi per le cure. Non ha più ripreso a parlare."
+  },
+  "impara": "Bocca storta, un braccio che cade, parole senza senso: ictus. Conta l'ora in cui stava bene, e nessuno te la dice se non la chiedi.",
+  "commenti": [
+   "Gianni: «A casa mia, con la suocera zitta, avremmo aspettato il dolce.»"
+  ],
   "cura": "ictus",
   "nascosta": true
  },
  {
   "id": "fantasma",
-  "arrivo": "Sono arrivati i pompieri! Che bei ragazzi. Renzo li graffia tutti.",
-  "radio": "Il rilevatore di monossido suona come a una sagra. Tutti fuori. Il gatto mi ha graffiato: sta benissimo.",
+  "arrivo": "Sono arrivati i pompieri. Siamo tutti in strada, anche i bambini.",
+  "radio": "Monossido altissimo in tutta la scala. Sono fuori tutti. Il gatto ha graffiato il caposquadra.",
   "titolo": "Il marito in salotto",
   "ora": "01:40",
   "genere": "soccorso",
@@ -46,279 +161,1266 @@
   "chiamante": "Signora Irma",
   "numero": "0163 555 204",
   "rete": "fisso",
-  "pos": [384.56, 598.15],
+  "pos": [
+   384.56,
+   598.15
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Via San Rocco 111, Borgosesia", "ok": true}, {"t": "Via San Rocco 111, Gattinara", "pos": [441.81, 703.28]}],
-  "apertura": "Pronto? C'è mio marito in salotto. Mi fissa. Il problema è che è morto nel 2011.",
-  "battute": [
-   {"id": "sintomi", "op": "E lei, signora, come si sente? Mal di testa, nausea, sonno?", "r": "Un mal di testa, sapesse. E un sonno... Anche il gatto dorme. Di solito a quest'ora mi odia.", "da": ["sintomi"]},
-   {"id": "stufa", "op": "Che cosa usa per scaldarsi? Stufa, camino, caldaia?", "r": "La stufa a legna. Ho tappato lo spiffero con uno straccio, che veniva freddo.", "da": ["co"]},
-   {"id": "fuori", "op": "Apra la porta ed esca subito, adesso, col telefono in mano. È la stufa.", "r": "E Renzo? ...No, Renzo è il gatto. Lo porto. Mio marito lo lascio lì, tanto ormai.", "se": ["co"], "da": ["fuori"]},
-   {"id": "vicini", "op": "C'è qualcun altro nel palazzo? Vivo, dico.", "r": "Di sopra i Ferraris, con due bambini. ...Suono! Suono a tutti! Che bello, è una vita che volevo farlo.", "se": ["co"], "da": ["vicini"]},
-   {"id": "dove", "op": "L'indirizzo, signora: via, numero e paese.", "r": "Via San Rocco centoundici, Borgosesia. Piano primo. C'è ancora il suo nome sul campanello, non fateci caso.", "da": ["indirizzo"]},
-   {"id": "stabile", "op": "E lui come sta? È stabile?", "r": "Lo vedo un po' pallido.", "sarcasmo": true},
-   {"id": "gas", "op": "Già che c'è, gli chieda se ha chiuso il gas.", "r": "Dice che non mi sente. Come da vivo. ...Ho un cerchio alla testa, sa?", "da": ["sintomi"], "sarcasmo": true},
-   {"id": "dorma", "op": "Signora, vada a letto. Domattina non c'è più.", "r": "Sì... ha ragione. In effetti mi si chiudono gli occhi.", "p": -1, "nota": "Mal di testa, sonno, visioni e una stufa accesa: monossido di carbonio. «Vada a letto» era l'ultima cosa da dirle. In tutti i sensi.", "chiude": true}
+  "indirizzi": [
+   {
+    "t": "Via San Rocco 111, Borgosesia",
+    "ok": true
+   },
+   {
+    "t": "Via San Rocco 111, Gattinara",
+    "pos": [
+     441.81,
+     703.28
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Intossicazione", "codici": {"rosso": 1, "giallo": 0.8}, "mezzi": [["MSI", "MSA", "MSB"]], "extra": 1, "enti": ["VVF"], "tempi": [10, 24], "ipa": ["fuori", "vicini"], "vitali": ["fuori"], "chiave": ["indirizzo", "sintomi", "co"], "coscienza": "si", "respiro": "normale"},
-  "esiti": {"bene": "Monossido alle stelle. Salvi la signora Irma, il gatto Renzo e quattro Ferraris in pigiama. Il marito non ha rilasciato dichiarazioni.", "parziale": "La signora Irma è in camera iperbarica, viva e molto seccata: del marito nessuna traccia, e nessuno le crede.", "male": "La signora Irma ha raggiunto il marito in salotto. L'hanno trovata al mattino, con la stufa ancora tiepida."},
-  "impara": "Se più persone, o un gatto, hanno mal di testa e sonno nella stessa casa, è l'aria. Prima fuori, poi le domande. E i vigili del fuoco.",
-  "commenti": ["Gianni: «Quando vedono i morti, chiedi sempre della stufa. Se la stufa è spenta, chiedi del prete.»"],
-  "assurda": true,
+  "apertura": "Pronto? Scusi l'ora. C'è mio marito seduto in salotto. Lo so che è morto, ma io lo vedo.",
+  "battute": [
+   {
+    "id": "sintomi",
+    "op": "E lei, signora, come si sente? Mal di testa, nausea, sonno?",
+    "r": "Ho un gran mal di testa, da stasera. E sonno. Anche il gatto dorme, non è venuto a mangiare.",
+    "da": [
+     "sintomi"
+    ]
+   },
+   {
+    "id": "stufa",
+    "op": "Che cosa usa per scaldarsi? Stufa, camino, caldaia?",
+    "r": "La stufa a legna. C'era uno spiffero, e l'ho tappato con uno straccio.",
+    "da": [
+     "co"
+    ]
+   },
+   {
+    "id": "fuori",
+    "op": "Apra la porta ed esca subito, col telefono in mano. Può essere la stufa.",
+    "r": "In vestaglia? ...Va bene. Prendo il gatto e scendo in strada.",
+    "se": [
+     "co"
+    ],
+    "da": [
+     "fuori"
+    ]
+   },
+   {
+    "id": "vicini",
+    "op": "C'è qualcun altro nel palazzo?",
+    "r": "Di sopra i Ferraris, con due bambini. Suono anche a loro.",
+    "se": [
+     "co"
+    ],
+    "da": [
+     "vicini"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "L'indirizzo, signora: via, numero e paese.",
+    "r": "Via San Rocco centoundici, Borgosesia. Primo piano. Sul campanello c'è ancora il suo nome.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "stabile",
+    "op": "E lui che cosa dice?",
+    "r": "Niente. Mi guarda. Non è mai stato di tante parole.",
+    "sarcasmo": true
+   },
+   {
+    "id": "dorma",
+    "op": "Signora, è stanca. Vada a letto e domattina ne parli con il medico.",
+    "r": "Sì... forse ha ragione. Mi si chiudono gli occhi.",
+    "p": -1,
+    "chiude": true,
+    "nota": "Mal di testa, sonno, visioni e una stufa accesa: monossido di carbonio. Chi si addormenta lì dentro non si sveglia."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Intossicazione",
+   "codici": {
+    "rosso": 1,
+    "giallo": 0.8
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA",
+     "MSB"
+    ]
+   ],
+   "extra": 1,
+   "enti": [
+    "VVF"
+   ],
+   "tempi": [
+    10,
+    24
+   ],
+   "ipa": [
+    "fuori",
+    "vicini"
+   ],
+   "vitali": [
+    "fuori"
+   ],
+   "chiave": [
+    "indirizzo",
+    "sintomi",
+    "co"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Monossido di carbonio dalla stufa. La signora Irma e i quattro del piano di sopra sono salvi.",
+   "parziale": "La signora Irma è in camera iperbarica, viva. È rimasta là dentro più del necessario.",
+   "male": "La signora Irma si è addormentata e non si è più svegliata. L'hanno trovata al mattino."
+  },
+  "impara": "Mal di testa e sonno per tutti nella stessa casa, gatto compreso: è l'aria. Prima fuori, poi le domande. E i vigili del fuoco.",
+  "commenti": [
+   "Gianni: «Quando vedono i morti, chiedi della stufa. Me l'hanno insegnato il primo anno.»"
+  ],
   "nascosta": true
  },
  {
   "id": "frigo",
-  "arrivo": "Sono qui. Gli stanno misurando ancora lo zucchero. Il frigo l'ho chiuso io, per pudore.",
-  "radio": "Glicemia trentotto, poi centodieci. Ha chiesto scusa a tutti. Il frigo non ha ancora risposto.",
-  "titolo": "Litiga con il frigo",
+  "arrivo": "Sono qui. Gli stanno rimisurando lo zucchero. Adesso si vergogna.",
+  "radio": "Glicemia trentotto, adesso centodieci. Chiede scusa alla moglie ogni trenta secondi.",
+  "titolo": "Non mi riconosce",
   "ora": "02:30",
   "genere": "soccorso",
   "voce": "donna",
   "chiamante": "Mirella",
   "numero": "347 555 0206",
   "rete": "mobile",
-  "pos": [193.67, 762.88],
+  "pos": [
+   193.67,
+   762.88
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Via Quintino Sella 141, Biella", "ok": true}, {"t": "Via Quintino Sella 141, Cossato", "pos": [303.98, 755.66]}],
-  "apertura": "Scusi l'ora. Mio marito sta litigando con il frigorifero. Urla. Il frigorifero ha ragione, tra l'altro.",
-  "battute": [
-   {"id": "strano", "op": "È fatto così o è strano da stasera?", "r": "È fatto così. Ma di solito vince lui.", "da": ["verificato"]},
-   {"id": "sudato", "op": "Suda? Trema? È pallido?", "r": "È fradicio. E trema. Gli ho detto «metti la maglia» e mi ha chiamata «signorina».", "da": ["sintomi"]},
-   {"id": "diabete", "op": "È diabetico? Ha fatto l'insulina? Ha cenato?", "r": "L'insulina sì. La cena l'ha data al cane, per principio: era minestrone.", "da": ["diabete"]},
-   {"id": "zucchero", "op": "Riesce a bere? Succo o acqua con tre cucchiaini di zucchero, a sorsi. Se si assopisce, più niente in bocca.", "r": "Beve... beve. Ha chiesto scusa al frigo. Mi ha riconosciuta! Peccato.", "se": ["diabete"], "da": ["zucchero"]},
-   {"id": "dove", "op": "Mi dica dove siete: via, numero, comune.", "r": "Via Quintino Sella centoquarantuno, Biella. Seguite le urla.", "da": ["indirizzo"]},
-   {"id": "misura", "op": "Avete la macchinetta per la glicemia? Misuratela.", "r": "Trentotto. Ha la febbre?", "se": ["diabete"], "da": ["misurata"]},
-   {"id": "forno", "op": "E il forno da che parte sta?", "r": "Il forno è neutrale. Il microonde secondo me gli dà corda.", "sarcasmo": true},
-   {"id": "ubriaco", "op": "Sarà ubriaco. Lo metta a dormire e richiami domani.", "r": "Astemio, è. Ma va bene. ...Gino, a letto! Saluta il frigo.", "p": -1, "nota": "Confuso, sudato, diabetico: è ipoglicemia, non una sbronza. Messo a letto così, non si sveglia.", "chiude": true},
-   {"id": "insulina", "op": "Gli faccia un'altra puntura di insulina.", "r": "Un'altra? ...Sicuro? Va bene, prendo la penna.", "se": ["diabete"], "no": ["zucchero"], "p": -1, "nota": "L'insulina abbassa lo zucchero, che era già a terra. Meglio il minestrone."}
+  "indirizzi": [
+   {
+    "t": "Via Quintino Sella 141, Biella",
+    "ok": true
+   },
+   {
+    "t": "Via Quintino Sella 141, Cossato",
+    "pos": [
+     303.98,
+     755.66
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Neurologico", "codici": {"giallo": 1, "rosso": 0.9}, "mezzi": [["MSI", "MSA", "AUTO"]], "extra": 1, "tempi": [10, 24], "ipa": ["zucchero"], "vitali": ["zucchero"], "chiave": ["indirizzo", "sintomi", "diabete"], "coscienza": "si", "respiro": "normale"},
-  "esiti": {"bene": "Glicemia tornata su, marito tornato antipatico. Il frigorifero ha chiesto un ordine restrittivo.", "parziale": "Si è ripreso in ambulanza. Non ricorda niente e nega tutto, soprattutto il minestrone.", "male": "Lo hanno trovato in coma ipoglicemico davanti al frigo aperto. Bastavano tre cucchiaini di zucchero."},
+  "apertura": "Scusi l'ora. Mio marito è in cucina che parla da solo e se la prende con il frigorifero. Non l'ho mai visto così.",
+  "battute": [
+   {
+    "id": "strano",
+    "op": "È fatto così o è strano da stasera?",
+    "r": "Da mezz'ora. Prima guardava la partita, normalissimo.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "sudato",
+    "op": "Suda? Trema? È pallido?",
+    "r": "È fradicio, e gli tremano le mani. Mi ha dato del lei.",
+    "da": [
+     "sintomi"
+    ]
+   },
+   {
+    "id": "diabete",
+    "op": "È diabetico? Ha fatto l'insulina? Ha cenato?",
+    "r": "Sì, è diabetico. L'insulina l'ha fatta. La cena no, non aveva fame.",
+    "da": [
+     "diabete"
+    ]
+   },
+   {
+    "id": "zucchero",
+    "op": "Riesce a bere? Succo o acqua con tre cucchiaini di zucchero, a sorsi. Se si assopisce, più niente in bocca.",
+    "r": "Beve, piano. ...Adesso mi ha chiesto con chi sono al telefono. Mi ha riconosciuta.",
+    "se": [
+     "diabete"
+    ],
+    "da": [
+     "zucchero"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Mi dica dove siete: via, numero, comune.",
+    "r": "Via Quintino Sella centoquarantuno, Biella. Secondo piano.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "misura",
+    "op": "Avete la macchinetta per la glicemia? Misuratela.",
+    "r": "C'è scritto trentotto. È basso?",
+    "se": [
+     "diabete"
+    ],
+    "da": [
+     "misurata"
+    ]
+   },
+   {
+    "id": "forno",
+    "op": "E il frigorifero come l'ha presa?",
+    "r": "Come, scusi? ...Senta, è tutto sudato.",
+    "sarcasmo": true
+   },
+   {
+    "id": "ubriaco",
+    "op": "Sarà ubriaco. Lo metta a dormire e richiami domani.",
+    "r": "Non beve, veramente. ...Va bene. Gino, vieni a letto.",
+    "p": -1,
+    "chiude": true,
+    "nota": "Confuso, sudato, diabetico: è ipoglicemia, non una sbronza. Messo a letto così, non si sveglia."
+   },
+   {
+    "id": "insulina",
+    "op": "Gli faccia un'altra puntura di insulina.",
+    "r": "Un'altra? ...Sicuro? Va bene, prendo la penna.",
+    "se": [
+     "diabete"
+    ],
+    "no": [
+     "zucchero"
+    ],
+    "p": -1,
+    "nota": "L'insulina abbassa lo zucchero, che era già a terra."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Neurologico",
+   "codici": {
+    "giallo": 1,
+    "rosso": 0.9
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA",
+     "AUTO"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    10,
+    24
+   ],
+   "ipa": [
+    "zucchero"
+   ],
+   "vitali": [
+    "zucchero"
+   ],
+   "chiave": [
+    "indirizzo",
+    "sintomi",
+    "diabete"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Glicemia risalita in pochi minuti. Gino non ricorda niente della serata, partita compresa.",
+   "parziale": "Si è ripreso solo in ambulanza, con il glucosio in vena. Non ricorda niente.",
+   "male": "Lo hanno trovato in coma ipoglicemico sul pavimento della cucina. Bastavano tre cucchiaini di zucchero."
+  },
   "impara": "Strano di colpo, sudato e diabetico: zucchero basso. Se è sveglio e deglutisce, qualcosa di dolce. Se non è sveglio, niente in bocca.",
-  "commenti": ["Debora: «Il mio col frigo ci parla e basta. Devo preoccuparmi?»"],
-  "assurda": true,
+  "commenti": [
+   "Debora: «Quando se la prendono con i mobili, misura lo zucchero.»"
+  ],
   "nascosta": true
  },
  {
-  "id": "mole",
-  "arrivo": "Hanno suonato. Senza sirena, grazie. ...Uno sta ridendo. Lo sento dalle scale.",
-  "radio": "Centrale, confermo la Mole. Ripeto: confermo la Mole. ...Quella intera, sì.",
-  "titolo": "Caduto su un souvenir",
+  "id": "flacone",
+  "arrivo": "Hanno suonato. Niente sirena, grazie.",
+  "radio": "Caricato. Dice che è caduto. Nessuno ha fatto domande.",
+  "titolo": "Dice che è caduto",
   "ora": "00:20",
   "genere": "soccorso",
   "voce": "uomo",
   "chiamante": "Un signore riservato",
   "numero": "340 555 0208",
   "rete": "mobile",
-  "pos": [637.31, 890.23],
+  "pos": [
+   637.31,
+   890.23
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Via Gaudenzio Ferrari 46, Novara", "ok": true}, {"t": "Via Gaudenzio Ferrari 46, Vercelli", "pos": [478.4, 1025.42]}],
+  "indirizzi": [
+   {
+    "t": "Via Gaudenzio Ferrari 46, Novara",
+    "ok": true
+   },
+   {
+    "t": "Via Gaudenzio Ferrari 46, Vercelli",
+    "pos": [
+     478.4,
+     1025.42
+    ]
+   }
+  ],
   "apertura": "Buonasera. Sono... caduto.",
   "battute": [
-   {"id": "come", "op": "Caduto da dove?", "r": "Da in piedi. In salotto. Mi sono seduto male. Su una cosa.", "da": ["dinamica"]},
-   {"id": "cosa", "op": "Su che cosa, esattamente?", "r": "Un souvenir. ...La Mole Antonelliana. Quella piccola, di metallo. Con la guglia.", "se": ["dinamica"], "da": ["oggetto"]},
-   {"id": "adesso", "op": "E adesso la Mole dov'è?", "r": "Eh. Non si vede più.", "se": ["oggetto"], "da": ["ritenuto"]},
-   {"id": "sangue", "op": "Sanguina? Mal di pancia, febbre, pancia dura?", "r": "Un po' di sangue. Male, sì. Più che altro all'amor proprio.", "da": ["valutato"]},
-   {"id": "fermo", "op": "Non provi a tirarla fuori, per nessun motivo. Sul fianco, e non spinga.", "r": "Neanche piano? ...No, giusto. È fatta a punta.", "se": ["oggetto"], "da": ["non_togliere"]},
-   {"id": "dove", "op": "Mi dica via, numero e comune.", "r": "Via Gaudenzio Ferrari quarantasei, Novara. Può venire qualcuno di discreto? Senza sirena?", "da": ["indirizzo"]},
-   {"id": "nudo", "op": "Stava pulendo nudo, immagino.", "r": "Come fa a saperlo?", "se": ["dinamica"], "sarcasmo": true},
-   {"id": "torino", "op": "Quindi lei non è mai stato a Torino, ma Torino è stata in lei.", "r": "(Silenzio.) Questa la racconterete per anni, vero?", "se": ["oggetto"], "sarcasmo": true},
-   {"id": "olio", "op": "Provi con un po' d'olio e tanta pazienza.", "r": "Di semi o d'oliva? ...Ahia. AHIA. È salita di un piano!", "se": ["oggetto"], "no": ["non_togliere"], "p": -1, "nota": "Un oggetto a punta non si toglie in casa: può perforare l'intestino. Ci pensa la sala operatoria, che ha una bacheca apposta."}
+   {
+    "id": "come",
+    "op": "Caduto da dove?",
+    "r": "Da in piedi, in bagno. Sono scivolato. Mi sono seduto su una cosa.",
+    "da": [
+     "dinamica"
+    ]
+   },
+   {
+    "id": "cosa",
+    "op": "Su che cosa, esattamente?",
+    "r": "Un flacone. Di shampoo.",
+    "se": [
+     "dinamica"
+    ],
+    "da": [
+     "oggetto"
+    ]
+   },
+   {
+    "id": "adesso",
+    "op": "E adesso il flacone dov'è?",
+    "r": "Eh. È lì. Da solo non esce.",
+    "se": [
+     "oggetto"
+    ],
+    "da": [
+     "ritenuto"
+    ]
+   },
+   {
+    "id": "sangue",
+    "op": "Sanguina? Mal di pancia, febbre, pancia dura?",
+    "r": "Un po' di sangue. Male sì, ma si sopporta. Febbre no.",
+    "da": [
+     "valutato"
+    ]
+   },
+   {
+    "id": "fermo",
+    "op": "Non provi a tirarlo fuori, per nessun motivo. Stia sul fianco e non spinga.",
+    "r": "Ci ho già provato. ...Va bene, smetto.",
+    "se": [
+     "oggetto"
+    ],
+    "da": [
+     "non_togliere"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Mi dica via, numero e comune.",
+    "r": "Via Gaudenzio Ferrari quarantasei, Novara. Si può fare senza sirena? Nel palazzo mi conoscono.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "nudo",
+    "op": "È caduto. Come tutti.",
+    "r": "Come tutti? ...Ah. Quindi capita.",
+    "sarcasmo": true,
+    "se": [
+     "dinamica"
+    ]
+   },
+   {
+    "id": "olio",
+    "op": "Provi con un po' d'olio e un po' di pazienza.",
+    "r": "Aspetti... Ahi. No, è peggio. È andato più su.",
+    "se": [
+     "oggetto"
+    ],
+    "no": [
+     "non_togliere"
+    ],
+    "p": -1,
+    "nota": "Un oggetto così non si toglie in casa: può perforare l'intestino. Ci pensa la sala operatoria."
+   }
   ],
-  "soluzione": {"tipo": "Trauma", "codici": {"verde": 1, "giallo": 0.9}, "mezzi": [["MSB", "MSI"]], "extra": 0, "tempi": [16, 36], "ipa": ["non_togliere"], "chiave": ["indirizzo", "dinamica", "oggetto", "valutato"], "coscienza": "si", "respiro": "normale"},
-  "esiti": {"bene": "Rimossa in sala operatoria, intatta fino alla stella. Il paziente non l'ha rivoluta. È in bacheca, tra la Torre Eiffel e una zucchina.", "parziale": "La Mole è uscita con qualche complicazione. Il paziente dice a tutti che è stata l'appendice.", "male": "Perforazione intestinale. Nella cartella clinica, alla voce «causa», c'è scritto «turismo»."},
-  "impara": "Cadono tutti nudi, tutti in salotto, tutti sull'unico oggetto a punta della casa. Non si giudica, non si estrae, si trasporta sul fianco.",
-  "commenti": ["Debora: «Caduto. La forza di gravità più mirata dell'universo.»", "Gianni: «La settimana scorsa era un Colosseo. Quello sì che è un problema: è largo.»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Trauma",
+   "codici": {
+    "verde": 1,
+    "giallo": 0.9
+   },
+   "mezzi": [
+    [
+     "MSB",
+     "MSI"
+    ]
+   ],
+   "extra": 0,
+   "tempi": [
+    16,
+    36
+   ],
+   "ipa": [
+    "non_togliere"
+   ],
+   "chiave": [
+    "indirizzo",
+    "dinamica",
+    "oggetto",
+    "valutato"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Rimosso in sala operatoria, senza danni. In cartella c'è scritto «caduta accidentale».",
+   "parziale": "Rimosso con qualche complicazione. Si ferma una settimana.",
+   "male": "Perforazione intestinale. Operato d'urgenza, è in rianimazione."
+  },
+  "impara": "Succede più spesso di quanto si dica, e chi chiama ci mette ore a trovare il coraggio. Non si giudica, non si estrae, si trasporta sul fianco.",
+  "commenti": [
+   "Debora: «Sono sempre caduti.»",
+   "Gianni: «In ventisei anni non ne ho trovato uno che non fosse caduto.»"
+  ]
  },
  {
   "id": "botto",
-  "arrivo": "Sono arrivati! Mio cognato li saluta con la mano. Quella giusta.",
-  "radio": "Emorragia ferma. Un dito l'abbiamo nel sacchetto. Per l'altro stiamo trattando con un cane.",
-  "titolo": "Meno due",
+  "arrivo": "Sono arrivati. Gli stanno dando qualcosa per il dolore.",
+  "radio": "Emorragia ferma. Un dito è nel sacchetto, l'altro lo stanno ancora cercando in cortile.",
+  "titolo": "Il petardo",
   "ora": "00:07",
   "genere": "soccorso",
   "voce": "uomo",
   "chiamante": "Il cognato",
   "numero": "349 555 0210",
   "rete": "mobile",
-  "pos": [486.93, 1023.09],
+  "pos": [
+   486.93,
+   1023.09
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Corso Guglielmo Marconi 117, Vercelli", "ok": true}, {"t": "Corso Guglielmo Marconi 117, Arona", "pos": [592.0, 543.65]}],
-  "apertura": "Auguri! Senta, mio cognato si è fatto saltare la mano. Cioè, non tutta. La parte con le dita.",
-  "battute": [
-   {"id": "dove", "op": "Dove siete? Via, numero, comune.", "r": "Corso Marconi centodiciassette, Vercelli! In cortile, dove c'è il fumo!", "da": ["indirizzo"]},
-   {"id": "sicuro", "op": "Via tutti dai botti. Quelli inesplosi non si toccano.", "r": "Ce n'è uno che fuma ancora... (BUM) Ecco, adesso non più.", "da": ["scena_sicura"]},
-   {"id": "valuta", "op": "È sveglio? Quanto sangue perde?", "r": "Sveglissimo. Sta cercando le dita con la torcia. Il sangue... parecchio. Sembra il cenone.", "da": ["valutato"]},
-   {"id": "premi", "op": "Stoffa pulita sulla mano, braccio in alto, e premere fortissimo. Non molli.", "r": "Uso lo strofinaccio con Babbo Natale. Tanto era già rosso.", "se": ["valutato"], "da": ["emorragia"], "manovra": "premi"},
-   {"id": "dita", "op": "Le dita: panno pulito umido, sacchetto chiuso, e il sacchetto sul ghiaccio. Mai a contatto diretto.", "r": "Nel secchiello dello spumante? ...Lo spumante lo tolgo?", "se": ["valutato"], "da": ["dita"]},
-   {"id": "conta", "op": "Auguri. Il prossimo conto alla rovescia lo fate partire da otto.", "r": "Otto e mezzo. Un pezzo è rimasto.", "sarcasmo": true},
-   {"id": "stelline", "op": "Con le stelline al massimo si bruciava il maglione.", "r": "Le stelline sono da femminucce, diceva. Adesso piange.", "se": ["valutato"], "sarcasmo": true},
-   {"id": "ghiaccio", "op": "Buttate le dita nel ghiaccio e bevete qualcosa.", "r": "Fatto! Galleggiano! ...Devono galleggiare?", "se": ["valutato"], "no": ["dita"], "p": -1, "nota": "A contatto diretto col ghiaccio i tessuti si congelano e il dito è perso. Umido, sacchetto chiuso, poi il ghiaccio fuori."}
+  "indirizzi": [
+   {
+    "t": "Corso Guglielmo Marconi 117, Vercelli",
+    "ok": true
+   },
+   {
+    "t": "Corso Guglielmo Marconi 117, Arona",
+    "pos": [
+     592.0,
+     543.65
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Trauma", "codici": {"giallo": 1, "rosso": 0.9}, "mezzi": [["MSI", "MSA"]], "extra": 1, "tempi": [9, 22], "ipa": ["scena_sicura", "emorragia", "dita"], "vitali": ["emorragia"], "chiave": ["indirizzo", "valutato"], "coscienza": "si", "respiro": "normale"},
-  "esiti": {"bene": "Un dito riattaccato su due. L'altro lo ha trovato il cane dei vicini, che festeggia ancora.", "parziale": "La mano è salva, le dita no. D'ora in poi ordina le birre a gesti molto precisi.", "male": "Ha perso la mano. Il cognato ha caricato il video: duemila visualizzazioni, una denuncia."},
+  "apertura": "Mi serve un'ambulanza! A mio cognato è scoppiato un petardo in mano!",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Dove siete? Via, numero, comune.",
+    "r": "Corso Marconi centodiciassette, Vercelli! Siamo in cortile!",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "sicuro",
+    "op": "Via tutti dai botti. Quelli inesplosi non si toccano.",
+    "r": "Ce n'è uno che fuma ancora... (Uno scoppio.) Ok. Ok, ci siamo spostati.",
+    "da": [
+     "scena_sicura"
+    ]
+   },
+   {
+    "id": "valuta",
+    "op": "È sveglio? Quanto sangue perde?",
+    "r": "È sveglio, sta seduto. Perde tanto sangue. Gli mancano... due dita, credo.",
+    "da": [
+     "valutato"
+    ]
+   },
+   {
+    "id": "premi",
+    "op": "Stoffa pulita sulla mano, braccio in alto, e premere fortissimo. Non molli.",
+    "r": "Ho uno strofinaccio pulito. Premo. Urla, ma premo.",
+    "se": [
+     "valutato"
+    ],
+    "da": [
+     "emorragia"
+    ],
+    "manovra": "premi"
+   },
+   {
+    "id": "dita",
+    "op": "Le dita: panno pulito umido, sacchetto chiuso, e il sacchetto sul ghiaccio. Mai a contatto diretto.",
+    "r": "Ne abbiamo trovato uno. Lo metto come dice lei.",
+    "se": [
+     "valutato"
+    ],
+    "da": [
+     "dita"
+    ]
+   },
+   {
+    "id": "ghiaccio",
+    "op": "Mettete le dita direttamente nel ghiaccio.",
+    "r": "Nel secchiello? ...Fatto.",
+    "se": [
+     "valutato"
+    ],
+    "no": [
+     "dita"
+    ],
+    "p": -1,
+    "nota": "A contatto diretto col ghiaccio i tessuti si congelano e il dito è perso. Umido, sacchetto chiuso, poi il ghiaccio fuori."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Trauma",
+   "codici": {
+    "giallo": 1,
+    "rosso": 0.9
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    9,
+    22
+   ],
+   "ipa": [
+    "scena_sicura",
+    "emorragia",
+    "dita"
+   ],
+   "vitali": [
+    "emorragia"
+   ],
+   "chiave": [
+    "indirizzo",
+    "valutato"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Un dito riattaccato su due. L'altro non si è trovato.",
+   "parziale": "La mano è salva, le dita no.",
+   "male": "Ha perso la mano e molto sangue. È in terapia intensiva."
+  },
   "impara": "Ferita che sanguina: premere forte e non mollare. Dita staccate: panno umido, sacchetto chiuso, ghiaccio fuori dal sacchetto.",
-  "commenti": ["Debora: «Zero e sette. Gianni, hai vinto.» Gianni: «Non è fortuna. È esperienza.»"],
-  "assurda": true,
-  "notti": ["capodanno"],
+  "commenti": [
+   "Debora guarda l'orologio. Gianni: «L'anno scorso il primo era alle zero e quattro.»"
+  ],
+  "notti": [
+   "capodanno"
+  ],
   "cura": "trauma",
-  "eventi": [{"dopo": ["valutato"], "no": ["emorragia"], "sec": 110, "r": "È diventato bianco come la tovaglia! Prima della tovaglia di adesso!"}]
+  "eventi": [
+   {
+    "dopo": [
+     "valutato"
+    ],
+    "no": [
+     "emorragia"
+    ],
+    "sec": 110,
+    "r": "È diventato bianco! Risponde a fatica!"
+   }
+  ]
  },
  {
   "id": "trenino",
-  "arrivo": "Sono qui! La nonna li ha già messi in fila.",
-  "radio": "Femore. La signora chiede di mettere Brigitte Bardot in ambulanza. L'autista ha già detto di sì.",
-  "titolo": "Il trenino è deragliato",
+  "arrivo": "Sono qui. La nonna chiede se qualcuno ha spento il forno.",
+  "radio": "Femore. La signora ci ha fatto gli auguri dalla barella.",
+  "titolo": "Caduti nel trenino",
   "ora": "00:35",
   "genere": "soccorso",
   "voce": "ragazza",
   "chiamante": "Noemi",
   "numero": "351 555 0212",
   "rete": "mobile",
-  "pos": [653.97, 730.99],
+  "pos": [
+   653.97,
+   730.99
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Via San Giovanni 94, Oleggio", "ok": true}, {"t": "Via San Giovanni 94, Borgomanero", "pos": [517.01, 612.88]}, {"t": "Via San Giovanni 94, Novara", "pos": [627.01, 896.12]}],
-  "apertura": "Il trenino è deragliato! Siamo caduti in undici. Mia nonna era la locomotiva.",
-  "battute": [
-   {"id": "chi", "op": "Quanti si sono fatti male davvero?", "r": "Solo la nonna. Gli altri dieci le sono atterrati sopra. Lei ha attutito.", "da": ["dinamica"]},
-   {"id": "gamba", "op": "La nonna muove la gamba? È più corta, o girata in fuori?", "r": "È girata verso la cucina. La nonna invece guarda il salotto.", "da": ["femore"]},
-   {"id": "ferma", "op": "Non la alzate e non le toccate la gamba. Una coperta, e resta dov'è.", "r": "Zio, giù le mani! ...Le abbiamo messo sopra la tovaglia. C'è ancora il cotechino.", "da": ["non_muovere"]},
-   {"id": "farmaci", "op": "Ha battuto la testa? Prende medicine per il sangue?", "r": "La testa no. L'anticoagulante sì. E tre prosecchi, ma quelli non sono prescritti.", "da": ["farmaci"]},
-   {"id": "dove", "op": "Via, numero e comune.", "r": "Via San Giovanni novantaquattro, a Oleggio! È quella con la musica!", "da": ["indirizzo"]},
-   {"id": "capotreno", "op": "Mi passa il capotreno?", "r": "Lo zio Piero. Sta già dando la colpa alla carrozza dietro.", "sarcasmo": true},
-   {"id": "ritardo", "op": "Trenitalia si scusa per il disagio.", "r": "La nonna ha riso! ...No, ha urlato. Era un urlo.", "se": ["dinamica"], "sarcasmo": true},
-   {"id": "inpiedi", "op": "Rimettetela in piedi e vedete se cammina.", "r": "Uno, due e... (urlo) No. No, non cammina.", "no": ["non_muovere"], "p": -1, "nota": "Un femore rotto non si mette alla prova. Si lascia fermo dov'è."}
+  "indirizzi": [
+   {
+    "t": "Via San Giovanni 94, Oleggio",
+    "ok": true
+   },
+   {
+    "t": "Via San Giovanni 94, Borgomanero",
+    "pos": [
+     517.01,
+     612.88
+    ]
+   },
+   {
+    "t": "Via San Giovanni 94, Novara",
+    "pos": [
+     627.01,
+     896.12
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Trauma", "codici": {"giallo": 1, "verde": 0.7}, "mezzi": [["MSB", "MSI"]], "extra": 1, "tempi": [12, 28], "ipa": ["non_muovere"], "chiave": ["indirizzo", "dinamica", "femore", "farmaci"], "coscienza": "si", "respiro": "normale"},
-  "esiti": {"bene": "Femore operato alle sette del mattino. La nonna ha chiesto se per Pasqua può fare almeno da vagone.", "parziale": "Femore operato, con qualche ora di dolore in più del necessario. In famiglia il trenino è stato soppresso.", "male": "Complicazioni gravi. Lo zio Piero ha regalato tutti i dischi."},
+  "apertura": "Stavamo facendo il trenino e siamo caduti in quattro o cinque. Mia nonna non si rialza.",
+  "battute": [
+   {
+    "id": "chi",
+    "op": "Quanti si sono fatti male davvero?",
+    "r": "Solo la nonna. Gli altri si sono rialzati. Le sono finiti addosso.",
+    "da": [
+     "dinamica"
+    ]
+   },
+   {
+    "id": "gamba",
+    "op": "La nonna muove la gamba? È più corta, o girata in fuori?",
+    "r": "Non la muove. Il piede è girato in fuori, fa impressione.",
+    "da": [
+     "femore"
+    ]
+   },
+   {
+    "id": "ferma",
+    "op": "Non la alzate e non le toccate la gamba. Una coperta, e resta dov'è.",
+    "r": "Zio, lasciala lì! ...Ok. Le metto una coperta.",
+    "da": [
+     "non_muovere"
+    ]
+   },
+   {
+    "id": "farmaci",
+    "op": "Ha battuto la testa? Prende medicine per il sangue?",
+    "r": "La testa no. L'anticoagulante sì, lo prende. E ha bevuto un po' di spumante.",
+    "da": [
+     "farmaci"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Via, numero e comune.",
+    "r": "Via San Giovanni novantaquattro, a Oleggio. È la casa con la musica. Adesso la spengo.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "capotreno",
+    "op": "Chi ha messo la nonna davanti?",
+    "r": "Lei. Ci tiene, tutti gli anni.",
+    "sarcasmo": true
+   },
+   {
+    "id": "inpiedi",
+    "op": "Rimettetela in piedi e vedete se cammina.",
+    "r": "Uno, due... (Un urlo.) No, no, non ci sta in piedi.",
+    "no": [
+     "non_muovere"
+    ],
+    "p": -1,
+    "nota": "Un femore rotto non si mette alla prova. Si lascia fermo dov'è."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Trauma",
+   "codici": {
+    "giallo": 1,
+    "verde": 0.7
+   },
+   "mezzi": [
+    [
+     "MSB",
+     "MSI"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    12,
+    28
+   ],
+   "ipa": [
+    "non_muovere"
+   ],
+   "chiave": [
+    "indirizzo",
+    "dinamica",
+    "femore",
+    "farmaci"
+   ],
+   "coscienza": "si",
+   "respiro": "normale"
+  },
+  "esiti": {
+   "bene": "Femore operato in mattinata. La signora sta bene.",
+   "parziale": "Femore operato, con qualche ora di dolore in più del necessario.",
+   "male": "Complicazioni gravi dopo l'intervento. È in rianimazione."
+  },
   "impara": "Gamba più corta e girata in fuori in una persona anziana: femore. Ferma, coperta, niente prove. E chiedi sempre dell'anticoagulante.",
-  "commenti": ["Matteo: «Ma chi mette la nonna davanti?» Gianni: «Chi ha già letto il testamento.»"],
-  "assurda": true,
-  "notti": ["capodanno"],
+  "commenti": [
+   "Matteo: «Un femore a Capodanno?» Gianni: «Il trenino, o la sedia per i brindisi. Uno dei due c'è sempre.»"
+  ],
+  "notti": [
+   "capodanno"
+  ],
   "cura": "trauma"
  },
  {
   "id": "spalatore",
-  "radio": "Lo stiamo rianimando nella neve. Il signore in mutande è bravissimo. Mandateci una coperta. Per lui.",
-  "titolo": "Ancora due palate",
+  "radio": "Lo stiamo rianimando in cortile. Il vicino massaggiava bene, gli abbiamo dato il cambio adesso.",
+  "titolo": "Seduto nella neve",
   "ora": "05:08",
   "genere": "soccorso",
   "voce": "donna",
   "chiamante": "Ornella",
   "numero": "0323 555 214",
   "rete": "mobile",
-  "pos": [474.0, 398.07],
+  "pos": [
+   474.0,
+   398.07
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Piazza Vittorio Veneto 190, Omegna", "ok": true}, {"t": "Via Vittorio Veneto 190, Verbania", "pos": [595.26, 358.34]}, {"t": "Via Vittorio Veneto 190, Arona", "pos": [584.81, 549.26]}],
-  "apertura": "Mio marito è uscito a spalare la neve. A quest'ora, sì. È seduto per terra, è grigio, e dice che finisce il vialetto e poi rientra.",
-  "battute": [
-   {"id": "dove", "op": "Dove siete? Via, numero, comune.", "r": "Piazza Vittorio Veneto centonovanta, Omegna. Fuori è tutto pulito, tranne lui.", "da": ["indirizzo"]},
-   {"id": "dolore", "op": "Ha male al petto? Suda? Respira a fatica?", "r": "Si tiene il petto. Suda, con meno quattro. Dice che è la cena.", "da": ["valutato"]},
-   {"id": "fermo", "op": "Pala per terra. Seduto, fermo, niente più sforzi. Lo copra.", "r": "Ho dovuto strappargliela di mano. La pala. Con quello che è costata, dice.", "se": ["valutato"], "da": ["fermo"], "no": ["crollato"]},
-   {"id": "respira", "op": "Risponde? Guardi il petto: si alza?", "r": "Non risponde! Fa un rantolo, poi niente... Bruno! BRUNO!", "se": ["crollato"], "da": ["non_respira"]},
-   {"id": "rcp", "op": "Sulla schiena. Mani al centro del petto, braccia dritte: spinga forte, e segua il mio ritmo.", "r": "Nella neve? ...Nella neve. Uno, due, tre, quattro...", "se": ["non_respira"], "da": ["rcp"], "manovra": "rcp"},
-   {"id": "dae", "op": "Urli ai vicini: serve un defibrillatore, e serve il cambio alle braccia.", "r": "AIUTO! ...Si accendono le luci. Arriva uno in mutande con le ciabatte!", "se": ["non_respira"], "da": ["dae_cercato"]},
-   {"id": "vialetto", "op": "Se finisce il vialetto, poi passa anche dal mio?", "r": "Glielo chiedo... No, guardi, non è il momento, è proprio grigio.", "no": ["valutato", "crollato"], "sarcasmo": true},
-   {"id": "doccia", "op": "Lo porti dentro e gli faccia una doccia calda.", "r": "Pesa novanta chili! È caduto dalla sedia!", "no": ["crollato"], "p": -1, "nota": "Dolore al petto, sudore, colore grigio: è il cuore. Fermo e coperto, non sotto la doccia."}
+  "indirizzi": [
+   {
+    "t": "Piazza Vittorio Veneto 190, Omegna",
+    "ok": true
+   },
+   {
+    "t": "Via Vittorio Veneto 190, Verbania",
+    "pos": [
+     595.26,
+     358.34
+    ]
+   },
+   {
+    "t": "Via Vittorio Veneto 190, Arona",
+    "pos": [
+     584.81,
+     549.26
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Cardiaco", "codici": {"rosso": 1}, "mezzi": [["MSA", "AUTO"], ["MSB", "MSI", "MSA"]], "extra": 1, "tempi": [10, 22], "ipa": ["rcp", "dae_cercato"], "vitali": ["rcp"], "chiave": ["indirizzo", "valutato", "non_respira"], "coscienza": "no", "respiro": "assente"},
-  "esiti": {"bene": "Bruno è vivo. Il vicino in mutande ha dato il cambio per nove minuti ed è stato ricoverato pure lui, per i piedi.", "parziale": "Il cuore è ripartito tardi. Bruno è in rianimazione. Il vialetto è rimasto a metà.", "male": "Bruno non ce l'ha fatta. Il giorno dopo ha smesso di nevicare e si è sciolto tutto."},
-  "impara": "Freddo, sforzo e settant'anni: la pala da neve è un test da sforzo senza cardiologo. Se crolla e non respira, si massaggia lì dov'è.",
-  "commenti": ["Gianni: «Ogni inverno. La neve si scioglie da sola, i pensionati no.»"],
-  "assurda": true,
-  "notti": ["neve"],
+  "apertura": "Mio marito è uscito a spalare per liberare la macchina. Si è seduto per terra, è grigio, e dice che è solo stanco.",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Dove siete? Via, numero, comune.",
+    "r": "Piazza Vittorio Veneto centonovanta, Omegna. Siamo nel cortile davanti.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "dolore",
+    "op": "Ha male al petto? Suda? Respira a fatica?",
+    "r": "Si tiene il petto. È sudato, e siamo a meno quattro. Dice che è la cena.",
+    "da": [
+     "valutato"
+    ]
+   },
+   {
+    "id": "fermo",
+    "op": "Pala per terra. Seduto, fermo, niente più sforzi. Lo copra.",
+    "r": "Gliel'ho tolta di mano. Gli metto il mio giaccone.",
+    "se": [
+     "valutato"
+    ],
+    "da": [
+     "fermo"
+    ],
+    "no": [
+     "crollato"
+    ]
+   },
+   {
+    "id": "respira",
+    "op": "Risponde? Guardi il petto: si alza?",
+    "r": "Non risponde! Fa un rantolo, poi niente... Bruno! BRUNO!",
+    "se": [
+     "crollato"
+    ],
+    "da": [
+     "non_respira"
+    ]
+   },
+   {
+    "id": "rcp",
+    "op": "Sulla schiena. Mani al centro del petto, braccia dritte: spinga forte, e segua il mio ritmo.",
+    "r": "Qui, nella neve? ...Va bene. Uno, due, tre, quattro...",
+    "se": [
+     "non_respira"
+    ],
+    "da": [
+     "rcp"
+    ],
+    "manovra": "rcp"
+   },
+   {
+    "id": "dae",
+    "op": "Urli ai vicini: serve un defibrillatore, e serve il cambio alle braccia.",
+    "r": "AIUTO! ...Si accende una luce. Il vicino sta scendendo di corsa!",
+    "se": [
+     "non_respira"
+    ],
+    "da": [
+     "dae_cercato"
+    ]
+   },
+   {
+    "id": "doccia",
+    "op": "Lo porti dentro e gli faccia una doccia calda.",
+    "r": "Non riesco a spostarlo, pesa novanta chili. Si è piegato in avanti!",
+    "no": [
+     "crollato"
+    ],
+    "p": -1,
+    "nota": "Dolore al petto, sudore, colore grigio: è il cuore. Fermo e coperto, non sotto la doccia."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Cardiaco",
+   "codici": {
+    "rosso": 1
+   },
+   "mezzi": [
+    [
+     "MSA",
+     "AUTO"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 1,
+   "tempi": [
+    10,
+    22
+   ],
+   "ipa": [
+    "rcp",
+    "dae_cercato"
+   ],
+   "vitali": [
+    "rcp"
+   ],
+   "chiave": [
+    "indirizzo",
+    "valutato",
+    "non_respira"
+   ],
+   "coscienza": "no",
+   "respiro": "assente"
+  },
+  "esiti": {
+   "bene": "Bruno è vivo. La moglie e un vicino si sono dati il cambio per nove minuti, nella neve.",
+   "parziale": "Il cuore è ripartito tardi. Bruno è in rianimazione.",
+   "male": "Bruno non ce l'ha fatta."
+  },
+  "impara": "Freddo, sforzo e un cuore già stanco: con la neve succede ogni inverno. Se crolla e non respira, si massaggia lì dov'è.",
+  "commenti": [
+   "Gianni: «Ogni nevicata, uno. Sempre verso le cinque.»"
+  ],
+  "notti": [
+   "neve"
+  ],
   "cura": "cuore",
-  "arrivo": "Sono qui, con le catene! Hanno preso il posto loro. Il signore in mutande vuole restare.",
-  "eventi": [{"dopo": ["valutato"], "sec": 70, "r": "È andato giù! Bruno! Non mi risponde! È caduto di faccia nella neve!", "da": ["crollato"]}]
+  "arrivo": "Sono qui, con le catene. Hanno preso il nostro posto. Grazie.",
+  "eventi": [
+   {
+    "dopo": [
+     "valutato"
+    ],
+    "sec": 70,
+    "r": "È andato giù! Bruno! Non mi risponde! È caduto di faccia nella neve!",
+    "da": [
+     "crollato"
+    ]
+   }
+  ]
  },
  {
   "id": "tamponamento",
-  "arrivo": "Vedo il blu! Piano, piano, PIANO... si sono fermati. Bravi. I primi, stasera.",
-  "radio": "Cinque mezzi, due feriti, mozzarella ovunque. L'autista del furgone dice di prenderne una per uno.",
-  "titolo": "Ne sento arrivare un altro",
+  "arrivo": "Vedo il blu. Piano, piano... si sono fermati. Meno male.",
+  "radio": "Cinque mezzi, due feriti. Gli ultimi duecento metri li abbiamo fatti con uno di noi davanti, a piedi.",
+  "titolo": "Tamponamento nella nebbia",
   "ora": "00:44",
   "genere": "soccorso",
   "voce": "uomo",
   "chiamante": "Il primo della fila",
   "numero": "346 555 0216",
   "rete": "mobile",
-  "pos": [454.43, 685.75],
+  "pos": [
+   454.43,
+   685.75
+  ],
   "raggio": 120,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "SP 299 tra Gattinara e Romagnano Sesia", "ok": true}, {"t": "SP 299 tra Borgosesia e Quarona", "pos": [357.22, 566.57]}],
-  "apertura": "Ho tamponato qualcosa. Non so cosa, non si vede. Poi qualcuno ha tamponato me. (Botto.) Ecco, e un altro ha tamponato lui.",
-  "battute": [
-   {"id": "sicuro", "op": "Fuori dall'auto, dal lato del guardrail, e lontano dalla strada. Subito. Tutti.", "r": "Esco... Venite di qua! Di qua! ...(Botto.) Quattro. Era un furgone di mozzarelle.", "da": ["scena_sicura"]},
-   {"id": "dove", "op": "Che strada è, tra quali paesi?", "r": "La duecentonovantanove, tra Gattinara e Romagnano. Credo. Potrei anche essere in mare.", "da": ["indirizzo"]},
-   {"id": "quanti", "op": "Quanti feriti? Qualcuno è incastrato?", "r": "Due si lamentano, uno litiga. Quello che litiga sta benissimo. Incastrato nessuno.", "da": ["feriti"]},
-   {"id": "gravi", "op": "Quelli che si lamentano: rispondono? Che cosa hanno?", "r": "Lei ha male al collo e le formicolano le mani. Lui ha il naso rotto e una bufala in faccia.", "se": ["feriti"], "da": ["grave"]},
-   {"id": "collo", "op": "Quella col collo non si muove e non si gira. Qualcuno le tenga ferma la testa, parlando.", "r": "Glielo tiene quello che litigava. Adesso litiga piano.", "se": ["feriti"], "da": ["non_muovere"]},
-   {"id": "luci", "op": "Quattro frecce, torce accese, e nessuno in mezzo alle auto.", "r": "Accese. Non cambia molto, ma fa atmosfera.", "da": ["segnalata"]},
-   {"id": "tessera", "op": "Il quinto tamponamento è gratis, se avete la tessera.", "r": "(Botto.) ...Eccolo.", "se": ["scena_sicura"], "sarcasmo": true},
-   {"id": "dentro", "op": "Restate in macchina, al caldo, che arriviamo.", "r": "Ok, rientriamo tutti. ...Sento un motore. Sento un motore grosso.", "no": ["scena_sicura"], "p": -1, "nota": "Con la nebbia l'auto ferma è un bersaglio. Tutti fuori, oltre il guardrail."}
+  "indirizzi": [
+   {
+    "t": "SP 299 tra Gattinara e Romagnano Sesia",
+    "ok": true
+   },
+   {
+    "t": "SP 299 tra Borgosesia e Quarona",
+    "pos": [
+     357.22,
+     566.57
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Incidente stradale", "codici": {"giallo": 1, "rosso": 0.9}, "mezzi": [["MSI", "MSA", "AUTO"], ["MSB", "MSI", "MSA"]], "extra": 1, "enti": ["FFO"], "tempi": [12, 28], "ipa": ["scena_sicura", "non_muovere", "segnalata"], "vitali": ["scena_sicura"], "chiave": ["indirizzo", "feriti", "grave"], "coscienza": "si", "respiro": "normale", "persone": 2},
-  "esiti": {"bene": "Una vertebra incrinata ma ferma, un naso rotto, ottanta chili di mozzarella sulla provinciale. Nessun morto. I cinghiali ringraziano.", "parziale": "Tutti vivi. Qualcuno è rimasto troppo in mezzo alla strada, e si vede dalla radiografia.", "male": "Il sesto a tamponare era un camion. Le auto erano ancora piene."},
+  "apertura": "Ho tamponato una macchina, non si vedeva niente. E adesso hanno tamponato me. (Un botto.) Ne è arrivato un altro!",
+  "battute": [
+   {
+    "id": "sicuro",
+    "op": "Fuori dall'auto, dal lato del guardrail, e lontano dalla strada. Subito. Tutti.",
+    "r": "Esco... Venite di qua! Di qua! ...(Un botto.) È arrivato un furgone.",
+    "da": [
+     "scena_sicura"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Che strada è, tra quali paesi?",
+    "r": "La duecentonovantanove, tra Gattinara e Romagnano. Più preciso non riesco, non vedo niente.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "quanti",
+    "op": "Quanti feriti? Qualcuno è incastrato?",
+    "r": "Due si lamentano. Gli altri sono in piedi. Incastrato nessuno.",
+    "da": [
+     "feriti"
+    ]
+   },
+   {
+    "id": "gravi",
+    "op": "Quelli che si lamentano: rispondono? Che cosa hanno?",
+    "r": "Lei ha male al collo e le formicolano le mani. Lui ha battuto il naso, perde sangue ma parla.",
+    "se": [
+     "feriti"
+    ],
+    "da": [
+     "grave"
+    ]
+   },
+   {
+    "id": "collo",
+    "op": "Quella col collo non si muove e non si gira. Qualcuno le tenga ferma la testa, parlando.",
+    "r": "C'è un ragazzo che gliela tiene. Le sta parlando.",
+    "se": [
+     "feriti"
+    ],
+    "da": [
+     "non_muovere"
+    ]
+   },
+   {
+    "id": "luci",
+    "op": "Quattro frecce, torce accese, e nessuno in mezzo alle auto.",
+    "r": "Accese. Ho messo anche il triangolo, più indietro che potevo.",
+    "da": [
+     "segnalata"
+    ]
+   },
+   {
+    "id": "dentro",
+    "op": "Restate in macchina, al caldo, che arriviamo.",
+    "r": "Ok, rientriamo. ...Sento un motore. Sento un motore grosso.",
+    "no": [
+     "scena_sicura"
+    ],
+    "p": -1,
+    "nota": "Con la nebbia l'auto ferma è un bersaglio. Tutti fuori, oltre il guardrail."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Incidente stradale",
+   "codici": {
+    "giallo": 1,
+    "rosso": 0.9
+   },
+   "mezzi": [
+    [
+     "MSI",
+     "MSA",
+     "AUTO"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 1,
+   "enti": [
+    "FFO"
+   ],
+   "tempi": [
+    12,
+    28
+   ],
+   "ipa": [
+    "scena_sicura",
+    "non_muovere",
+    "segnalata"
+   ],
+   "vitali": [
+    "scena_sicura"
+   ],
+   "chiave": [
+    "indirizzo",
+    "feriti",
+    "grave"
+   ],
+   "coscienza": "si",
+   "respiro": "normale",
+   "persone": 2
+  },
+  "esiti": {
+   "bene": "Una vertebra incrinata ma ferma, un naso rotto. Nessun morto.",
+   "parziale": "Tutti vivi. Qualcuno è rimasto troppo tempo in mezzo alla strada ed è stato urtato.",
+   "male": "Il sesto a tamponare era un camion. Nelle auto c'era ancora gente."
+  },
   "impara": "Con la nebbia il pericolo è chi arriva dopo. Prima si mettono in salvo i sani, poi si contano i feriti.",
-  "commenti": ["Matteo: «Mozzarelle di che tipo?» Marta: «Matteo.»"],
-  "assurda": true,
-  "notti": ["nebbia"],
+  "commenti": [
+   "Matteo: «Quanti sono?» Marta: «Con la nebbia si contano alla fine.»"
+  ],
+  "notti": [
+   "nebbia"
+  ],
   "trasporti": 2,
   "cura": "trauma"
  },
  {
   "id": "pullman",
-  "radio": "Siamo sul posto. Un certo Osvaldo ci ha fatto il rapporto sull'attenti. Triage già mezzo fatto.",
-  "titolo": "Gita con dimostrazione",
+  "radio": "Siamo sul posto. Un certo Osvaldo aveva già diviso chi cammina da chi no. Offritegli un caffè.",
+  "titolo": "Un pullman nel fosso",
   "ora": "01:10",
   "genere": "soccorso",
   "voce": "anziano",
   "chiamante": "Osvaldo",
   "numero": "333 555 0218",
   "rete": "mobile",
-  "pos": [454.43, 685.75],
+  "pos": [
+   454.43,
+   685.75
+  ],
   "raggio": 90,
   "pazienza": 150,
   "max_attesa": 200,
-  "indirizzi": [{"t": "SP 299 tra Gattinara e Romagnano Sesia", "ok": true}, {"t": "SP 299 tra Borgosesia e Quarona", "pos": [357.22, 566.57]}],
-  "apertura": "Centododici? Siamo un pullman. Sdraiato. Tornavamo dalla gita con la dimostrazione delle pentole.",
-  "battute": [
-   {"id": "dove", "op": "Che strada, tra quali paesi?", "r": "La duecentonovantanove, tra Romagnano e Gattinara. Siamo nel fosso. Ci riconoscete: siamo l'unico pullman nel fosso.", "da": ["indirizzo"]},
-   {"id": "sicuro", "op": "Fumo, fiamme, odore di gasolio? Il motore è spento?", "r": "Spento. Fumo no. Odore di minestrone, ma quello c'era già.", "da": ["scena_sicura"]},
-   {"id": "quanti", "op": "In quanti siete a bordo?", "r": "Cinquantuno, l'autista e quello delle pentole. Quello lo potete lasciare per ultimo.", "da": ["persone_tot"]},
-   {"id": "cammina", "op": "Chi riesce a camminare esca e si raduni in un punto solo, lontano dalla strada.", "r": "Si alzano in trentotto. No, quaranta: due stavano dormendo.", "se": ["persone_tot"], "da": ["verdi"]},
-   {"id": "gravi", "op": "Tra chi è rimasto dentro: chi non risponde, chi respira male, chi perde sangue?", "r": "Quattro messi male. L'autista non risponde. Un signore perde molto sangue da una gamba. Una ha addosso il set da dodici.", "se": ["verdi"], "da": ["gravi"]},
-   {"id": "premi", "op": "Quello che sanguina: stoffa sulla ferita e premere forte. Si faccia aiutare.", "r": "Ho una presina. ...Tina, vieni qui, tu che impasti: premi!", "se": ["gravi"], "da": ["emorragia"], "manovra": "premi"},
-   {"id": "referente", "op": "Osvaldo, resti in linea con me: da adesso è lei il mio riferimento.", "r": "Ho fatto il militare nel sessantadue. ...In cucina. Ma comandi.", "da": ["referente"]},
-   {"id": "pentole", "op": "Le pentole, almeno, sono salve?", "r": "Garantite trent'anni. Più di noi.", "se": ["scena_sicura"], "sarcasmo": true},
-   {"id": "sconto", "op": "Con cinquantuno feriti la cinquantaduesima ambulanza è omaggio.", "r": "Ecco, parla come quello delle pentole. ...Ha il materasso, anche?", "se": ["persone_tot"], "sarcasmo": true},
-   {"id": "passaggio", "op": "Fatevi dare un passaggio e andate in ospedale da soli.", "r": "In cinquantuno? ...Tina, chiama tuo nipote. Ha la Panda.", "no": ["verdi"], "p": -1, "nota": "Se partono tutti insieme per lo stesso ospedale, il disastro si sposta al pronto soccorso. Prima si divide chi cammina da chi no."}
+  "indirizzi": [
+   {
+    "t": "SP 299 tra Gattinara e Romagnano Sesia",
+    "ok": true
+   },
+   {
+    "t": "SP 299 tra Borgosesia e Quarona",
+    "pos": [
+     357.22,
+     566.57
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Incidente stradale", "codici": {"rosso": 1}, "mezzi": [["MSA", "AUTO"], ["MSA", "AUTO", "MSI"], ["MSB", "MSI", "MSA"], ["MSB", "MSI", "MSA"], ["MSB", "MSI", "MSA"]], "extra": 2, "enti": ["VVF", "FFO"], "tempi": [14, 34], "ipa": ["scena_sicura", "verdi", "emorragia"], "vitali": ["emorragia"], "chiave": ["indirizzo", "persone_tot", "gravi", "referente"], "coscienza": "no", "respiro": "alterato", "persone": 4},
-  "esiti": {"bene": "Quattro gravi, tutti vivi. Quarantasette lievi, tutti con una coperta e un'opinione. Il venditore ha piazzato sei batterie di pentole in sala d'attesa.", "parziale": "Nessun morto, ma qualcuno ha aspettato troppo nel fosso. Osvaldo ha tenuto l'appello ogni cinque minuti, con i gradi.", "male": "Due vittime. Al funerale c'erano cinquanta corone e una pentola a pressione, da parte della ditta."},
+  "apertura": "Centododici? Siamo usciti di strada con un pullman. È su un fianco, nel fosso. C'è gente che si lamenta.",
+  "battute": [
+   {
+    "id": "dove",
+    "op": "Che strada, tra quali paesi?",
+    "r": "La duecentonovantanove, tra Romagnano e Gattinara. Dopo una curva, sulla destra.",
+    "da": [
+     "indirizzo"
+    ]
+   },
+   {
+    "id": "sicuro",
+    "op": "Fumo, fiamme, odore di gasolio? Il motore è spento?",
+    "r": "Il motore è spento. Fumo non ne vedo. Un po' di odore di gasolio.",
+    "da": [
+     "scena_sicura"
+    ]
+   },
+   {
+    "id": "quanti",
+    "op": "In quanti siete a bordo?",
+    "r": "Cinquantuno più l'autista. Tornavamo da una cena, siamo quasi tutti pensionati.",
+    "da": [
+     "persone_tot"
+    ]
+   },
+   {
+    "id": "cammina",
+    "op": "Chi riesce a camminare esca e si raduni in un punto solo, lontano dalla strada.",
+    "r": "Si alzano in trentotto. No, quaranta. Li faccio andare nel prato.",
+    "se": [
+     "persone_tot"
+    ],
+    "da": [
+     "verdi"
+    ]
+   },
+   {
+    "id": "gravi",
+    "op": "Tra chi è rimasto dentro: chi non risponde, chi respira male, chi perde sangue?",
+    "r": "Quattro. L'autista non risponde. Un signore perde tanto sangue da una gamba. Due donne respirano male.",
+    "se": [
+     "verdi"
+    ],
+    "da": [
+     "gravi"
+    ]
+   },
+   {
+    "id": "premi",
+    "op": "Quello che sanguina: stoffa sulla ferita e premere forte. Si faccia aiutare.",
+    "r": "Ho una sciarpa. Tina, vieni qui: premi tu, che hai le mani forti.",
+    "se": [
+     "gravi"
+    ],
+    "da": [
+     "emorragia"
+    ],
+    "manovra": "premi"
+   },
+   {
+    "id": "referente",
+    "op": "Osvaldo, resti in linea con me: da adesso è lei il mio riferimento.",
+    "r": "Va bene. Ho fatto vent'anni di volontariato in ambulanza. Sono un po' arrugginito.",
+    "da": [
+     "referente"
+    ]
+   },
+   {
+    "id": "passaggio",
+    "op": "Fatevi dare un passaggio e andate in ospedale da soli.",
+    "r": "In cinquantuno? Non so... Provo a chiamare mio nipote.",
+    "no": [
+     "verdi"
+    ],
+    "p": -1,
+    "nota": "Se partono tutti insieme per lo stesso ospedale, il disastro si sposta al pronto soccorso. Prima si divide chi cammina da chi no."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Incidente stradale",
+   "codici": {
+    "rosso": 1
+   },
+   "mezzi": [
+    [
+     "MSA",
+     "AUTO"
+    ],
+    [
+     "MSA",
+     "AUTO",
+     "MSI"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ],
+    [
+     "MSB",
+     "MSI",
+     "MSA"
+    ]
+   ],
+   "extra": 2,
+   "enti": [
+    "VVF",
+    "FFO"
+   ],
+   "tempi": [
+    14,
+    34
+   ],
+   "ipa": [
+    "scena_sicura",
+    "verdi",
+    "emorragia"
+   ],
+   "vitali": [
+    "emorragia"
+   ],
+   "chiave": [
+    "indirizzo",
+    "persone_tot",
+    "gravi",
+    "referente"
+   ],
+   "coscienza": "no",
+   "respiro": "alterato",
+   "persone": 4
+  },
+  "esiti": {
+   "bene": "Quattro gravi, tutti vivi. Gli altri sono in tre ospedali, quasi tutti dimessi in mattinata.",
+   "parziale": "Nessun morto, ma qualcuno ha aspettato troppo nel fosso.",
+   "male": "Due vittime. I mezzi non bastavano, o sono arrivati tardi."
+  },
   "impara": "Tanti feriti: chi cammina da una parte, si cercano i silenziosi, un solo referente al telefono. Chi urla respira. Servono subito più mezzi, vigili del fuoco e forze dell'ordine.",
-  "commenti": ["Gianni: «Cinquantuno pensionati e una dimostrazione di pentole. Erano già in un incidente, solo che non lo sapevano.»"],
-  "assurda": true,
-  "notti": ["maxi"],
+  "commenti": [
+   "Marta: «Bevete un bicchiere d'acqua. Poi si ricomincia.»"
+  ],
+  "notti": [
+   "maxi"
+  ],
   "trasporti": 4,
   "cura": "trauma",
-  "eventi": [{"dopo": ["gravi"], "no": ["emorragia"], "sec": 110, "r": "Quello della gamba è sempre più bianco! Tina dice che non promette bene, e Tina ne ha seppelliti tre!"}],
-  "arrivo": "Vedo i lampeggianti! Tutti in fila per due! ...Chi può. Chi non può resti sdraiato, ma ordinato."
+  "eventi": [
+   {
+    "dopo": [
+     "gravi"
+    ],
+    "no": [
+     "emorragia"
+    ],
+    "sec": 110,
+    "r": "Quello della gamba è sempre più bianco! Ha smesso di parlare!"
+   }
+  ],
+  "arrivo": "Vedo i lampeggianti. Quelli che camminano sono tutti nel prato, li ho contati."
  },
  {
   "id": "vicini",
@@ -329,260 +1431,761 @@
   "chiamante": "Signor Aldo",
   "numero": "0321 555 221",
   "rete": "fisso",
-  "pos": [638.13, 902.97],
+  "pos": [
+   638.13,
+   902.97
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Stanno ammazzando una donna! Al piano di sopra! Urla da mezz'ora, sempre la stessa parola!",
+  "apertura": "Al piano di sopra c'è una donna che urla. Va avanti da mezz'ora. Ho paura che le stiano facendo del male.",
   "battute": [
-   {"id": "parola", "op": "Che parola urla?", "r": "«Sì». Urla «sì». Ogni tanto «ancora».", "da": ["parola"]},
-   {"id": "aiuto", "op": "Sente minacce, pianti, qualcuno che chiede aiuto?", "r": "No. Sento dei colpi. Contro il muro. ...Regolari.", "da": ["verificato"]},
-   {"id": "silenzio", "op": "Stia zitto un attimo e mi dica cosa sente adesso.", "r": "Hanno smesso. Ridono. Uno ha acceso una sigaretta. ...Ah. (Pausa.) Ah.", "se": ["parola"], "da": ["capito"]},
-   {"id": "grazie", "op": "Ha fatto bene a chiamare. Se sente paura o minacce, richiami subito.", "r": "Io nel settantaquattro ci mettevo meno. Buonanotte.", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "medaglia", "op": "Li cronometri. Oltre i quaranta minuti mandiamo una medaglia.", "r": "Trentacinque. Mia moglie ha aperto la finestra per sentire meglio.", "se": ["parola"], "sarcasmo": true},
-   {"id": "scopa", "op": "Batta con la scopa. A tempo, però.", "r": "Ho battuto. Hanno ringraziato.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "irruzione", "op": "Mando subito una pattuglia a sfondare la porta.", "r": "Bravi! Ma bussate, che poverina è stanca.", "p": -1, "nota": "Prima due domande: minacce? Richieste di aiuto? Un'irruzione al momento sbagliato rovina la serata a sei persone."}
+   {
+    "id": "parola",
+    "op": "Riesce a capire che cosa dice?",
+    "r": "Aspetti. ...«Sì». Dice «sì».",
+    "da": [
+     "parola"
+    ]
+   },
+   {
+    "id": "aiuto",
+    "op": "Sente minacce, pianti, qualcuno che chiede aiuto?",
+    "r": "No, pianti no. Sento dei colpi contro il muro. Regolari.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "silenzio",
+    "op": "Resti un attimo in ascolto. Adesso che cosa sente?",
+    "r": "Hanno smesso. Ridono. ...Ah.",
+    "se": [
+     "parola"
+    ],
+    "da": [
+     "capito"
+    ]
+   },
+   {
+    "id": "grazie",
+    "op": "Ha fatto bene a chiamare. Se sente paura o minacce, richiami subito.",
+    "r": "Va bene. Mi scusi, eh. Buonanotte.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "medaglia",
+    "op": "Mezz'ora, ha detto?",
+    "r": "Trentacinque minuti, ormai.",
+    "sarcasmo": true,
+    "se": [
+     "parola"
+    ]
+   },
+   {
+    "id": "irruzione",
+    "op": "Mando subito una pattuglia a sfondare la porta.",
+    "r": "Grazie. Fate presto.",
+    "p": -1,
+    "nota": "Prima due domande: minacce? Richieste di aiuto? Poi si decide chi mandare."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Nessun delitto. Il signor Aldo ha chiesto in amministrazione un pannello fonoassorbente e un po' di tregua dalla moglie.", "parziale": "Il signor Aldo ha riattaccato, ma non sa ancora bene che cosa ha sentito. Sua moglie sì.", "male": "Una serata riuscita è stata verbalizzata come tentato omicidio."},
-  "impara": "Le urla dal piano di sopra si prendono sul serio, sempre. Due domande bastano a distinguere un'aggressione da un sabato riuscito.",
-  "commenti": ["Gianni: «Trentacinque minuti. Io mando il medico lo stesso.»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Nessuna violenza, e il signor Aldo l'ha capito da solo. Ha fatto bene a chiamare.",
+   "parziale": "La telefonata si è chiusa senza chiarire che cosa succedesse al piano di sopra.",
+   "male": "Una pattuglia ha svegliato il palazzo per niente, o nessuno ha chiesto se ci fosse un pericolo."
+  },
+  "impara": "Le urla dal piano di sopra si prendono sul serio, sempre. Due domande bastano a capire che cosa succede.",
+  "commenti": [
+   "Debora: «Trentacinque minuti.» Nessuno aggiunge altro."
+  ]
  },
  {
-  "id": "piccione",
-  "titolo": "Mi guarda",
+  "id": "pipistrello",
+  "titolo": "Un pipistrello in camera",
   "ora": "22:18",
   "genere": "impropria",
   "voce": "donna",
   "chiamante": "Signora Patrizia",
   "numero": "347 555 0222",
   "rete": "mobile",
-  "pos": [653.97, 730.99],
+  "pos": [
+   653.97,
+   730.99
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "C'è un piccione in cucina. È sul tavolo. Mi guarda.",
+  "apertura": "Mi scusi, non so chi chiamare. C'è un pipistrello nella camera dei bambini.",
   "battute": [
-   {"id": "ferita", "op": "Lei è ferita? È caduta, si è fatta male?", "r": "No, io no. E lui è sereno. È questo che mi spaventa.", "da": ["verificato"]},
-   {"id": "finestra", "op": "Spalanchi la finestra, spenga la luce e chiuda la porta. Esce da solo.", "r": "Ha appena cominciato la crostata. Non credo abbia fretta.", "da": ["indicato"]},
-   {"id": "saluto", "op": "Qui rispondiamo a chi sta male, signora. La devo salutare.", "r": "Capisco. Se domani non rispondo al telefono, sapete chi è stato.", "se": ["verificato"], "da": ["congedo"]},
-   {"id": "documenti", "op": "Gli chieda i documenti.", "r": "Ha un anello alla zampa. È sposato?", "sarcasmo": true},
-   {"id": "resa", "op": "Mani bene in vista e nessun movimento brusco.", "r": "Le ho alzate mezz'ora fa.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "autoscala", "op": "Le mando i pompieri con l'autoscala.", "r": "Al piano terra? ...Va bene, preparo il caffè. Per me e per lui.", "p": -1, "nota": "Un piccione che mangia una crostata non è un'emergenza. L'autoscala serve a chi brucia."}
+   {
+    "id": "ferita",
+    "op": "Vi ha morsi o graffiati? State tutti bene?",
+    "r": "No, no. I bambini li ho portati di là. Stiamo bene.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "finestra",
+    "op": "Spalanchi la finestra, spenga la luce e chiuda la porta. Esce da solo.",
+    "r": "Così, semplicemente? ...Ok. Ho chiuso.",
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "saluto",
+    "op": "Se dovesse mordere o graffiare qualcuno, sentite un medico. Adesso la devo salutare.",
+    "r": "Va bene. Grazie, e mi scusi ancora.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "documenti",
+    "op": "Ha più paura lui di lei. Di poco.",
+    "r": "Di poco, sì.",
+    "sarcasmo": true,
+    "se": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "autoscala",
+    "op": "Le mando i vigili del fuoco.",
+    "r": "Per un pipistrello? ...Se lo dice lei.",
+    "p": -1,
+    "nota": "Un pipistrello in camera non è un'emergenza: basta una finestra aperta."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Il piccione è uscito dalla finestra dopo la seconda fetta. La signora Patrizia cena in salotto, per rispetto.", "parziale": "La telefonata è finita. Il piccione no: ha dormito lì.", "male": "Una squadra ha fatto irruzione in cucina. Il piccione ha chiesto un avvocato."},
-  "impara": "Si verifica che nessuno stia male, si dà un consiglio pratico in una frase, si libera la linea. Anche quando si vorrebbe sapere come va a finire.",
-  "commenti": ["Debora: «Almeno il suo la guarda.»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Il pipistrello è uscito dalla finestra dopo dieci minuti. I bambini hanno dormito nel lettone.",
+   "parziale": "La telefonata è finita, ma la signora non sa ancora bene che cosa fare.",
+   "male": "Una squadra è uscita per un pipistrello, mentre altri aspettavano."
+  },
+  "impara": "Nessuno sta male: un consiglio pratico in una frase, e si libera la linea. Se c'è un morso o un graffio, invece, serve un medico.",
+  "commenti": [
+   "Debora: «Nel mio sottotetto ce n'è una famiglia intera.»"
+  ]
  },
  {
-  "id": "wifi",
-  "titolo": "Non va internet",
+  "id": "corrente",
+  "titolo": "Manca la corrente",
   "ora": "00:52",
   "genere": "impropria",
   "voce": "ragazzo",
   "chiamante": "Kevin",
   "numero": "351 555 0223",
   "rete": "mobile",
-  "pos": [588.32, 549.32],
+  "pos": [
+   588.32,
+   549.32
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "È un'emergenza. Non va internet. Da due ore. Siamo in cinque.",
+  "apertura": "Buonasera, è saltata la corrente in tutta la via. Sarà un'ora. Sapete quando torna?",
   "battute": [
-   {"id": "male", "op": "Qualcuno sta male? Qualcuno è in pericolo?", "r": "Moralmente sì. ...No, fisicamente no.", "da": ["verificato"]},
-   {"id": "modem", "op": "Stacchi il modem, conti fino a trenta, riattacchi. E poi chiami il suo gestore.", "r": "...ventinove, trenta. VA! Ma siete bravissimi! Il gestore mi tiene in attesa da novembre!", "da": ["indicato"]},
-   {"id": "serio", "op": "Se questa linea è occupata, chi ha un infarto trova occupato. Chiudo.", "r": "Oddio. Scusi. Può dirgli che mi dispiace?", "se": ["verificato"], "da": ["congedo"]},
-   {"id": "libro", "op": "Respira da solo o la devo guidare fino a un libro?", "r": "Un cosa?", "sarcasmo": true},
-   {"id": "genitori", "op": "Ha provato a parlare con i suoi genitori? Potrebbero sorprenderla.", "r": "Sono qui. Mio padre dice che si chiama Giorgio. Piacere.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "tecnico", "op": "Le mando subito qualcuno.", "r": "Un elicottero? Perché ci starebbe.", "p": -1, "nota": "Per un modem non si manda nessuno. Nemmeno per scherzo: poi ci credono."}
+   {
+    "id": "male",
+    "op": "Qualcuno sta male, o usa apparecchi elettrici per respirare?",
+    "r": "No, no. Stiamo bene. Siamo solo al buio.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "guasti",
+    "op": "Per i guasti c'è il numero scritto sulla bolletta. Risponde anche di notte.",
+    "r": "La bolletta. Al buio. ...Va bene, uso la torcia del telefono.",
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "serio",
+    "op": "Questa linea serve a chi sta male. La devo salutare.",
+    "r": "Sì, certo. Buon lavoro.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "libro",
+    "op": "Aspetti che controllo. No, qui la luce c'è.",
+    "r": "...Beati voi.",
+    "sarcasmo": true
+   },
+   {
+    "id": "tecnico",
+    "op": "Le mando subito qualcuno.",
+    "r": "Ah, ottimo. Un elettricista?",
+    "p": -1,
+    "nota": "Per un guasto elettrico il 112 non manda nessuno. E lui adesso aspetta."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Il modem è ripartito. La recensione dice: «112, cinque stelle, voce un po' stanca».", "parziale": "Linea chiusa, modem ancora spento. Richiameranno.", "male": "Un mezzo è stato impegnato per un modem. Il modem era staccato dalla spina."},
-  "impara": "Per chi chiama, l'emergenza è vera. Una domanda, una frase utile, e si chiude: dietro c'è la fila.",
-  "commenti": ["Matteo: «Però il trucco dei trenta secondi funziona anche con il nostro.»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Kevin ha chiamato il numero dei guasti. La corrente è tornata alle due.",
+   "parziale": "Linea chiusa, ma Kevin non sa ancora chi chiamare. Richiamerà.",
+   "male": "Qualcuno aspetta al buio un tecnico che non arriverà."
+  },
+  "impara": "Dietro un blackout può esserci qualcuno attaccato a un respiratore: si chiede sempre. Poi si dà il numero giusto.",
+  "commenti": [
+   "Gianni: «Adesso chiama il resto della via.»"
+  ]
  },
  {
-  "id": "taxi",
-  "titolo": "Ambulanza per Malpensa",
+  "id": "passaggio",
+  "titolo": "Un passaggio a casa",
   "ora": "04:30",
   "genere": "impropria",
   "voce": "uomo",
-  "chiamante": "Dottor Ghezzi",
+  "chiamante": "Signor Ghezzi",
   "numero": "335 555 0224",
   "rete": "mobile",
-  "pos": [592.0, 543.65],
+  "pos": [
+   517.01,
+   612.88
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Buongiorno. Avrei bisogno di un'ambulanza per Malpensa. Ho il volo alle sette.",
+  "apertura": "Buonasera. Mi hanno appena dimesso dal pronto soccorso. Mi serve un'ambulanza per tornare a casa.",
   "battute": [
-   {"id": "male", "op": "Sta male? Dolore, affanno, febbre?", "r": "No, ho due valigie.", "da": ["verificato"]},
-   {"id": "taxi", "op": "Le serve un taxi, non un'ambulanza.", "r": "Il taxi vuole centoventi euro. Voi quanto fate?", "da": ["indicato"]},
-   {"id": "serio", "op": "L'ambulanza che porta le sue valigie è quella che non arriva a un infarto. Buon viaggio.", "r": "...Messa così. Buon lavoro, allora.", "se": ["verificato"], "da": ["congedo"]},
-   {"id": "intubato", "op": "Certo. Preferisce arrivare cosciente o intubato?", "r": "Con l'intubato si salta la fila ai controlli?", "sarcasmo": true},
-   {"id": "cintura", "op": "Le valigie le mettiamo in barella, lei sta nel bagagliaio.", "r": "Fila finestrino, se possibile.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "furbo", "op": "Dica che ha mal di pancia e gliela mando.", "r": "Ah, si fa così? E me lo dice al telefono? È registrata?", "p": -1, "nota": "Sì, è registrata. E un'ambulanza usata come taxi lascia scoperto mezzo lago."}
+   {
+    "id": "male",
+    "op": "Adesso come sta? Dolore, affanno, febbre?",
+    "r": "No, sto bene. Mi hanno fatto la lastra, non c'è niente di rotto. Però sono venuto in ambulanza.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "taxi",
+    "op": "L'ambulanza porta in ospedale. Per tornare ci vuole un taxi o un parente.",
+    "r": "A quest'ora? Mio figlio dorme.",
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "serio",
+    "op": "I mezzi in giro servono a chi sta male adesso. In sala d'attesa è caldo: aspetti lì.",
+    "r": "...Va bene. Provo a svegliarlo.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "intubato",
+    "op": "Il ritorno non è compreso, purtroppo.",
+    "r": "Eh, dovreste pensarci.",
+    "sarcasmo": true,
+    "se": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "furbo",
+    "op": "Dica che ha ancora male e gliela mando.",
+    "r": "Ah. Si fa così?",
+    "p": -1,
+    "nota": "La telefonata è registrata. E un'ambulanza usata come taxi lascia scoperta una zona intera."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Ha preso il taxi. Ha perso il volo. C'è una giustizia, ed è in coda sulla A26.", "parziale": "Ha riattaccato offeso, convinto di avere diritto almeno a un monovolume.", "male": "Un'ambulanza ha portato due valigie a Malpensa. Una era vuota."},
-  "impara": "Il 118 trasporta chi sta male adesso. Il resto è un taxi con troppe luci.",
-  "commenti": ["Gianni: «Gli hai detto dei punti fedeltà?»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "È venuto a prenderlo il figlio, in pigiama e giaccone.",
+   "parziale": "Ha riattaccato, ma è ancora fuori dal pronto soccorso e non sa come tornare.",
+   "male": "Un'ambulanza lo ha riportato a casa. In quei quaranta minuti la zona era scoperta."
+  },
+  "impara": "L'ambulanza trasporta chi sta male adesso. Per il resto si spiega, si indica un'alternativa e si chiude.",
+  "commenti": [
+   "Gianni: «Uno, una volta, mi ha chiesto se passavamo dal tabaccaio.»"
+  ]
  },
  {
-  "id": "anello",
-  "titolo": "La fede, nel senso letterale",
+  "id": "capsula",
+  "titolo": "Ha ingoiato un dente",
   "ora": "23:35",
   "genere": "impropria",
   "voce": "donna",
   "chiamante": "Signora Katia",
   "numero": "328 555 0225",
   "rete": "mobile",
-  "pos": [303.98, 755.66],
+  "pos": [
+   303.98,
+   755.66
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Mio marito ha ingoiato la fede. Stavamo litigando. Ha detto «te la faccio vedere io» e non si vede più.",
+  "apertura": "Mio marito ha ingoiato una capsula. Quella del dente. Stava mangiando il torrone.",
   "battute": [
-   {"id": "respira", "op": "Respira bene? Ha dolore, saliva, vomito?", "r": "Respira benissimo. Ride, anche. È questo il problema.", "da": ["verificato"]},
-   {"id": "esce", "op": "Quasi sempre esce da sola in pochi giorni. Se ha dolore, vomito o febbre, richiami subito.", "r": "Esce da... e poi chi la cerca? Io? Dopo quello che ha detto di mia madre?", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "medico", "op": "Per un parere medico stanotte c'è il 116117. Io libero la linea.", "r": "Uno uno sei, uno uno sette. Per la separazione invece?", "da": ["congedo"]},
-   {"id": "separi", "op": "Finché morte non vi separi. O finché non va in bagno.", "r": "Ho già preparato il colino. È il suo, quello del tè.", "sarcasmo": true},
-   {"id": "dentro", "op": "È la prima volta che si tiene dentro qualcosa?", "r": "Dal matrimonio, sì.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "vomito", "op": "Lo faccia vomitare, così la recupera.", "r": "Volentieri. Con le dita o basta che gli parlo?", "p": -1, "nota": "Mai far vomitare: può finire nelle vie aeree. Una fede liscia trova l'uscita da sola."}
+   {
+    "id": "respira",
+    "op": "Respira bene? Ha dolore, saliva, vomito?",
+    "r": "Respira, parla. È solo arrabbiato, è costata ottocento euro.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "esce",
+    "op": "Quasi sempre esce da sola in pochi giorni. Se ha dolore, vomito o febbre, richiami subito.",
+    "r": "Esce da... ah. E bisogna controllare?",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "medico",
+    "op": "Per un parere medico stanotte c'è il 116117. Io libero la linea.",
+    "r": "Uno uno sei, uno uno sette. Grazie.",
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "separi",
+    "op": "Se la ritrovate, lavatela bene prima di rimetterla.",
+    "r": "...Perché, si rimette?",
+    "sarcasmo": true,
+    "se": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "vomito",
+    "op": "Lo faccia vomitare, così la recupera.",
+    "r": "Ci prova... (Colpi di tosse.) Adesso tossisce forte!",
+    "p": -1,
+    "nota": "Mai far vomitare: può finire nelle vie aeree. Una capsula liscia esce da sola."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "La fede è tornata alla luce tre giorni dopo. È stata sterilizzata. Il matrimonio no.", "parziale": "La signora ha riattaccato senza sapere quando preoccuparsi. Il colino è pronto.", "male": "Una fede in viaggio è stata trattata come un'emergenza, o un'emergenza possibile come una barzelletta."},
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "La capsula è uscita dopo due giorni, senza problemi. Il dentista ne ha fatta una nuova.",
+   "parziale": "La signora ha riattaccato senza sapere quando preoccuparsi.",
+   "male": "Un consiglio sbagliato ha trasformato una seccatura in un rischio."
+  },
   "impara": "Oggetto piccolo e liscio, respira e deglutisce: si aspetta. Pile, magneti e oggetti a punta invece vanno subito in ospedale.",
-  "commenti": ["Debora: «Almeno lui la fede l'ha interiorizzata.»"],
-  "assurda": true
+  "commenti": [
+   "Debora: «Ottocento euro. Io cercherei.»"
+  ]
  },
  {
   "id": "ex",
-  "titolo": "Un'emergenza d'amore",
+  "titolo": "Rintracciare un telefono",
   "ora": "02:10",
   "genere": "impropria",
   "voce": "ragazzo",
   "chiamante": "Denis",
   "numero": "366 555 0226",
   "rete": "mobile",
-  "pos": [381.93, 134.1],
+  "pos": [
+   381.93,
+   134.1
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Potete rintracciare un telefono? È della mia ex. È un'emergenza. D'amore.",
+  "apertura": "Potete rintracciare un telefono? È della mia ragazza. Ex ragazza. Non mi risponde da stasera.",
   "battute": [
-   {"id": "pericolo", "op": "Lei è in pericolo? O pensa di farsi del male?", "r": "No, no. Male me l'ha fatto lei. Sta benissimo, è su Instagram con un certo Kevin.", "da": ["verificato"]},
-   {"id": "guida", "op": "Quanto ha bevuto? Deve guidare?", "r": "Quattro spritz e un amaro. Le chiavi le ha il barista. Dice che è la terza volta questo mese.", "da": ["sicuro"]},
-   {"id": "acqua", "op": "Non rintracciamo ex. A casa a piedi, un bicchiere d'acqua, e non scriva a nessuno.", "r": "Ho già scritto. Undici volte. ...Dodici.", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "posizione", "op": "La posizione gliela do io: lontano da lei.", "r": "(Singhiozzo.) Questa fa male. Me la segno per la psicologa.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "codice", "op": "Codice bianco: niente di rotto, solo il cuore.", "r": "Me lo può scrivere? Per il lavoro.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "dammi", "op": "Mi dia il numero, che guardo dov'è.", "r": "Davvero? Tre tre tre... Sei un fratello.", "p": -1, "nota": "Localizzare una persona per conto di un ex non è un favore: è un reato, e a volte finisce malissimo."}
+   {
+    "id": "pericolo",
+    "op": "È in pericolo qualcuno? E lei, sta pensando di farsi del male?",
+    "r": "No, no. Lei sta bene, la vedo online. È che non risponde a me.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "guida",
+    "op": "Quanto ha bevuto? Deve guidare?",
+    "r": "Quattro spritz. Le chiavi me le ha tolte il barista.",
+    "da": [
+     "sicuro"
+    ]
+   },
+   {
+    "id": "acqua",
+    "op": "Per questo non rintracciamo nessuno. Vada a casa a piedi, e stanotte non le scriva.",
+    "r": "Le ho già scritto. Undici volte.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "posizione",
+    "op": "Se è online e non risponde, il telefono funziona.",
+    "r": "(Silenzio.) Sì. In effetti.",
+    "sarcasmo": true,
+    "se": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "dammi",
+    "op": "Mi dia il numero, che guardo dov'è.",
+    "r": "Davvero? Tre tre tre...",
+    "p": -1,
+    "nota": "Localizzare una persona per conto di un ex è un reato, e a volte finisce malissimo."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato", "sicuro"]},
-  "esiti": {"bene": "Denis è tornato a piedi. La tredicesima l'ha scritta al barista, per ringraziarlo.", "parziale": "Denis ha riattaccato. Nessuno gli ha chiesto se doveva guidare.", "male": "Denis è partito in macchina per una dichiarazione d'amore. Lo ha fermato un platano."},
-  "impara": "Anche dentro una scemenza ci sono due domande serie: vuoi farti del male? Devi guidare?",
-  "commenti": ["Gianni: «Kevin è quello del modem?» Debora: «Kevin è ovunque.»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato",
+    "sicuro"
+   ]
+  },
+  "esiti": {
+   "bene": "Denis è tornato a casa a piedi. Le chiavi le ha riprese il giorno dopo.",
+   "parziale": "Denis ha riattaccato. Nessuno gli ha chiesto se doveva guidare.",
+   "male": "Denis si è messo in macchina per andare da lei. Lo ha fermato una pattuglia, per fortuna."
+  },
+  "impara": "Due domande serie ci sono anche qui: vuole farsi del male? Deve guidare? Poi si dice di no, con calma.",
+  "commenti": [
+   "Gianni: «Per fortuna esistono i baristi.»"
+  ]
  },
  {
-  "id": "prenotazione",
-  "titolo": "Vorrei prenotare",
+  "id": "norma",
+  "titolo": "Mi porto avanti",
   "ora": "22:50",
   "genere": "impropria",
   "voce": "anziana",
-  "chiamante": "Signora Ines, 94 anni",
+  "chiamante": "Signora Norma, 94 anni",
   "numero": "0322 555 227",
   "rete": "fisso",
-  "pos": [517.01, 612.88],
+  "pos": [
+   517.01,
+   612.88
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Buonasera. Vorrei prenotare. Ho novantaquattro anni. Non so se ci vuole la caparra.",
+  "apertura": "Buonasera. Volevo sapere: quando uno muore in casa, di notte, bisogna chiamare voi?",
   "battute": [
-   {"id": "cosa", "op": "Prenotare che cosa, signora?", "r": "Il ritiro. Quando muoio. Mio figlio sta in Svizzera e non voglio lasciare in giro.", "da": ["motivo"]},
-   {"id": "adesso", "op": "E adesso come si sente? Dolori, affanno, è caduta?", "r": "Adesso benissimo. Ho appena finito la trippa.", "da": ["verificato"]},
-   {"id": "visite", "op": "Viene qualcuno a trovarla ogni tanto?", "r": "Venivano. Poi sono morti tutti. Del cortile sono rimasta io: ho vinto.", "se": ["verificato"], "da": ["ascolto"]},
-   {"id": "indica", "op": "Per un aiuto in casa parli con il suo medico o con il Comune. Noi veniamo prima, signora, non dopo.", "r": "Ah, dopo non venite? E allora con chi parlo, con la concorrenza?", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "marzo", "op": "Mi dispiace, siamo pieni fino a marzo.", "r": "Allora mi tocca campare fino a marzo. Che seccatura.", "se": ["motivo"], "sarcasmo": true},
-   {"id": "finestra", "op": "Fumatori o non fumatori?", "r": "Cremazione. Quindi fumatori.", "se": ["motivo"], "sarcasmo": true},
-   {"id": "triste", "op": "Non dica queste cose tristi. Buonanotte.", "r": "Tristi? È logistica.", "p": -1, "nota": "Voleva sapere chi si occuperà di lei. Bastava chiederle come sta."}
+   {
+    "id": "cosa",
+    "op": "Perché me lo chiede, signora? È successo qualcosa?",
+    "r": "No, no. È per me. Ho novantaquattro anni e abito sola. Mi porto avanti.",
+    "da": [
+     "motivo"
+    ]
+   },
+   {
+    "id": "adesso",
+    "op": "E adesso come si sente? Dolori, affanno, è caduta?",
+    "r": "Adesso bene. Ho mangiato, ho visto il telegiornale.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "visite",
+    "op": "Viene qualcuno a trovarla ogni tanto?",
+    "r": "Venivano. Del cortile sono rimasta solo io. Mio figlio sta in Svizzera.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "ascolto"
+    ]
+   },
+   {
+    "id": "indica",
+    "op": "Per un aiuto in casa parli con il suo medico o con il Comune. Se sta male, invece, chiami subito noi.",
+    "r": "Il Comune. Domani telefono. Grazie, molto gentile.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "marzo",
+    "op": "Se può evitare stanotte, siamo corti di personale.",
+    "r": "Allora aspetto. Tanto sono abituata.",
+    "sarcasmo": true,
+    "se": [
+     "motivo"
+    ]
+   },
+   {
+    "id": "triste",
+    "op": "Non dica queste cose tristi. Buonanotte.",
+    "r": "Non sono tristi. Sono cose pratiche.",
+    "p": -1,
+    "nota": "Voleva sapere chi si accorge di lei. Bastava chiederle come sta."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "ascolto", "indicato"]},
-  "esiti": {"bene": "La signora Ines ha il numero dell'assistenza domiciliare. A marzo ha richiamato: «Sono ancora qui. Rinnovo.»", "parziale": "La signora Ines sta bene, ma non sa ancora a chi rivolgersi. Ha disdetto la prenotazione.", "male": "La signora Ines ha capito che al telefono si può morire anche di fretta."},
-  "impara": "Chi scherza sulla propria morte spesso sta chiedendo un'altra cosa: chi si accorge se non rispondo? Si chiede come sta, e si indica un aiuto vero.",
-  "commenti": ["Gianni: «Novantaquattro anni e la trippa a cena. Quella seppellisce anche noi.»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "ascolto",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "La signora Norma ha telefonato in Comune. Adesso qualcuno passa da lei due volte alla settimana.",
+   "parziale": "La signora Norma sta bene, ma non sa ancora a chi rivolgersi.",
+   "male": "La signora Norma ha chiesto scusa e ha riattaccato. Forse non chiamerà nemmeno quando servirà."
+  },
+  "impara": "Chi parla con calma della propria morte spesso chiede un'altra cosa: chi se ne accorge, se non rispondo? Si chiede come sta, e si indica un aiuto vero.",
+  "commenti": [
+   "Gianni non dice niente. Poi: «Mia madre ne ha novantuno.»"
+  ]
  },
  {
   "id": "palpebra",
-  "titolo": "Il dottor Internet",
+  "titolo": "Sintomi su internet",
   "ora": "03:05",
   "genere": "impropria",
   "voce": "uomo",
   "chiamante": "Ragionier Sala",
   "numero": "339 555 0228",
   "rete": "mobile",
-  "pos": [762.29, 914.36],
+  "pos": [
+   762.29,
+   914.36
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Buonasera. Ho cercato i sintomi su internet. O è stanchezza o è il morbo della mucca pazza.",
+  "apertura": "Buonasera. Mi trema una palpebra. Ho guardato su internet, e può essere una cosa grave.",
   "battute": [
-   {"id": "sintomi", "op": "Che cosa sente adesso? Dolore al petto, febbre, un lato che non si muove?", "r": "No. Mi trema una palpebra. Da martedì.", "da": ["verificato"]},
-   {"id": "caffe", "op": "Quanto dorme? E quanti caffè beve?", "r": "Quattro ore. Otto caffè. ...Dice che c'entra?", "da": ["capito"]},
-   {"id": "medico", "op": "Domattina il suo medico, stanotte il 116117. E chiuda quel sito.", "r": "Chiuso. Ne ho aperto un altro. Dice che sono incinto.", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "mucca", "op": "Con la mucca pazza ha dieci anni davanti. Fa in tempo a finire il mutuo.", "r": "Ah, ecco. Mi stavo quasi tranquillizzando.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "anche", "op": "Trema anche a me. Da quando ho risposto.", "r": "È contagioso?!", "se": ["verificato"], "sarcasmo": true},
-   {"id": "ambulanza", "op": "Nel dubbio le mando un'ambulanza.", "r": "Quindi è grave! Lo sapevo! ANNA, PRENDI IL TESTAMENTO!", "p": -1, "nota": "Una palpebra che trema dopo otto caffè è una palpebra dopo otto caffè. L'ambulanza conferma solo la paura."}
+   {
+    "id": "sintomi",
+    "op": "Che cosa sente adesso? Dolore al petto, febbre, un lato che non si muove?",
+    "r": "No, niente. Solo la palpebra. Da martedì.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "caffe",
+    "op": "Quanto dorme? E quanti caffè beve?",
+    "r": "Quattro ore. Caffè... otto, nove. Dice che c'entra?",
+    "da": [
+     "capito"
+    ]
+   },
+   {
+    "id": "medico",
+    "op": "Domattina il suo medico, stanotte il 116117. E chiuda quel sito.",
+    "r": "Va bene. Chiudo tutto. Cioè, ci provo.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "anche",
+    "op": "Se la consola, trema anche a me. È il caffè.",
+    "r": "Ah. ...Sì, un po' mi consola.",
+    "sarcasmo": true,
+    "se": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "ambulanza",
+    "op": "Nel dubbio le mando un'ambulanza.",
+    "r": "Allora è grave. Lo sapevo. Anna, preparami la borsa!",
+    "p": -1,
+    "nota": "Una palpebra che trema dopo otto caffè non è un'emergenza. L'ambulanza conferma solo la paura."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "La palpebra si è fermata al terzo giorno senza caffè. Adesso gli trema l'altra, per nostalgia.", "parziale": "Ha riattaccato, ma continua a cercare. È arrivato alla peste.", "male": "Un'ambulanza per una palpebra. L'equipaggio ne ha parlato a lungo."},
-  "impara": "Si esclude quello che è urgente con due domande, poi si indica il medico. Internet, di notte, uccide tutti entro la terza pagina.",
-  "commenti": ["Debora: «Io una volta ho cercato \"mal di testa\" e mi ha consigliato un notaio.»"],
-  "assurda": true
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Dopo tre notti di sonno la palpebra si è fermata.",
+   "parziale": "Ha riattaccato ancora preoccupato, e senza un numero da chiamare.",
+   "male": "Un'ambulanza per una palpebra. Nel frattempo quella zona era scoperta."
+  },
+  "impara": "Due domande per escludere quello che è urgente, poi il medico giusto. La paura è vera anche quando il sintomo è piccolo.",
+  "commenti": [
+   "Debora: «Otto caffè. Dilettante.»"
+  ]
  },
  {
   "id": "gatto",
-  "titolo": "Il gatto è sceso",
+  "titolo": "Bloccato sull'albero",
   "ora": "23:12",
   "genere": "ente",
   "voce": "donna",
   "chiamante": "Signora Franca",
   "numero": "340 555 0229",
   "rete": "mobile",
-  "pos": [468.68, 416.02],
+  "pos": [
+   468.68,
+   416.02
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
-  "indirizzi": [{"t": "Piazzale Stadio, Omegna", "ok": true}, {"t": "Piazzale dello sport, Domodossola", "pos": [381.93, 134.1]}],
-  "apertura": "Il gatto era sull'albero. Mio marito è salito a prenderlo. Il gatto è sceso. Mio marito no.",
-  "battute": [
-   {"id": "ferito", "op": "È caduto? È ferito? Risponde?", "r": "Risponde. Abbraccia il tronco. È la prima cosa che abbraccia da anni.", "da": ["feriti_no"]},
-   {"id": "altezza", "op": "Quanto è in alto? Il ramo tiene?", "r": "Sei metri. Il ramo fa un rumore. Anche lui.", "da": ["altezza"]},
-   {"id": "dove", "op": "Dove siete di preciso?", "r": "A Omegna, piazzale Stadio. L'albero con le pantofole sotto.", "da": ["indirizzo", "posizione"]},
-   {"id": "fermo", "op": "Fermo contro il tronco, e nessun altro salga. Arrivano i vigili del fuoco.", "r": "Franco, fermo! ...Dice che non aveva altri programmi.", "da": ["fermo"]},
-   {"id": "croccantini", "op": "Provi a chiamarlo agitando i croccantini.", "r": "Con il gatto ha funzionato.", "sarcasmo": true},
-   {"id": "gatto", "op": "Il gatto che cosa ne pensa?", "r": "È qui sotto. Lo guarda. Secondo me filma.", "se": ["feriti_no"], "sarcasmo": true},
-   {"id": "salta", "op": "Gli dica di saltare: lo prendete al volo.", "r": "FRANCO, SALTA! ...Dice che dopo trent'anni sperava in un addio diverso.", "no": ["fermo"], "p": -1, "nota": "Da sei metri si muore, e chi sta sotto a prenderlo si fa male con lui."}
+  "indirizzi": [
+   {
+    "t": "Piazzale Stadio, Omegna",
+    "ok": true
+   },
+   {
+    "t": "Piazzale dello sport, Domodossola",
+    "pos": [
+     381.93,
+     134.1
+    ]
+   }
   ],
-  "soluzione": {"tipo": "Soccorso tecnico", "ente": "VVF", "chiave": ["feriti_no", "altezza", "posizione", "fermo"]},
-  "esiti": {"bene": "I vigili del fuoco lo hanno tirato giù in dodici minuti. Il gatto è risalito subito dopo.", "parziale": "Franco è a terra, vivo, con un ramo e senza dignità. I pompieri hanno cercato un po' l'albero giusto.", "male": "Nessuno ha avvisato i vigili del fuoco. Il ramo ha deciso da solo."},
-  "impara": "Persona bloccata in alto e non ferita: è lavoro dei vigili del fuoco. Fermo lui, giù tutti gli altri, voce e scheda alla loro centrale.",
-  "commenti": ["Gianni: «Sull'albero ho visto salire tanti mariti. Scheletri di gatto, mai.»"],
-  "assurda": true
+  "apertura": "Mio marito è salito su un albero per prendere il gatto. Il gatto è sceso. Lui non riesce più.",
+  "battute": [
+   {
+    "id": "ferito",
+    "op": "È caduto? È ferito? Risponde?",
+    "r": "No, risponde. È aggrappato al tronco. Dice di fare in fretta.",
+    "da": [
+     "feriti_no"
+    ]
+   },
+   {
+    "id": "altezza",
+    "op": "Quanto è in alto? Il ramo tiene?",
+    "r": "Sei metri, credo. Il ramo scricchiola.",
+    "da": [
+     "altezza"
+    ]
+   },
+   {
+    "id": "dove",
+    "op": "Dove siete di preciso?",
+    "r": "A Omegna, piazzale Stadio. È l'albero grosso vicino all'ingresso.",
+    "da": [
+     "indirizzo",
+     "posizione"
+    ]
+   },
+   {
+    "id": "fermo",
+    "op": "Fermo contro il tronco, e nessun altro salga. Arrivano i vigili del fuoco.",
+    "r": "Franco, stai fermo! ...Dice che non si muove, no.",
+    "da": [
+     "fermo"
+    ]
+   },
+   {
+    "id": "gatto",
+    "op": "E il gatto?",
+    "r": "È a casa. Dorme.",
+    "sarcasmo": true,
+    "se": [
+     "feriti_no"
+    ]
+   },
+   {
+    "id": "salta",
+    "op": "Gli dica di saltare: lo prendete al volo.",
+    "r": "Franco, salta! ...Non vuole. Dice che è troppo alto.",
+    "no": [
+     "fermo"
+    ],
+    "p": -1,
+    "nota": "Da sei metri si muore, e chi sta sotto a prenderlo si fa male con lui."
+   }
+  ],
+  "soluzione": {
+   "tipo": "Soccorso tecnico",
+   "ente": "VVF",
+   "chiave": [
+    "feriti_no",
+    "altezza",
+    "posizione",
+    "fermo"
+   ]
+  },
+  "esiti": {
+   "bene": "I vigili del fuoco lo hanno tirato giù in dodici minuti. Qualche graffio, tutti del gatto.",
+   "parziale": "Franco è a terra, infreddolito. I pompieri hanno perso tempo a cercare l'albero giusto.",
+   "male": "Nessuno ha avvisato i vigili del fuoco. Il ramo ha ceduto."
+  },
+  "impara": "Persona bloccata in alto e non ferita: è lavoro dei vigili del fuoco. Lui fermo, nessun altro sale, e la scheda va alla loro centrale.",
+  "commenti": [
+   "Gianni: «I gatti scendono da soli. Sono i mariti che restano su.»"
+  ]
  },
  {
   "id": "auguri",
@@ -593,55 +2196,151 @@
   "chiamante": "Una tavolata",
   "numero": "351 555 0231",
   "rete": "mobile",
-  "pos": [591.28, 547.31],
+  "pos": [
+   591.28,
+   547.31
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "AUGURIIII! (Trombette.) Volevamo fare gli auguri a chi lavora!",
+  "apertura": "Auguri! Volevamo fare gli auguri a chi lavora stanotte!",
   "battute": [
-   {"id": "male", "op": "Grazie. State tutti bene? Nessuno è ferito?", "r": "Benissimo! Solo la zia Rosa dorme nel risotto. No no, respira, fa le bolle.", "da": ["verificato"]},
-   {"id": "chiudo", "op": "Girate la zia di lato, e lasciate libera la linea. Buon anno.", "r": "Zia, girati! ...Ha detto una parolaccia. Sta bene! Auguri!", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "trenta", "op": "È la trentesima di fila. Le altre ventinove erano un infarto in attesa.", "r": "Oddio. Auguri anche a lui!", "sarcasmo": true},
-   {"id": "brindisi", "op": "Brindiamo anche noi. Con la soluzione fisiologica.", "r": "È senza alcol? Che tristezza!", "se": ["verificato"], "sarcasmo": true},
-   {"id": "denuncia", "op": "Sapete che è un reato? Vi denuncio tutti.", "r": "(Trombetta sgonfia.)", "p": -1, "nota": "Un minuto dopo mezzanotte la cortesia costa dieci secondi. La denuncia tre ore di carte."}
+   {
+    "id": "male",
+    "op": "Grazie. State tutti bene? Nessuno è ferito?",
+    "r": "Sì, tutti bene! Mia zia dorme sul divano, ma lei fa sempre così.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "chiudo",
+    "op": "Buon anno anche a voi. Adesso lasciate libera la linea.",
+    "r": "Certo, certo! Buon lavoro!",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "trenta",
+    "op": "Siete i ventinovesimi. Vi aspettavamo.",
+    "r": "Ah, lo fanno tutti?",
+    "sarcasmo": true
+   },
+   {
+    "id": "denuncia",
+    "op": "Sapete che è un reato? Vi denuncio.",
+    "r": "...Era solo una gentilezza.",
+    "p": -1,
+    "nota": "Un minuto dopo mezzanotte la cortesia costa dieci secondi. Una lite costa molto di più."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Linea libera in venti secondi. La zia Rosa ha finito il risotto, da sveglia.", "parziale": "Auguri ricevuti, linea occupata troppo a lungo.", "male": "Il primo litigio dell'anno lo hai fatto tu, al 112."},
-  "impara": "A mezzanotte del primo dell'anno le linee esplodono. Si ringrazia, si verifica, si chiude. In quest'ordine, e in fretta.",
-  "commenti": ["Marta: «Buon anno a tutti.» Gianni: «Vediamo.»"],
-  "assurda": true,
-  "notti": ["capodanno"]
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Linea libera in venti secondi.",
+   "parziale": "Auguri ricevuti, linea occupata troppo a lungo.",
+   "male": "La telefonata è diventata una discussione, con altre chiamate in attesa."
+  },
+  "impara": "A mezzanotte del primo dell'anno le linee si riempiono. Si ringrazia, si verifica, si chiude. In fretta.",
+  "commenti": [
+   "Marta: «Buon anno a tutti.» Gianni: «Vediamo.»"
+  ],
+  "notti": [
+   "capodanno"
+  ]
  },
  {
-  "id": "giardino",
-  "titolo": "Disperso in giardino",
+  "id": "perso",
+  "titolo": "Perso nella nebbia",
   "ora": "22:09",
   "genere": "impropria",
   "voce": "anziano",
   "chiamante": "Signor Piero",
-  "numero": "0163 555 232",
+  "numero": "347 555 0232",
   "rete": "mobile",
-  "pos": [441.81, 703.28],
+  "pos": [
+   441.81,
+   703.28
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Buonasera. Sono uscito a buttare l'umido e non trovo più casa. C'è una nebbia... Credo di essere ancora nel mio giardino.",
+  "apertura": "Buonasera. Sono in macchina, c'è una nebbia che non vedo il cofano. Non so più dove sono.",
   "battute": [
-   {"id": "stato", "op": "Sta bene? Ha freddo, è caduto, è confuso?", "r": "Lucidissimo. Sono in pigiama e ho incontrato un nano. È il mio, almeno credo.", "da": ["verificato"]},
-   {"id": "moglie", "op": "Chiami sua moglie a voce alta, e si faccia accendere tutte le luci.", "r": "LUISA! ...Dice «dove sei». Se lo sapevo, Luisa!", "da": ["luci"]},
-   {"id": "siepe", "op": "Trovi la siepe o il muro e lo segua con la mano, piano, fino alla porta.", "r": "Tocco la siepe... il capanno... Ecco lo zerbino! Terra! Terra!", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "umido", "op": "Segua l'odore dell'umido, poi vada dalla parte opposta.", "r": "L'umido l'ho perso. L'ho appoggiato a un nano.", "sarcasmo": true},
-   {"id": "briciole", "op": "La prossima volta lasci le briciole.", "r": "Le avevo. Erano nell'umido.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "soccorso", "op": "Attivo il soccorso alpino.", "r": "Per trenta metri quadri? Mia moglie non me la perdona più.", "p": -1, "nota": "Prima si prova con una voce e una luce accesa. Il soccorso alpino in un giardino di Gattinara fa curriculum, ma non quello giusto."}
+   {
+    "id": "stato",
+    "op": "Sta bene? È fermo? È in mezzo alla strada?",
+    "r": "Sto bene. Mi sono accostato, credo. Alla mia destra c'è un fosso.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "luci",
+    "op": "Quattro frecce accese, e stia fuori dalla carreggiata. Lontano dall'auto, se può.",
+    "r": "Accese. C'è un muretto, mi metto lì.",
+    "da": [
+     "luci"
+    ]
+   },
+   {
+    "id": "zona",
+    "op": "Il telefono la dà alle porte di Gattinara. Resti fermo e si faccia venire a prendere.",
+    "r": "Gattinara? Ma sono partito da Gattinara. Mezz'ora fa.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "umido",
+    "op": "Mezz'ora per trecento metri. Prudente.",
+    "r": "Eh. Meglio così.",
+    "sarcasmo": true,
+    "se": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "riparta",
+    "op": "Riparta piano e segua la riga: prima o poi arriva.",
+    "r": "Riparto. ...La riga non la vedo. Non vedo neanche più il fosso.",
+    "p": -1,
+    "nota": "Nella nebbia chi non sa dov'è non riparte: si ferma fuori dalla strada, con le luci accese."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Il signor Piero è rientrato in casa. L'umido è ancora disperso.", "parziale": "È rientrato da solo, dopo aver suonato a due vicini.", "male": "Lo hanno trovato all'alba, abbracciato al nano, con mezzo grado di febbre e molto rancore."},
-  "impara": "Un anziano in pigiama al freddo non è una barzelletta: si chiede se è confuso e se ha freddo. Poi basta una luce, una voce e una siepe.",
-  "commenti": ["Gianni: «Mio nonno lo hanno ritrovato in primavera. Nella rimessa. Stava benissimo.»"],
-  "assurda": true,
-  "notti": ["nebbia"]
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "È andato a prenderlo il genero, a piedi, con una torcia.",
+   "parziale": "È ripartito da solo quando la nebbia si è alzata, con due ore di freddo addosso.",
+   "male": "È finito nel fosso cento metri più avanti. Illeso, ma ci è mancato poco."
+  },
+  "impara": "Una persona ferma nella nebbia non è ferita, ma può esserlo tra un minuto: fuori dalla strada, luci accese, e la posizione la dai tu.",
+  "commenti": [
+   "Gianni: «Un anno, uno si è accostato nel cortile dei carabinieri.»"
+  ],
+  "notti": [
+   "nebbia"
+  ]
  },
  {
   "id": "catene",
@@ -649,88 +2348,244 @@
   "ora": "03:40",
   "genere": "impropria",
   "voce": "uomo",
-  "chiamante": "Un milanese",
+  "chiamante": "Un automobilista",
   "numero": "348 555 0233",
   "rete": "mobile",
-  "pos": [595.26, 358.34],
+  "pos": [
+   595.26,
+   358.34
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Buonasera. Nevica. Come si montano le catene?",
+  "apertura": "Buonasera. Sono fermo sotto la neve e non so montare le catene. Mi può aiutare?",
   "battute": [
-   {"id": "sicuro", "op": "È fermo in un posto sicuro? Ha caldo, è solo?", "r": "Sono in un parcheggio, col riscaldamento. C'è mia moglie. Non mi parla da Gravellona.", "da": ["verificato"]},
-   {"id": "come", "op": "Ruote davanti, se la trazione è davanti: stenda, agganci dietro, poi fuori, e tiri. Se no aspetti lo spazzaneve.", "r": "Ruote davanti... Amore, dov'è la trazione? ...Dice una cosa che non le ripeto.", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "saluto", "op": "Resti lì finché non passano a pulire. Questa linea serve a chi è rimasto sotto.", "r": "Giusto. Aspettiamo. In silenzio, come da Gravellona.", "se": ["verificato"], "da": ["congedo"]},
-   {"id": "divorzio", "op": "Con le istruzioni, i guanti e un buon divorzista.", "r": "I guanti non li ho.", "sarcasmo": true},
-   {"id": "milano", "op": "Da voi la neve la consegnano già spalata?", "r": "In centro sì.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "vada", "op": "Vada piano e tenga le gomme estive: basta la mano leggera.", "r": "Mano leggera... parto. ...Sto scivolando. STO SCIVOLANDO!", "p": -1, "nota": "Con le estive sulla neve non si guida: si assiste."}
+   {
+    "id": "sicuro",
+    "op": "È fermo in un posto sicuro? È al caldo, è solo?",
+    "r": "Sono in un parcheggio, col riscaldamento acceso. C'è mia moglie.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "come",
+    "op": "Ruote davanti, se la trazione è davanti: stenda, agganci dietro, poi fuori, e tiri. Se no aspetti lo spazzaneve.",
+    "r": "Ruote davanti... La trazione è davanti? ...Non lo sa neanche lei.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "saluto",
+    "op": "Se non ci riuscite, restate lì finché passa lo spazzaneve. Adesso la devo salutare.",
+    "r": "Va bene. Aspettiamo. Grazie.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "divorzio",
+    "op": "Nella scatola c'è un foglietto. Spiega tutto.",
+    "r": "Ah. ...Sì. C'è.",
+    "sarcasmo": true,
+    "se": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "vada",
+    "op": "Vada piano e tenga le gomme estive: basta la mano leggera.",
+    "r": "Provo... No. No, scivola. Sta scivolando!",
+    "p": -1,
+    "nota": "Sulla neve, con le gomme estive, non si guida."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Hanno aspettato lo spazzaneve. Alle cinque la moglie ha ricominciato a parlare. Lui rimpiange la neve.", "parziale": "Le catene sono montate. Al contrario, ma con orgoglio.", "male": "È ripartito con le gomme estive. Il muretto era vecchio, dice l'assicurazione."},
-  "impara": "Non è un'emergenza, ma può diventarla: fermi, al caldo, e niente eroismi. Una frase buona adesso vale un'ambulanza dopo.",
-  "commenti": ["Debora: «Gomme estive a dicembre. Darwin prende appunti.»"],
-  "assurda": true,
-  "notti": ["neve"]
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Hanno aspettato lo spazzaneve. Alle cinque erano a casa.",
+   "parziale": "Le catene sono montate, più o meno. Sono arrivati a passo d'uomo.",
+   "male": "È ripartito con le gomme estive. È finito contro un muretto, senza feriti."
+  },
+  "impara": "Non è un'emergenza, ma può diventarlo: fermi, al caldo, e niente tentativi. Una frase adesso vale un'ambulanza dopo.",
+  "commenti": [
+   "Debora: «Le montano tutti per la prima volta alle quattro di notte.»"
+  ],
+  "notti": [
+   "neve"
+  ]
  },
  {
-  "id": "diretta",
-  "titolo": "Siamo in diretta",
+  "id": "coda",
+  "titolo": "Quando riaprono la strada",
   "ora": "01:19",
   "genere": "impropria",
   "voce": "ragazzo",
-  "chiamante": "Jonathan, 2.300 follower",
+  "chiamante": "Uno in coda",
   "numero": "351 555 0234",
   "rete": "mobile",
-  "pos": [454.43, 685.75],
+  "pos": [
+   454.43,
+   685.75
+  ],
   "raggio": 60,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Ciao 112! Siamo in diretta dal pullman ribaltato! Due parole per chi ci segue?",
+  "apertura": "Buonasera, sono fermo in coda sulla duecentonovantanove. Sapete quando riaprono?",
   "battute": [
-   {"id": "ferito", "op": "Lei è ferito? Era a bordo?", "r": "No no, passavo. Ho parcheggiato in mezzo, che si vede meglio.", "da": ["verificato"]},
-   {"id": "sposti", "op": "Tolga l'auto dalla strada, adesso: lì devono passare le ambulanze.", "r": "Ah. ...Ragazzi, sposto un attimo la macchina, restate collegati.", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "coperte", "op": "Spenga il telefono e porti coperte e acqua a quelli nel prato.", "r": "Coperte... ho il telo mare. ...Va bene. Va bene, chiudo. Chiudo davvero.", "se": ["verificato"], "da": ["congedo"]},
-   {"id": "follower", "op": "Duemila collegati e nemmeno uno con una coperta?", "r": "...Uno scrive «ahi». Uno ha messo un cuore.", "sarcasmo": true},
-   {"id": "sponsor", "op": "Il video lo sponsorizzano le pentole?", "r": "Magari! Mi passa il contatto?", "se": ["verificato"], "sarcasmo": true},
-   {"id": "intervista", "op": "Un saluto a tutti! Allora, la situazione è questa...", "r": "Grande! Ragazzi, abbiamo il 112 VERO in diretta! Mettete like!", "p": -1, "nota": "Con quattro feriti gravi nel fosso il 112 non fa ospitate. E le informazioni sui feriti non si danno in diretta."}
+   {
+    "id": "ferito",
+    "op": "Lei è ferito? Ha visto l'incidente?",
+    "r": "No, sono in coda e basta. C'è un pullman giù nel fosso, più avanti.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "sposti",
+    "op": "Si metta tutto a destra e lasci libero il centro: devono passare le ambulanze.",
+    "r": "Ah. ...Sì. Lo dico anche a quelli dietro.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "coperte",
+    "op": "Se ha coperte in macchina, le porti a quelli nel prato. A piedi.",
+    "r": "Una ce l'ho. Vado.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "follower",
+    "op": "Appena finiamo con i feriti la avvisiamo.",
+    "r": "...Scusi. Non avevo capito.",
+    "sarcasmo": true,
+    "se": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "intervista",
+    "op": "Una mezz'ora, non di più.",
+    "r": "Ok. Allora intanto provo a passare di lato.",
+    "p": -1,
+    "nota": "Nessuno sa quando riapre, e lui adesso è nella corsia dei soccorsi. Prima si libera la strada."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Jonathan ha spostato l'auto e distribuito teli mare. È stata la diretta con meno follower e più senso.", "parziale": "L'auto si è spostata, tardi. L'ambulanza ha perso due minuti dietro un treppiede.", "male": "L'auto è rimasta in mezzo. Nel video si sente la sirena, ferma, per quattro minuti."},
-  "impara": "In una maxi-emergenza chiamano in tanti, anche solo per guardare. Domanda secca, strada libera, avanti il prossimo.",
-  "commenti": ["Marta: «Chi di voi stava mettendo like?» Matteo posa il telefono."],
-  "assurda": true,
-  "notti": ["maxi"]
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "La corsia è rimasta libera. Le ambulanze sono passate senza fermarsi.",
+   "parziale": "La strada si è liberata tardi: un'ambulanza ha perso due minuti.",
+   "male": "Un'auto è rimasta in mezzo. La seconda ambulanza ha aspettato quattro minuti."
+  },
+  "impara": "In una maxi-emergenza chiamano in tanti, anche solo per sapere. Una domanda, strada libera, avanti il prossimo.",
+  "commenti": [
+   "Marta: «Quanti in attesa?» Debora: «Sei. Tutti per la strada.»"
+  ],
+  "notti": [
+   "maxi"
+  ]
  },
  {
-  "id": "pentole",
-  "titolo": "La ricevuta",
+  "id": "tina",
+  "titolo": "Dove hanno portato Tina",
   "ora": "04:26",
   "genere": "impropria",
   "voce": "anziano",
   "chiamante": "Osvaldo, di nuovo",
   "numero": "333 555 0218",
   "rete": "mobile",
-  "pos": [638.53, 894.93],
+  "pos": [
+   638.53,
+   894.93
+  ],
   "raggio": 30,
   "pazienza": 150,
   "max_attesa": 120,
   "indirizzi": [],
-  "apertura": "Sono Osvaldo, quello del pullman. Sto bene. Ho lasciato la batteria di pentole nel fosso.",
+  "apertura": "Sono Osvaldo, quello del pullman. Non trovo mia moglie, Tina. Ci hanno portati in ospedali diversi.",
   "battute": [
-   {"id": "male", "op": "Osvaldo, buonasera. È sicuro di stare bene? Testa, pancia, respiro?", "r": "Mi hanno guardato dappertutto. Più che al militare. Ho solo un livido a forma di coperchio.", "da": ["verificato"]},
-   {"id": "oggetti", "op": "Per gli oggetti rimasti a bordo si rivolga domattina ai carabinieri. Se le gira la testa, lo dica subito a un infermiere.", "r": "Ai carabinieri. Ho la ricevuta. Milleduecento euro in ventiquattro rate.", "se": ["verificato"], "da": ["indicato"]},
-   {"id": "grazie", "op": "Stanotte è stato bravissimo. Adesso si riposi.", "r": "Eh. ...Tina dice che la minestra stasera la offre lei. In cosa la cuocia, non lo so.", "da": ["congedo"]},
-   {"id": "garanzia", "op": "La garanzia copre il ribaltamento?", "r": "C'è scritto «ogni superficie». Il fosso è una superficie.", "se": ["verificato"], "sarcasmo": true},
-   {"id": "rate", "op": "Coraggio: ne mancano solo ventitré.", "r": "E io che speravo di morire in anticipo.", "se": ["indicato"], "sarcasmo": true},
-   {"id": "basta", "op": "Ancora con le pentole? Chiuda.", "r": "...Signorsì.", "p": -1, "nota": "Ha appena fatto da capo a cinquantuno persone in un fosso. Trenta secondi se li era guadagnati."}
+   {
+    "id": "male",
+    "op": "Osvaldo, buonasera. Lei come sta? Testa, pancia, respiro?",
+    "r": "Io ho solo un livido, mi hanno guardato. È lei che non so dove sia.",
+    "da": [
+     "verificato"
+    ]
+   },
+   {
+    "id": "elenco",
+    "op": "I nomi li hanno al triage, per tutti gli ospedali. Vada lì e dica nome e cognome.",
+    "r": "Al triage. Aspetti... È a Borgosesia. Mi dicono che sta bene. ...Bene.",
+    "se": [
+     "verificato"
+    ],
+    "da": [
+     "indicato"
+    ]
+   },
+   {
+    "id": "grazie",
+    "op": "Stanotte è stato bravissimo. Adesso si sieda.",
+    "r": "Ha premuto lei, sa, su quella gamba. Io ho solo contato.",
+    "da": [
+     "congedo"
+    ]
+   },
+   {
+    "id": "basta",
+    "op": "Qui siamo pieni di lavoro. Provi domattina.",
+    "r": "...Va bene. Mi scusi.",
+    "p": -1,
+    "nota": "Ha tenuto insieme cinquantuno persone in un fosso. Trenta secondi se li era guadagnati."
+   }
   ],
-  "soluzione": {"tipo": "Non emergenza", "chiave": ["verificato", "indicato"]},
-  "esiti": {"bene": "Le pentole sono state ritrovate, senza un graffio. Osvaldo le ha intestate alla croce verde, con le rate.", "parziale": "Osvaldo sa a chi chiedere, più o meno. Le rate invece le sa benissimo.", "male": "Osvaldo ha salutato militarmente e ha riattaccato. Non era un bel saluto."},
-  "impara": "Chi ha retto un disastro richiama per una sciocchezza. Non sono le pentole: vuole sentire una voce. Si verifica che stia bene, e si ringrazia.",
-  "commenti": ["Gianni: «Milleduecento euro. Il vero incidente era la dimostrazione.»"],
-  "assurda": true,
-  "notti": ["maxi"]
+  "soluzione": {
+   "tipo": "Non emergenza",
+   "chiave": [
+    "verificato",
+    "indicato"
+   ]
+  },
+  "esiti": {
+   "bene": "Osvaldo ha trovato Tina. Lo ha accompagnato da lei un volontario.",
+   "parziale": "Osvaldo sa a chi chiedere, più o meno.",
+   "male": "Osvaldo ha chiesto scusa e ha riattaccato. Tina l'ha trovata a mezzogiorno."
+  },
+  "impara": "Dopo un incidente grosso le famiglie si perdono tra un ospedale e l'altro. Si verifica come sta chi chiama, e si indica chi ha gli elenchi.",
+  "commenti": [
+   "Marta si segna il numero di Osvaldo."
+  ],
+  "notti": [
+   "maxi"
+  ]
  }
 ]

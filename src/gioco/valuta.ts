@@ -21,19 +21,18 @@ export function valuta(caso: Caso, c: Chiamata, flotta: Mezzo[]): Esito {
   const voce = (nome: string, frazione: number, max: number, nota = '') => voci.push({ nome, punti: Math.round(stretto(frazione) * max), max, nota });
   const errori = [...new Set(c.errori.filter(Boolean))];
   const risposto = c.tRisposta > 0;
-  const penale = Math.min(0.6, c.errori.length * 0.3), udita = Math.min(0.4, (c.sentite ?? 0) * 0.15);
-  const lettera = c.sentite ? ' Marta ha sentito la battuta.' : '';
+  const penale = Math.min(0.6, c.errori.length * 0.3);
   let tetto = 100;
 
   if (!risposto) {
     voci.push({ nome: 'Risposta', punti: 0, max: 100, nota: 'Nessuno ha risposto e nessuno ha richiamato.' });
   } else if (caso.genere === 'impropria') {
-    voce('Domande e tatto', quota(s.chiave, c) - penale - udita, 50, (quota(s.chiave, c) < 1 ? 'Mancano una verifica o un\'indicazione utile.' : '') + lettera);
+    voce('Domande e tatto', quota(s.chiave, c) - penale, 50, quota(s.chiave, c) < 1 ? 'Mancano una verifica o un\'indicazione utile.' : '');
     voce('Classificazione', c.scheda.tipo === s.tipo ? 1 : 0, 25, c.scheda.tipo === s.tipo ? '' : 'La scheda andava classificata «Non emergenza».');
     const sprechi = c.mezzi.length + c.enti.length + (c.trasferita ? 1 : 0);
     voce('Risorse', sprechi ? 0 : 1, 25, sprechi ? 'Mezzi o centrali impegnati per una chiamata senza emergenza.' : '');
   } else if (caso.genere === 'ente') {
-    voce('Ascolto e domande', quota(s.chiave, c) - penale - udita, 45, lettera);
+    voce('Ascolto e domande', quota(s.chiave, c) - penale, 45);
     const giusto = c.trasferita === s.ente || (s.ente !== undefined && c.enti.includes(s.ente));
     voce('Centrale competente', giusto ? 1 : 0, 35, giusto ? '' : s.ente === 'VVF' ? 'Andavano allertati i vigili del fuoco.' : 'Andavano allertate le forze dell\'ordine.');
     voce('Posizione', c.scheda.indirizzo !== null ? 1 : 0, 10, c.scheda.indirizzo !== null ? '' : 'La posizione non è stata inserita nella scheda.');
@@ -68,7 +67,7 @@ export function valuta(caso: Caso, c: Chiamata, flotta: Mezzo[]): Esito {
     voce('Tempi', c.tArrivo ? 1 - (min - bene) / (tardi - bene) : 0, 20, !c.tArrivo ? 'Nessun soccorso è arrivato.' : min > bene ? `Obiettivo: ${bene} minuti.` : '');
     const guidate = Object.values(c.manovre ?? {}), man = guidate.length ? guidate.reduce((a, m) => a + qualita(m), 0) / guidate.length : 1;
     voce('Istruzioni al telefono', quota(s.ipa ?? [], c) * (0.7 + 0.3 * man) - penale, 20, quota(s.ipa ?? [], c) < 1 ? 'Istruzioni incomplete.' : man < 0.65 ? 'Istruzioni giuste, ma guidate male: ritmo o pressione non bastavano.' : '');
-    voce('Domande', quota(s.chiave, c) - udita, 10, (quota(s.chiave, c) < 1 ? 'Alcune domande importanti non sono state fatte.' : '') + lettera);
+    voce('Domande', quota(s.chiave, c), 10, quota(s.chiave, c) < 1 ? 'Alcune domande importanti non sono state fatte.' : '');
     const campi = [c.scheda.tipo === s.tipo, c.scheda.coscienza === s.coscienza, c.scheda.respiro === s.respiro];
     voce('Scheda', campi.filter(Boolean).length / 3, 5, campi.every(Boolean) ? '' : 'Tipo, coscienza o respiro non corretti.');
 

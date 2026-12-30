@@ -33,13 +33,11 @@ const ok = (v: unknown, m: string) => { n++; if (!v) { errori++; console.error('
   for (const x of NOTTI) for (const c of prepara(x, casi, componi(x, casi, 5))) ok(!/\{ora\}/.test(JSON.stringify(c.battute)), `${c.id}: ora non detta`);
 }
 const apri = (id: string) => { const t = new Turno([casi.find((c) => c.id === id)!], citta); t.s.ora = 60; t.squilla(id); t.rispondi(id); t.salta(); return t; };
-{ // sarcasmo: sentito costa, non sentito sveglia e basta; mai più di quattro frasi
-  for (const sente of [true, false]) {
-    const t = apri('piccione'); t.bisogni.s.livelli.sonno = 0.5;
-    while (t.martaSente !== sente) t.s.ora += 170;
-    const b = t.scelte().find((x) => x.sarcasmo)!; ok(b, 'manca la battuta'); t.scegli(b.id); t.salta();
-    ok((t.attiva!.sentite ?? 0) === (sente ? 1 : 0) && t.s.stat!.sarcasmi === 1, `sente ${sente}`); ok(t.bisogni.livello('sonno') < 0.5, 'la battuta non sveglia');
-  }
+{ // battute: tolgono sonno, non tolgono punti; al massimo una per volta, mai più di quattro frasi
+  const t = apri('gatto'); t.bisogni.s.livelli.sonno = 0.5; t.scegli('ferito'); t.salta();
+  const b = t.scelte().find((x) => x.sarcasmo)!; ok(b, 'manca la battuta'); t.scegli(b.id); t.salta();
+  ok(t.s.stat!.sarcasmi === 1 && t.bisogni.livello('sonno') < 0.5 && !t.attiva!.errori.length, 'la battuta non sveglia, o costa');
+  for (const c of casi) ok(c.battute.filter((x) => x.sarcasmo).length <= 1, `${c.id}: troppe battute`);
   for (const c of casi) { const t = apri(c.id); for (let i = 0; i < 12; i++) { const s = t.scelte(); ok(s.length <= 4, `${c.id}: ${s.length} frasi`); if (!s.length) break; t.scegli(s[i % s.length].id); t.salta(); } }
 }
 { // chi viene liquidato riattacca, ma si può richiamare
@@ -57,7 +55,7 @@ const apri = (id: string) => { const t = new Turno([casi.find((c) => c.id === id
   const m = t.mezzo('BRAVO 9'), prima = t.mancano(m)!; ok(t.chiedi('BRAVO 9', 'svelti').length > 5 && t.mancano(m)! < prima, 'muovetevi non accorcia');
   while (m.stato !== 'viaggio') t.avanza(0.5);
   t.avanza(5); const q = t.mancano(m)!; t.s.radio!.attesa = { mezzo: 'BRAVO 9', id: 'livello', da: t.s.ora }; t.rispondiRadio(1); ok(t.mancano(m)! > q, 'aspettare al passaggio a livello non costa'); ok(!t.s.radio!.attesa, 'la radio resta aperta');
-  m.stato = 'rientro'; t.s.radio!.attesa = { mezzo: 'BRAVO 9', id: 'kebab', da: t.s.ora }; t.rispondiRadio(0); ok(/pausa/.test(t.puoPartire(m, t.ch('caduta'))), 'durante il kebab il mezzo è disponibile'); t.s.ora += 700; ok(!t.puoPartire(m, t.ch('caduta')) || /già/.test(t.puoPartire(m, t.ch('caduta'))), 'il kebab non finisce mai');
+  m.stato = 'rientro'; t.s.radio!.attesa = { mezzo: 'BRAVO 9', id: 'pausa', da: t.s.ora }; t.rispondiRadio(0); ok(/pausa/.test(t.puoPartire(m, t.ch('caduta'))), 'durante la pausa il mezzo è disponibile'); t.s.ora += 700; ok(!t.puoPartire(m, t.ch('caduta')) || /già/.test(t.puoPartire(m, t.ch('caduta'))), 'la pausa non finisce mai');
 }
 console.log(errori ? `${errori} errori su ${n}` : `Aggiunte: ${n} controlli a posto`);
 process.exit(errori ? 1 : 0);

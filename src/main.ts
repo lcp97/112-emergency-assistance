@@ -1,3 +1,4 @@
+import { CHIAMATE } from './gioco/radio.ts';
 import './ui/stile.css';
 import datiCasi from '../data/casi.json';
 import datiNotte from '../data/casi_notte.json';
@@ -30,6 +31,7 @@ const riprendi = (): Stato | null => {
   return x?.versione === VERSIONE && x.chiamate?.every((c) => casi.some((k) => k.id === c.id)) && x.mezzi?.length === citta.mezzi.length && !x.finito && x.ora > 0 ? x : null;
 };
 const valido = riprendi();
+if (valido?.radio?.attesa && !CHIAMATE.some((k) => k.id === valido.radio!.attesa!.id)) valido.radio.attesa = null;
 /** Rimette in piedi il turno salvato: stessa notte, stesse chiamate, stessi orari. */
 const daSalvato = (x: Stato | null) => {
   if (!x) return new Turno(prepara(NOTTI[0], casi, componi(NOTTI[0], casi, 1)), citta);

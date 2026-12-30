@@ -103,17 +103,11 @@ export class Turno {
   batti() { if (this.manovra) tocca(this.manovra); }
   tieni(giu: boolean) { if (this.manovra) premi(this.manovra, giu); }
 
-  /** La capoturno gira per la sala: a tratti sente quello che dici, a tratti no. */
-  get martaSente(): boolean { return (Math.floor(this.s.ora / 170) * 7919 + this.s.seme! * 31 + (this.s.chiamate[0]?.id.length ?? 0)) % 11 < 5; }
-  private sfogo(c?: Chiamata) {
-    const k = this.s.stat!, M = voci.marta;
-    k.sarcasmi = (k.sarcasmi ?? 0) + 1;
+  /** Una battuta sveglia chi la dice, e basta. Una volta sì e una no qualcuno in sala se ne accorge. */
+  private sfogo() {
+    const k = this.s.stat!, n = k.sarcasmi = (k.sarcasmi ?? 0) + 1;
     this.bisogni.sfoga();
-    if (this.martaSente) {
-      k.richiami = (k.richiami ?? 0) + 1;
-      if (c) c.sentite = (c.sentite ?? 0) + 1;
-      this.ascolta({ t: 'sala', testo: M.sente[Math.min(k.richiami, M.sente.length) - 1], tono: 'giallo', umore: 'scuote' });
-    } else this.ascolta({ t: 'sala', testo: M.sfuggita[k.sarcasmi % M.sfuggita.length], tono: 'verde', umore: 'ride' });
+    if (n % 2) this.ascolta({ t: 'sala', testo: voci.battuta[(n >> 1) % voci.battuta.length], tono: '', umore: 'ride' });
   }
 
   private disponibili(c: Chiamata) {
@@ -299,7 +293,7 @@ export class Turno {
     this.dici(c, 'op', b.op);
     this.dici(c, 'ch', b.r);
     if (b.manovra) { (c.manovre ??= {})[b.manovra] ??= nuovaManovra(b.manovra); c.manovra = b.manovra; }
-    if (b.sarcasmo) this.sfogo(c);
+    if (b.sarcasmo) this.sfogo();
     if (b.chiude) c.flag.riattacca = this.s.ora;
   }
 

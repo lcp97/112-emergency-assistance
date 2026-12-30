@@ -15,7 +15,7 @@ export function misure(t: Turno): Record<string, number> {
   m.attesa = ris.length ? Math.round(ris.reduce((a, c) => a + c.esito!.risposta!, 0) / ris.length) : 9999;
   m.conBisogni = t.bisogni.attivi ? 1 : 0;
   for (const x of ['caffe', 'bagno', 'sonno', 'vescica']) m[x] = b[x] ?? 0;
-  m.sarcasmi = k.sarcasmi ?? 0; m.richiami = k.richiami ?? 0; m.radio = k.radio ?? 0;
+  m.sarcasmi = k.sarcasmi ?? 0; m.radio = k.radio ?? 0;
   m.occasioni = cs.filter((c) => c.tRisposta && t.caso(c.id).battute.some((x) => x.sarcasmo)).length;
   m.mezzi = cs.reduce((a, c) => a + c.mezzi.length, 0);
   m.sprechi = cs.filter((c) => t.caso(c.id).genere === 'impropria' && c.mezzi.length).length;

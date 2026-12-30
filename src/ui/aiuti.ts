@@ -11,7 +11,7 @@ export const AIUTI: Record<string, { titolo: string; righe: string[] }> = {
   mappa: { titolo: 'Mappa e mezzi', righe: ['Controlla posizione e codice, vicino a Invia.', 'Tocca uno o più mezzi, nell\'elenco o sulla mappa.', 'Premi Invia: sul pulsante c\'è scritto a quale evento vanno.', 'L\'automedica porta il medico ma non trasporta: manda anche un\'ambulanza.', 'Accanto a ogni mezzo c\'è la radio: puoi parlare con l\'equipaggio. A volte chiamano loro.', 'Un mezzo in viaggio si può richiamare, o spostare su un altro evento.', 'Se alla radio dicono «qui non c\'è nessuno», correggi la posizione.'] },
   protocolli: { titolo: 'I protocolli', righe: ['Sono i promemoria per le domande e le istruzioni al telefono.', 'Si aprono da soli sul tipo di evento scelto nella scheda.', 'Sotto trovi i messaggi radio degli ultimi minuti.'] },
   pc: { titolo: 'Il tuo portatile', righe: ['Punta il faro sulle barche e tienile illuminate finché cambiano rotta.', 'Quando squilla, il gioco va in pausa da solo.'] },
-  telefono: { titolo: 'Al telefono', righe: ['Attesa mette la linea in pausa, Passa affida la telefonata a un\'altra centrale, Chiudi la termina.', 'Se nessuno parla, ascolta: non è per forza uno scherzo.', 'La frase con il bordo tratteggiato è una battutaccia: ti tiene sveglio, ma se Marta sente ti richiama. Guarda se ti sta ascoltando.', 'Nel massaggio cardiaco tocca a tempo: cento, centoventi colpi al minuto. Se smetti, chi massaggia rallenta.'] },
+  telefono: { titolo: 'Al telefono', righe: ['Attesa mette la linea in pausa, Passa affida la telefonata a un\'altra centrale, Chiudi la termina.', 'Se nessuno parla, ascolta: non è per forza uno scherzo.', 'La frase con il bordo tratteggiato è una battuta: ti toglie un po\' di sonno. Non toglie punti.', 'Nel massaggio cardiaco tocca a tempo: cento, centoventi colpi al minuto. Se smetti, chi massaggia rallenta.'] },
 };
 
 /** Suggerimenti che compaiono una volta sola, la prima volta che la cosa succede nella notte. */
@@ -21,7 +21,7 @@ export const PRIMA_VOLTA: Record<string, string> = {
   trasporto: 'Manca un\'ambulanza per il trasporto. Inviala allo stesso evento.',
   mezzi: 'Un evento è senza mezzi. Finché è aperto puoi inviarli o richiamare.',
   altroevento: 'Quel mezzo sta andando a un altro evento. Puoi spostarlo: ti chiederò conferma.',
-  sarcasmo: 'La frase tratteggiata è una battutaccia. Ti sveglia, ma controlla se Marta sente.',
+  sarcasmo: 'La frase tratteggiata è una battuta: ti toglie un po\' di sonno, e non toglie punti.',
   ritmo: 'Tocca il cuore a tempo. Se il ritmo è giusto diventa verde.',
   radio: 'Un equipaggio ti chiama. Tocca per rispondere: quello che dici cambia i tempi.',
   passa: 'Se serve un\'altra centrale, usa Passa.',

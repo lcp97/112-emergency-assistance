@@ -189,7 +189,7 @@ export class Interfaccia {
   private chiacchiera() {
     const t = this.turno;
     if (t.guidata || t.s.ora < this.prossimaVoce || this.posto !== 'sala' || this.pause.pausa || t.bisogni.dorme > 0 || t.attiva || t.con('squilla', 'attesa').length) return;
-    this.prossimaVoce = t.s.ora + 2100 + Math.random() * 1500;
+    this.prossimaVoce = t.s.ora + 3000 + Math.random() * 2400;
     const v = voci.chiacchiere.filter((x) => !this.dettiSala.has(x.testo) && (!x.dopo || t.s.ora >= secondi(x.dopo)));
     if (!v.length) return;
     const x = v[Math.floor(Math.random() * v.length)];
@@ -247,7 +247,7 @@ export class Interfaccia {
       if (c.esito && c.stato === 'chiusa') {
         this.avvisa(`${t.nome(c)}, ${t.caso(c.id).titolo}: concluso.`, c.esito.livello === 'bene' ? 'verde' : c.esito.livello === 'parziale' ? 'giallo' : 'rosso');
         const k = t.caso(c.id).commenti;
-        if (k && c.tRisposta && !t.guidata) { this.avvisa(k[t.s.seme! % k.length], 'sala', 9, 2.4); this.scena.colleghi.reagisce('sinistra', 'ride', 2.6); }
+        if (k && c.tRisposta && !t.guidata && Math.random() < 0.6) { this.avvisa(k[t.s.seme! % k.length], 'sala', 9, 2.4); this.scena.colleghi.reagisce('sinistra', 'ride', 2.6); }
       }
       this.azioniGioco.salva();
     } else if (s.t === 'radio') { this.avvisa(s.testo, s.tono); this.audio.suona('radio'); for (const c of t.daDecidere()) { const a = t.aspetta(c); if (a) this.primaVolta(a); } }
@@ -593,7 +593,7 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     if (this.radioCon && !this.radioDetto && a?.mezzo !== this.radioCon && t.mezzo(this.radioCon).stato === 'libero') this.radioCon = '';
     this.el.equipaggio.hidden = !this.radioCon || via;
     if (!this.radioCon || via) return;
-    const m = t.mezzo(this.radioCon), k = a?.mezzo === m.id && !this.radioDetto ? chiamata(a.id) : null, b = (az: string, v: string | number, n: string, i: number, cattiva = false) => `<button class="scelta ${cattiva ? 'cattiva' : ''}" data-a="${az}" data-v="${v}"><i>${i + 1}</i><span>${e(n)}${cattiva ? `<em class="${t.martaSente ? 'sente' : ''}">${t.martaSente ? 'Marta ti sente' : 'Marta è distratta'}</em>` : ''}</span></button>`;
+    const m = t.mezzo(this.radioCon), k = a?.mezzo === m.id && !this.radioDetto ? chiamata(a.id) : null, b = (az: string, v: string | number, n: string, i: number, cattiva = false) => `<button class="scelta ${cattiva ? 'cattiva' : ''}" data-a="${az}" data-v="${v}"><i>${i + 1}</i><span>${e(n)}${cattiva ? `<em>${t.bisogni.attivi ? 'Battuta: ti tiene sveglio' : 'Battuta'}</em>` : ''}</span></button>`;
     this.metti('equipaggio', `<header>${ICO.radio}<div><strong>${m.id}</strong><span>${this.statoMezzo(m)}</span></div><button class="icona" data-a="radio-chiudi" aria-label="Chiudi la radio">${ICO.chiudi}</button></header>
       <p class="detto">${e(k ? k.testo : this.radioDetto || 'In ascolto, centrale.')}</p><div class="scelte">${k ? k.risposte.map((r, i) => b('radio-di', i, r.op, i, r.sarcasmo)).join('') : domande(m, t.s.radio!).map((q, i) => b('radio-chiedi', q, TU[q].op, i)).join('')}</div>`);
   }
@@ -650,7 +650,7 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     if (m && lunga(m)) this.primaVolta('ritmo');
     if (sc.some((b) => b.sarcasmo)) this.primaVolta('sarcasmo');
     const sotto = man && !lunga(m!) ? '' : t.s.parla > 0 ? '<button class="ascolta" data-a="salta">Tocca per proseguire</button>'
-      : sc.length ? `<div class="scelte">${sc.map((b, i) => `<button class="scelta ${b.sarcasmo ? 'cattiva' : ''}" data-a="scelta" data-v="${b.id}"><i>${i + 1}</i><span>${e(b.op)}${b.sarcasmo ? `<em class="${t.martaSente ? 'sente' : ''}">${t.martaSente ? 'Marta ti sente' : 'Marta è distratta'}</em>` : ''}</span></button>`).join('')}</div>`
+      : sc.length ? `<div class="scelte">${sc.map((b, i) => `<button class="scelta ${b.sarcasmo ? 'cattiva' : ''}" data-a="scelta" data-v="${b.id}"><i>${i + 1}</i><span>${e(b.op)}${b.sarcasmo ? `<em>${t.bisogni.attivi ? 'Battuta: ti tiene sveglio' : 'Battuta'}</em>` : ''}</span></button>`).join('')}</div>`
         : `<p class="vuoto">${'arrivati' in c.flag ? 'I soccorritori sono sul posto. Puoi chiudere.' : c.mezzi.length ? 'Resta in linea fino all\'arrivo dei mezzi.' : k.genere === 'soccorso' ? 'Compila la scheda e invia i mezzi.' : 'Classifica la chiamata nella scheda, poi chiudi o passa la linea.'}</p>`;
     return testa + corpo + (completa && sc.length && t.s.parla <= 0 ? `<button class="tasto apritel" data-a="tel">Rispondi: ${sc.length} ${sc.length === 1 ? 'frase' : 'frasi'}</button>` : '') + man + sotto;
   }
@@ -785,7 +785,7 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     const q = this.opz.quanto in INTENSITA ? this.opz.quanto : 'normale';
     this.metti('menu', `<div class="notti"><header><button class="icona" data-a="notti-no" aria-label="Torna al menu">${ICO.indietro}</button><h2>Che notte ti tocca?</h2></header>
       <div class="intensita" role="group" aria-label="Quanto si lavora">${(Object.keys(INTENSITA) as Intensita[]).map((k) => `<button class="tasto ${k === q ? 'si' : ''}" data-a="quanto" data-v="${k}" aria-pressed="${k === q}">${INTENSITA[k].nome}</button>`).join('')}<p>${INTENSITA[q].sotto}.</p></div>
-      <button class="tasto primo" data-a="notte" data-v="sorpresa">Decide il destino</button>
+      <button class="tasto primo" data-a="notte" data-v="sorpresa">Una a caso</button>
       <div class="elenco">${NOTTI.map((n) => `<button class="notte" data-a="notte" data-v="${n.id}"><b>${n.nome}</b><span>${n.sotto}</span></button>`).join('')}</div>${this.ripresa ? '<p class="nota">Una notte nuova cancella il turno lasciato a metà.</p>' : ''}</div>`);
   }
   private menu() {
@@ -832,7 +832,7 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
       : p >= 65 ? 'Una buona notte, con qualche sbavatura. Rileggi le schede in giallo: è lì che si impara.'
         : p >= 40 ? 'Notte difficile. Qualcosa è andato, qualcosa no. Il capoturno vuole riascoltare con te alcune telefonate.'
           : 'Troppe persone sono rimaste senza risposta. Si riparte dal riascolto, con calma, una telefonata alla volta.';
-    const g = pagella(t), k = t.s.stat!, fuori = [riassunto(t.bisogni), k.sarcasmi && `${k.sarcasmi} ${k.sarcasmi === 1 ? 'battutaccia' : 'battutacce'}`, k.richiami && `${k.richiami} ${k.richiami === 1 ? 'richiamo' : 'richiami'} di Marta`].filter(Boolean).join(', ');
+    const g = pagella(t), k = t.s.stat!, fuori = [riassunto(t.bisogni), k.sarcasmi && `${k.sarcasmi} ${k.sarcasmi === 1 ? 'battuta' : 'battute'}`].filter(Boolean).join(', ');
     this.metti('rapporto', `<div class="foglio"><section class="pagella"><p>${e(t.notte.nome)}. Il tuo titolo di stanotte:</p><h2>${e(g.primo.nome)}</h2><p>${e(g.primo.testo)}</p>
       ${g.altri.length ? `<ul>${g.altri.map((x) => `<li><b>${e(x.nome)}</b> ${e(x.testo)}</li>`).join('')}</ul>` : ''}<p class="marta">${e(g.marta)}</p><button class="tasto" data-a="condividi">${this.condiviso || 'Manda la pagella agli amici'}</button></section>
       <header><h2>Rapporto di fine turno</h2><button class="tasto primo" data-a="nuovo">Nuovo turno</button></header>

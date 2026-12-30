@@ -9,7 +9,7 @@ export interface Notte {
 /** Quanto si lavora: moltiplica le chiamate e decide quante arrivano insieme. */
 export type Intensita = 'tranquilla' | 'normale' | 'pesante';
 export const INTENSITA: Record<Intensita, { nome: string; sotto: string; per: number }> = {
-  tranquilla: { nome: 'Tranquilla', sotto: 'Poche chiamate, una alla volta', per: 0.6 }, normale: { nome: 'Normale', sotto: 'Ogni tanto due insieme', per: 1 }, pesante: { nome: 'Pesante', sotto: 'Linee piene, caffè doppio', per: 1.4 },
+  tranquilla: { nome: 'Tranquilla', sotto: 'Poche chiamate, una alla volta', per: 0.6 }, normale: { nome: 'Normale', sotto: 'Ogni tanto due insieme', per: 1 }, pesante: { nome: 'Pesante', sotto: 'Linee piene, poche pause', per: 1.4 },
 };
 export type Meteo = 'pioggia' | 'nebbia' | 'neve' | 'botti' | 'luna';
 export const NOTTI = dati as unknown as Notte[];

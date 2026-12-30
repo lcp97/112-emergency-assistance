@@ -18,7 +18,7 @@
       "testi": {
         "avviso": "Ti scappa. Il bagno è in fondo alla sala.",
         "allarme": "Adesso scappa davvero: corri in bagno.",
-        "pieno": ["Troppo tardi: te la sei fatta addosso. Il servizio non ne risente, la sedia sì.", "È successo di nuovo. I colleghi stanno facendo una colletta per la sedia.", "Terza volta. Hanno messo un cartello con il tuo nome."],
+        "pieno": ["Troppo tardi: te la sei fatta addosso. Il servizio non ne risente, la sedia sì.", "È successo di nuovo. I colleghi hanno smesso di fare finta di niente.", "Terza volta. Marta ha messo un sacco nero sulla sedia."],
         "colleghi": ["Una collega: «Ma sei serio? Il bagno è a dieci metri.»", "Il collega davanti apre la finestra. Senza dire niente.", "La caposala: «Lo scrivo nel rapporto o lo scrivi tu?»"]
       }
     }

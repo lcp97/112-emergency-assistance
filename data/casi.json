@@ -61,9 +61,9 @@
     ]
    },
    {
-    "id": "elicottero",
-    "op": "Per il collirio le mando l'elicottero. Atterra sul balcone?",
-    "r": "Ho i gerani! ...Ah. Scherzava. Ha una voce così seria.",
+    "id": "meteo",
+    "op": "Vuole anche le previsioni del tempo?",
+    "r": "Ah, le fate? ...No. Ho capito. Scusi.",
     "sarcasmo": true
    }
   ],
@@ -81,12 +81,12 @@
   },
   "impara": "Il disciplinare del 112 prevede che, senza emergenza, l'operatore indichi il numero giusto, classifichi il contatto e chiuda.",
   "commenti": [
-   "Gianni: «Farmacia di turno. Vent'anni fa era il numero del meccanico.»"
+   "Gianni: «La prima della notte è sempre la farmacia.»"
   ]
  },
  {
   "id": "caduta",
-  "radio": "Femore. La signora ci ha offerto i biscotti, da terra. Ne abbiamo presi due.",
+  "radio": "Femore. Signora lucida, continua a scusarsi per il disturbo.",
   "titolo": "Caduta in casa",
   "ora": "22:31",
   "genere": "soccorso",
@@ -179,12 +179,6 @@
     ],
     "p": -1,
     "nota": "Con una sospetta frattura d'anca non si fa alzare nessuno: il movimento aumenta dolore e danno."
-   },
-   {
-    "id": "tappeto",
-    "op": "Al tappeto cosa diciamo, che ha vinto lui?",
-    "r": "Ha vinto lui, sì. Ma ai punti.",
-    "sarcasmo": true
    }
   ],
   "eventi": [
@@ -662,7 +656,7 @@
    {
     "id": "pattuglia",
     "op": "Quaranta minuti. Ve la porta una pattuglia, va bene?",
-    "r": "(Risate. Poi meno risate.) ...Pattuglia in che senso?",
+    "r": "(Le risate si fermano.) ...No, grazie.",
     "sarcasmo": true
    }
   ],
@@ -685,7 +679,7 @@
  },
  {
   "id": "soffoca",
-  "radio": "Respira, parla, e dice che il risotto era buono. Lo portiamo a controllare.",
+  "radio": "Respira, parla, è già in piedi. Lo portiamo a controllare.",
   "titolo": "Cena del personale",
   "ora": "00:37",
   "genere": "soccorso",
@@ -917,15 +911,6 @@
     "r": "Ma siamo al bar!",
     "p": -1,
     "nota": "Nessuno è in pericolo: un mezzo mandato qui manca a chi ne ha bisogno. Si verifica, si indica chi può rispondere, si chiude."
-   },
-   {
-    "id": "remata",
-    "op": "Risolvetela da gentiluomini: a remate.",
-    "r": "I remi non li abbiamo, siamo velisti. È una questione di classe.",
-    "se": [
-     "verificato"
-    ],
-    "sarcasmo": true
    }
   ],
   "soluzione": {
@@ -1562,7 +1547,7 @@
  },
  {
   "id": "alcol",
-  "radio": "Freddo come un sorbetto, ma risponde. Ha chiesto se può avere i cinque euro.",
+  "radio": "Trentaquattro di temperatura, ma risponde alla voce. Andiamo.",
   "titolo": "Ha bevuto troppo",
   "ora": "03:23",
   "genere": "soccorso",
@@ -1666,15 +1651,6 @@
     ],
     "p": -1,
     "nota": "Caffè e camminate non smaltiscono l'alcol, e fanno cadere."
-   },
-   {
-    "id": "scommessa",
-    "op": "E la scommessa chi l'ha vinta, il pronto soccorso?",
-    "r": "...Tommi. Cinque euro. Li ha già spesi.",
-    "se": [
-     "sostanze"
-    ],
-    "sarcasmo": true
    }
   ],
   "arrivo": "Arrivano! Tommi li ha fatti entrare. Lui... ok, lo caricano. Grazie che non hai urlato.",
@@ -1972,7 +1948,7 @@
  },
  {
   "id": "parto",
-  "radio": "Mamma e bimba a posto. Il papà è svenuto adesso, con calma, a cose fatte.",
+  "radio": "Mamma e bimba a posto. Il papà si è seduto adesso, per la prima volta.",
   "titolo": "Non aspetta",
   "ora": "05:17",
   "genere": "soccorso",
@@ -2093,15 +2069,6 @@
     ],
     "p": -1,
     "nota": "Un parto in corso non si può e non si deve fermare."
-   },
-   {
-    "id": "papa",
-    "op": "Giorgio, se sviene cada dal lato opposto.",
-    "r": "Sono già seduto. Per terra. Da prima.",
-    "se": [
-     "imminente"
-    ],
-    "sarcasmo": true
    }
   ],
   "arrivo": "Sono qui, sono sulle scale! Venite, venite, è una femmina! Come si chiama lei, al telefono? ...No, così, per sapere.",

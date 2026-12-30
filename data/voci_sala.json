@@ -1,23 +1,45 @@
 {
- "marta": {
-  "sente": ["Marta: «Ti ho sentito. Le telefonate sono registrate, lo sai?»", "Marta: «Due. La prossima la scrivo.»", "Marta: «Tre. Hai una lettera di richiamo. Te la leggo o la vuoi in ambulanza?»", "Marta: «Ormai tengo il conto sul calendario. Finisce il mese?»", "Marta: «Il direttore vuole il file audio. Dice per la formazione. Rideva.»"],
-  "sfuggita": ["Gianni ha sentito tutto. Alza il pollice.", "Debora si toglie la cuffia per ridere.", "Matteo se la sta segnando.", "Marta non ha sentito. Ti senti molto più sveglio."]
- },
+ "battuta": [
+  "Gianni ha sentito. Non dice niente, ma annuisce.",
+  "Debora si gira verso il muro per ridere.",
+  "Marta alza gli occhi dallo schermo. Poi li riabbassa.",
+  "Matteo ti guarda come se avessi detto quello che pensava lui."
+ ],
  "chiacchiere": [
-  { "testo": "Biglietto sul frigo: «Lo yogurt era MIO. So chi sei. So anche il tuo gruppo sanguigno.»" },
-  { "testo": "Gianni: «Chi ha finito le cialde?» Nessuno risponde. In una sala di gente pagata per rispondere.", "dopo": "00:30" },
-  { "testo": "Matteo: «Ma voi come fate a non portarvi il lavoro a casa?» Gianni: «Quale casa?»" },
-  { "testo": "Debora: «Il mio ex mi ha detto che non so ascoltare.» Gianni: «Come?»" },
-  { "testo": "Gianni sta spiegando a Matteo come si dorme seduti. È un corso accreditato." , "dopo": "02:00" },
-  { "testo": "Marta: «Chi ha scritto \"stronzo\" nel campo note?» Silenzio. «È giusto, ma non si scrive.»" },
-  { "testo": "Debora ha fatto una lista: «Cose su cui la gente cade nuda». È arrivata alla lettera M." , "dopo": "23:30" },
-  { "testo": "Gianni: «Ventisei anni di servizio. Sai quante volte mi hanno detto grazie? Una. Era un sequestro.»" },
-  { "testo": "Matteo: «Ho sognato che squillava.» Gianni: «Quello era il turno.»", "dopo": "03:00" },
-  { "testo": "Il distributore ha dato due merendine al prezzo di una. Debora: «È il punto più alto del mese.»" },
-  { "testo": "Marta: «Il questionario sullo stress va consegnato entro stanotte.» Gianni lo ha usato per la tazza." },
-  { "testo": "Gianni russa. Matteo gli ha contato gli atti respiratori: dodici al minuto, regolari. Bravo Matteo.", "dopo": "03:30" },
-  { "testo": "Debora: «Se muoio in turno, non ditelo ai miei.» Gianni: «Se muori in turno, prima finisci la scheda.»" },
-  { "testo": "Sul gruppo della sala: «Chi scambia il 6 gennaio?» Visualizzato da quarantadue. Morti tutti.", "dopo": "01:00" },
-  { "testo": "Marta: «Manca poco.» Gianni: «Lo dice anche il prete.»", "dopo": "05:00" }
+  {
+   "testo": "Biglietto sul frigo: «Lo yogurt era mio. Di nuovo.»"
+  },
+  {
+   "testo": "Gianni: «Chi ha finito le cialde?» Non risponde nessuno.",
+   "dopo": "00:30"
+  },
+  {
+   "testo": "Matteo: «Come fate a non portarvi il lavoro a casa?» Gianni: «Quando lo scopri, dimmelo.»"
+  },
+  {
+   "testo": "Marta: «Chi ha scritto \"stronzo\" nel campo note?» Silenzio. «Correggete.»"
+  },
+  {
+   "testo": "Gianni: «In ventisei anni mi hanno detto grazie undici volte. Le ho contate.»"
+  },
+  {
+   "testo": "Matteo: «Ho sognato che squillava.» Gianni: «Passa. Verso i quindici anni di servizio.»",
+   "dopo": "03:00"
+  },
+  {
+   "testo": "Marta: «Il questionario sullo stress va consegnato entro stanotte.» Gianni ci ha appoggiato la tazza."
+  },
+  {
+   "testo": "Debora scrive sul gruppo: «Chi mi scambia il 6 gennaio?» Lo leggono in quarantadue. Non risponde nessuno.",
+   "dopo": "01:00"
+  },
+  {
+   "testo": "Gianni dorme seduto, con la cuffia in testa. Se squilla, risponde prima di svegliarsi.",
+   "dopo": "03:30"
+  },
+  {
+   "testo": "Marta: «Manca poco.» Lo dice dalle due.",
+   "dopo": "04:40"
+  }
  ]
 }
