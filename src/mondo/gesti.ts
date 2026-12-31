@@ -93,9 +93,9 @@ export class Gesti {
       return b.posa(V(cam.position.x + g.x, cam.position.y - 0.80, cam.position.z + g.z + a), v(0, -1, -0.18), v(-s, 0, 0.15), MOLLE);
     }
     if (m === 'orecchio') { const p = presa('cornetta', this.allOrecchio()); p.p.y += respiro; return p; }
-    if (m === 'sonno') { // le stesse mani posate sul banco, più vicine e girate verso il viso
-      const p = presa(l === 'l' ? 'riposo' : 'riposo_r'), q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), s * 1.42);
-      p.p.set(-0.895 + s * 0.225, p.p.y, 1.985); p.q.premultiply(q); return p;
+    if (m === 'sonno') { // le stesse mani posate sul banco, ai lati della tastiera, con la testa in mezzo
+      const p = presa(l === 'l' ? 'riposo' : 'riposo_r'), q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), s * 0.12);
+      p.p.set(-0.880 + s * 0.290, p.p.y, 2.0); p.q.premultiply(q); return p;
     }
     if (m === 'scrive') {
       const c = this.colpi[l], p = presa(l === 'l' ? 'casa_l' : 'casa_r'), k = Math.min(1, c.k), su = Math.sin(Math.PI * k), giu = Math.max(0, 1 - Math.abs(k - 0.5) / 0.14);
@@ -229,7 +229,7 @@ export class Gesti {
   beve(dopo?: () => void): boolean {
     if (!this.pronti || this.rovesciata || this.sorso <= 0.02 || this.mani.r.occupata) return false;
     const bocca = (g: number, x = 0, y = 0, z = 0) => {
-      const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), this.imbardata() + 0.50);
+      const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), this.imbardata() + 0.95); // il manico tutto a destra: il gomito si apre e il polso resta dritto
       q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(Math.cos(this.imbardata()), 0, -Math.sin(this.imbardata())), g));
       return this.suTazza(sposta(this.centroTazza(), q, this.viso(-0.002 + x, -0.088 + y, -0.158 + z)));
     };
@@ -262,7 +262,7 @@ export class Gesti {
   /** Di quanto è ribaltata, attorno al bordo dietro del fondo: 0 dritta, 1 sdraiata. */
   private caduta(k: number, dondola = 0) {
     const c = this.casa('tazza_Tazza'), e = k * k, a = V(c.x, c.y, c.z - 0.041);
-    return sposta(a, new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -e * 1.50 + dondola), a.clone().add(V(0, e * 0.0035, 0)));
+    return sposta(a, new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), e * 0.32).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -e * 1.50 + dondola)), a.clone().add(V(0, e * 0.0035, 0)));
   }
   /** Dove sta la tazza quando nessuno la tiene: dritta, in caduta o sdraiata. */
   private disponiTazza() {
@@ -381,7 +381,7 @@ export class Gesti {
   alViso(n: string, l: Lato, effetto: () => void) {
     if (!this.pronti || this.mani[l].occupata || (l === 'l' && this.cornetta)) { effetto(); return; }
     const c = V(-0.590, 0.756, 1.565), su = V(0.02, 0.05, 0.02), via = V(0.015, 0.045, 0.01); // c: il bocchino
-    const bocca = (d = 0) => presa('fischietto', sposta(c, orienta(V(0.92, 0, -0.39), V(0, 1, 0), this.verso(0.10, -0.12, -1), this.verso(0, 1, -0.12)), this.viso(0.002, -0.082 + d, -0.075)));
+    const bocca = (d = 0) => presa('fischietto', sposta(c, orienta(V(0.92, 0, -0.39), V(0, 1, 0), this.verso(-0.34, -0.12, -0.94), this.verso(0.85, 0.5, -0.12)), this.viso(0.002, -0.082 + d, -0.075)));
     this.scena.regia.occhiata(this.scena.scatola(n).getCenter(V()), 0.6, 0.4);
     this.mani.fai(l, [
       { a: () => this.verso_('fischietto', su), sec: 0.55, arco: 0.03, fino: 0.84, dita: [0, 0.7] },
@@ -389,7 +389,7 @@ export class Gesti {
       { a: () => presa('fischietto', new THREE.Matrix4().makeTranslation(via.x, via.y, via.z)), sec: 0.28, fino: 0.5 },
       { a: () => bocca(), sec: 0.72, dopo: effetto },
       { a: () => bocca(-0.001), sec: 0.55 },
-      { a: () => presa('fischietto', new THREE.Matrix4().makeTranslation(via.x, via.y, via.z)), sec: 0.72, arco: 0.02, fino: 0.86 },
+      { a: () => presa('fischietto', new THREE.Matrix4().makeTranslation(via.x, via.y, via.z)), sec: 0.72, arco: 0.04, fino: 0.86 },
       { a: () => presa('fischietto'), sec: 0.24, dopo: () => this.lascia(n) },
       { a: () => this.verso_('fischietto', su), sec: 0.3, fino: 0.6, dita: [0, 0.6] },
     ]);
@@ -399,21 +399,25 @@ export class Gesti {
     const n = 'cuffie_Cuffie', o = this.scena.nodo(n);
     if (!this.pronti || !o || (this.mani.l.occupata && !this.cornetta)) { this.scena.cuffieVisibili(!si); return; }
     const cima = V(-2.100, 1.068, 1.580), su = V(0.02, 0.06, 0.03);
-    const testa = (y: number, z: number) => sposta(cima, orienta(V(0.89, 0, -0.45), V(0, 1, 0), this.verso(0.8, 0, 0.6), this.verso(0.1, 1, 0.3)), this.viso(0, y, z));
+    // la mano arriva di lato, alla tempia: il braccio resta fuori dalla vista e il polso è dritto
+    const testa = (x: number, y: number, z: number) => sposta(cima, orienta(V(0, 1, 0), V(0.89, 0, -0.45), this.verso(-1, 1, -1), this.verso(-1, 0, 0)), this.viso(x, y, z));
     const alzata = new THREE.Matrix4().makeTranslation(0.05, 0.10, 0.08);
-    this.scena.regia.occhiata(V(-2.05, 1.0, 1.55), si ? 1.1 : 0.9);
+    const guarda = () => this.scena.regia.occhiata(V(-2.05, 1.0, 1.55), 1.1);
+    if (si) guarda();
     if (si) this.mani.fai('l', [
       { a: () => this.verso_('cuffie', su), sec: 0.62, arco: 0.03, fino: 0.84, dita: [0, 0.7] },
       { a: () => presa('cuffie'), sec: 0.28, dita: [0.2, 1], dopo: () => this.prende(n, [n], 'l', 'cuffie') },
       { a: () => presa('cuffie', alzata), sec: 0.36, fino: 0.6 },
-      { a: () => presa('cuffie', testa(0.13, -0.16)), sec: 0.80, fino: 0.8 },
-      { a: () => presa('cuffie', testa(0.12, 0.06)), sec: 0.40, dopo: () => { this.lascia(n); this.scena.cuffieVisibili(false); this.audio.suona('clic'); } },
-      { a: () => this.verso_('cuffie', V(0.02, 0.05, 0.05), 1, testa(0.12, 0.02)), sec: 0.3, fino: 0.5 },
+      { a: () => presa('cuffie', testa(-0.10, 0.09, -0.16)), sec: 0.80, giro: V(-0.07, 0, 0), fino: 0.8 },
+      { a: () => presa('cuffie', testa(-0.13, 0.09, 0.02)), sec: 0.40, dopo: () => { this.lascia(n); this.scena.cuffieVisibili(false); this.audio.suona('clic'); } },
+      { a: () => { const p = mescola(this.verso_('cuffie', V(), 1, testa(0, 0, 0)), this.riposo('l'), 0.45); p.p.copy(this.viso(-0.26, 0.02, -0.12)); return p; }, sec: 0.45, fino: 0.6, dita: [0, 0.5] },
     ]);
     else this.mani.fai('l', [
-      { a: () => presa('cuffie', testa(0.12, 0.06)), sec: 0.55, dita: [0.3, 1], dopo: () => { this.scena.cuffieVisibili(true); this.prende(n, [n], 'l', 'cuffie'); const p = presa('cuffie'); this.preso.get(n)!.da = new THREE.Matrix4().compose(p.p, p.q, UNO).invert(); } },
-      { a: () => presa('cuffie', testa(0.13, -0.16)), sec: 0.42, fino: 0.75 },
-      { a: () => presa('cuffie', alzata), sec: 0.80, fino: 0.84 },
+      { a: () => presa('cuffie', testa(-0.13, 0.09, 0.02)), sec: 0.55, dita: [0.3, 1], dopo: () => { this.scena.cuffieVisibili(true); this.prende(n, [n], 'l', 'cuffie'); const p = presa('cuffie'); this.preso.get(n)!.da = new THREE.Matrix4().compose(p.p, p.q, UNO).invert(); } },
+      { a: () => presa('cuffie', testa(-0.12, 0.09, -0.16)), sec: 0.42, fino: 0.75, dopo: guarda },
+      // a metà strada la mano si gira dalla parte giusta: per l'altra il polso non ce la farebbe
+      { a: () => { const p = mescola(presa('cuffie', testa(-0.12, 0.09, -0.16)), presa('cuffie', alzata), 0.55); p.p.x -= 0.05; p.q.setFromAxisAngle(V(0, 0.916, 0.401), THREE.MathUtils.degToRad(139.7)); return p; }, sec: 0.70, fino: 0.62 },
+      { a: () => presa('cuffie', alzata), sec: 0.70, fino: 0.84 },
       { a: () => presa('cuffie'), sec: 0.36, dopo: () => { this.lascia(n); this.audio.suona('clic'); } },
       { a: () => this.verso_('cuffie', su), sec: 0.32, fino: 0.6, dita: [0, 0.6] },
     ]);
@@ -468,6 +472,7 @@ export class Gesti {
     this.tocca.r += ((Math.sin(this.t * 0.9) > 0.985 ? 1 : 0) - this.tocca.r) * (1 - Math.exp(-dt * 20));
     const occhi = V().copy(r.testa), guarda = r.vista === 'cammino' || o.pausa ? this.imbardata() : THREE.MathUtils.clamp(r.imb, -0.5, 0.5) * 0.3;
     this.mani.gruppo.visible = r.vista !== 'schermo' || r.muove;
+    this.mani.banco = o.pausa || r.vista === 'cammino' ? undefined : { y: 0.7405 + 0.038, z: 2.06 };
     this.mani.aggiorna(dt, occhi, guarda, m.giorno);
     for (const f of this.scena.cavoCuffie) f.visible = !this.preso.has('cuffie_Cuffie') && !!this.scena.nodo('cuffie_Cuffie')?.visible;
     // oggetti in mano

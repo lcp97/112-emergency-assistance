@@ -31,7 +31,7 @@ const SCENE: Record<string, (a: Attrezzi) => Passo[]> = {
         });
       } },
       { tocco: 'Premi il pulsante' },
-      { sec: 4.6, inizio: () => { const f = () => audio.suona('macchina'); if (scena.gesti) scena.gesti.preme('caffe_Led', 'r', { sec: 1.35, dita: new THREE.Vector3(0.20, -0.32, 0.92), dopo: f }); else f(); }, durante: (k) => {
+      { sec: 4.6, inizio: () => { const f = () => audio.suona('macchina'); if (scena.gesti) scena.gesti.preme('caffe_Led', 'r', { sec: 1.35, dita: new THREE.Vector3(0.06, -0.16, 0.98), dopo: f }); else f(); }, durante: (k) => {
         muovi('caffe_Led', k, (o, q) => { o.visible = q >= 1 || Math.floor(q * 14) % 2 === 0; });
         muovi('caffe_Liquido', k, (o, q) => { o.visible = q > 0.16; o.scale.multiplyScalar(0.72 + 0.28 * fra(q, 0.16, 0.95)); o.position.y += (fra(q, 0.16, 0.95) - 1) * 0.026; });
         muovi('caffe_Getto', k, (o, q) => { o.visible = q > 0.14 && q < 0.96; { const s = 0.85 + 0.15 * Math.sin(q * 160); o.scale.x *= s; o.scale.z *= s; } });
@@ -45,7 +45,7 @@ const SCENE: Record<string, (a: Attrezzi) => Passo[]> = {
         if (!t) return;
         mano.set(0.016, -0.117, -0.212).applyQuaternion(cam.quaternion).add(cam.position);
         const casa = scena.casa(t), delta = mano.clone().sub(casa).multiplyScalar(su);
-        for (const n of ['caffe_Tazzina', 'caffe_Liquido']) muovi(n, k, (o, q) => { o.position.add(delta); if (n === 'caffe_Tazzina') o.rotation.x += su * 0.75 * fra(q, 0.43, 0.55); else o.visible = q < 0.44; });
+        for (const n of ['caffe_Tazzina', 'caffe_Liquido']) muovi(n, k, (o, q) => { o.position.add(delta); if (n === 'caffe_Tazzina') { o.rotation.y += su * 1.15; o.rotation.x += su * 0.75 * fra(q, 0.43, 0.55); } else o.visible = q < 0.44; });
       } },
       { sec: 0.7 },
     ];
