@@ -260,7 +260,7 @@ def cuffie(n):
     x0=R.pos(c+su*.060-via*.082+fuori*.042,dita,nn(-su-fuori*.30),ang([(4,44,46,20),(2,48,48,20),(4,54,50,22),(8,58,50,22)],(36,10,0,14,18)))
     x=risolvi(R,x0,[C],{'index3':1,'middle3':1,'thumb3':1},piani=[((0,1,0),BANCO)],punti=[('index3',c+via*.036+fuori*.000+su*.006,.5),('middle3',c+via*.036+fuori*.018,.3),('thumb3',c-via*.036+fuori*.006+su*.004,.4)],sp=.025,sr=.35,sa=24,giri=90)
     OUT[n]=x
-MAC=lambda: Campo(*nodo('caffe_Macchina',taglia=((-3.80,.89,4.0),(-3.60,1.16,4.30))),.002,.05)
+MAC=lambda: Campo(*nodo('FissoL',taglia=((-3.80,.8965,4.0),(-3.60,1.16,4.30))),.002,.05)
 def leva(n):
     V,F=nodo('caffe_Leva'); C=Campo(V,F,.0015,.05); M=MAC(); q=V[(V[:,0]<-3.775)&(V[:,2]<4.185)&(V[:,2]>4.14)]; g=q.mean(0)
     x0=R.pos(g+[-.040,-.018,-.112],[.22,-.02,.97],[.94,-.12,-.22],ang([(-2,32,58,26),(0,42,66,30),(3,48,68,32),(8,50,68,32)],(20,12,0,14,14)))

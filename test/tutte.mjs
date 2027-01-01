@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 const qui = (f) => new URL(f, import.meta.url), notti = JSON.parse(readFileSync(qui('../data/notti.json'), 'utf8')).map((n) => n.id);
-const prove = [['sala'], ['geografia'], ['regole'], ['bisogni'], ['aggiunte'], ['notte'], ...notti.map((n) => ['notte', n])];
+const prove = [['modelli'], ['geografia'], ['regole'], ['bisogni'], ['aggiunte'], ['notte'], ...notti.map((n) => ['notte', n])];
 const esiti = await Promise.all(prove.map(([f, ...a]) => new Promise((si) => {
   const p = spawn(process.execPath, [qui(`./${f}.test.ts`).pathname.replace(/%20/g, ' '), ...a]); let t = '';
   p.stdout.on('data', (x) => { t += x; }); p.stderr.on('data', (x) => { t += x; });

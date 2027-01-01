@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { illumina, sondaDa } from './sonde.ts';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { leggiModello } from './modello.ts';
 
 /** Un posto della sala: `gradi` 0 = verso il videowall; `sonda` = luce calcolata in quel punto (9 coefficienti RGB). */
 export interface Postazione { nome: string; posa: string; pos: number[]; gradi: number; sonda?: number[]; /** la stessa, con la sola luce dell'alba */ alba?: number[] }
@@ -55,12 +55,10 @@ class Collega {
       const base = (m.material as THREE.MeshStandardMaterial).name.replace(/[._]?\d+$/, '');
       const k = (m.material as THREE.MeshStandardMaterial).clone();
       k.envMapIntensity = base === 'occhi' ? 1.2 : base === 'stoffa' ? 0.25 : 0.55;
-      if (base === 'capelli') { k.side = THREE.DoubleSide; k.alphaTest = 0.38; k.transparent = false; }
+      if (base === 'capelli') { k.side = THREE.DoubleSide; k.alphaTest = 0.38; k.alphaToCoverage = true; k.transparent = false; }
       illumina(k, sonda, base === 'pelle');
       m.material = k;
-      m.geometry.computeBoundingSphere();
-      m.geometry.boundingSphere!.radius += 0.5;
-      m.boundingSphere = m.geometry.boundingSphere!.clone();
+      m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.35); // tutta la persona, anche a braccia alzate: i vertici compressi non hanno più le misure vere
     });
     this.miscela = new THREE.AnimationMixer(rig);
     for (const c of clip) {
@@ -167,7 +165,7 @@ export class Colleghi {
   giorno(k: number) { for (const l of this.luci) l.sonda.forEach((v, i) => v.copy(l.notte[i]).addScaledVector(l.alba[i], k)); }
 
   async carica(glb: ArrayBuffer, posti: Postazione[], anisotropia: number) {
-    const g = await new GLTFLoader().parseAsync(glb, '');
+    const g = await leggiModello(glb);
     const tex = new Set<THREE.Texture>();
     g.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.map) tex.add(m.map); });
     tex.forEach((t) => { t.anisotropy = anisotropia; });

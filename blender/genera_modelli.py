@@ -251,7 +251,9 @@ def prisma(nome, contorno, z0, z1, materiale, smusso=0.0015):
     bmesh.ops.translate(bm, vec=(0, 0, z1 - z0), verts=[v for v in e["geom"] if isinstance(v, bmesh.types.BMVert)])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if smusso:
-        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=smusso, segments=2, profile=0.5, affect="EDGES")
+        # sugli angoli tondi gli spigoli verticali sono già dolci: smussarli di nuovo li farebbe accavallare
+        vivi = [e for e in bm.edges if e.calc_face_angle(0) > 0.45]
+        bmesh.ops.bevel(bm, geom=vivi, offset=smusso, segments=2, profile=0.5, affect="EDGES", clamp_overlap=True)
     bm.to_mesh(me)
     bm.free()
     o = applica(collega(me, nome, materiale))

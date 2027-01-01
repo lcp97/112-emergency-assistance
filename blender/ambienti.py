@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 
 import genera_modelli as G
 from genera_modelli import box, cil, collega, estruso, liscia, mat, origine, quad, sfera, tubo, unisci
-from postazione import carta, lastra, tornito
+from postazione import CARTE, carta, lastra, tornito
 
 X, Y, H = 5.5, 4.5, 3.0  # semilati e altezza
 FASCIA = 1.02  # fin dove arriva la vernice nei corridoi
@@ -99,7 +99,7 @@ def stanza():
                     d.append(cil("foro", 0.0035, 0.001, (c2, u + q + h, 0.30) if a == "x" else (u + q + h, c2, 0.30), "gomma", rot=(0, math.pi / 2, 0) if a == "x" else (math.pi / 2, 0, 0), lati=8, smusso=0))
     unisci("Finiture", d)
 
-    # finestre: telaio, davanzale, tenda a rullo a metà
+    # finestre: telaio, davanzale, tenda a rullo a metà. I montanti si fermano contro i traversi: due facce una sull'altra escono nere dal calcolo delle luci
     f, v = [], []
     for c in FINESTRE:
         x, zc, h = -X - 0.11, (FB + FA) / 2, FA - FB
@@ -107,7 +107,7 @@ def stanza():
             f.append(parete("spalla", "y", c + s * FL / 2, -X - 0.20, -X, FB, FA, -s, "intonaco"))
         f.append(piano_xy("cielino", -X - 0.20, c - FL / 2, -X, c + FL / 2, FA, "intonaco", False))
         for s in (-1, 1):
-            f.append(box("tel", (0.065, 0.060, h), (x, c + s * (FL / 2 - 0.03), zc), "telaio_rosso", 0.004, 1))
+            f.append(box("tel", (0.065, 0.060, h - 0.119), (x, c + s * (FL / 2 - 0.03), zc), "telaio_rosso", 0.004, 1))
             f.append(box("tel", (0.065, FL, 0.060), (x, c, zc + s * (h / 2 - 0.03)), "telaio_rosso", 0.004, 1))
         f.append(box("mont", (0.055, 0.070, h), (x, c, zc), "telaio_rosso", 0.004, 1))
         f.append(lastra("davanzale", 0.30, FL + 0.10, 0.012, FB - 0.030, FB, "davanzale", 0.004, (-X - 0.05, c), n=3))
@@ -216,7 +216,7 @@ def corridoio():
         p.append(box("gamba", (0.34, 0.04, 0.42), (X + 1.66, y, 0.215), "metallo_nero", 0.003, 1))
     # infisso verso la sala
     for y in (a + 0.03, b - 0.03):
-        p.append(box("inf", (0.18, 0.06, 2.3), (X + 0.06, y, 1.15), "telaio_rosso", 0.003, 1))
+        p.append(box("inf", (0.18, 0.06, 2.241), (X + 0.06, y, 1.1205), "telaio_rosso", 0.003, 1))
     p.append(box("inf", (0.18, b - a, 0.06), (X + 0.06, (a + b) / 2, 2.27), "telaio_rosso", 0.003, 1))
     m = a + 0.06 + 0.94  # anta apribile e vetro fisso
     p.append(box("inf", (0.12, 0.05, 2.24), (X + 0.06, m, 1.12), "telaio_rosso", 0.003, 1))
@@ -224,7 +224,7 @@ def corridoio():
         for z, h in ((0.05, 0.10), (2.21, 0.07)):
             p.append(box("trav", (0.045, y1 - y0, h), (X + 0.06, (y0 + y1) / 2, z), "telaio_rosso", 0.002, 1))
         for y in (y0 + 0.025, y1 - 0.025):
-            p.append(box("mont", (0.045, 0.05, 2.2), (X + 0.06, y, 1.12), "telaio_rosso", 0.002, 1))
+            p.append(box("mont", (0.045, 0.05, 2.077), (X + 0.06, y, 1.1375), "telaio_rosso", 0.002, 1))
     p.append(tubo("maniglione", [(X + 0.035, m - 0.075, 0.82), (X - 0.012, m - 0.075, 0.84), (X - 0.012, m - 0.075, 1.30), (X + 0.035, m - 0.075, 1.32)], 0.011, "alluminio"))
     p.append(carta("tirare", 0.11, 0.030, (X + 0.032, m - 0.16, 1.40), (math.pi / 2, 0, -math.pi / 2)))
     unisci("Corridoio", p)
@@ -474,14 +474,28 @@ def _tazzina(p, pos, g=0.0, materiale="ceramica"):
     p.append(tubo("manico", [f(0.029, 0.043), f(0.042, 0.043), f(0.043, 0.026), f(0.0265, 0.021)], 0.0030, materiale, ris=5))
 
 
+def presa_a_muro(pos):
+    """Placca con tre frutti sulle piastrelle; in quello di mezzo la spina della macchina, col cavo che esce da sotto."""
+    x, y, z = pos
+    q = [box("PresaMuro", (0.118, 0.010, 0.078), (x, y + 0.003, z), "plastica_grigia", 0.0035, 3)]
+    for k in (-1, 0, 1):
+        q.append(box("PresaFrutto", (0.0225, 0.004, 0.046), (x + k * 0.0240, y + 0.0078, z), "plastica_chiara", 0.0010, 1))
+        for h in (-0.0095, 0, 0.0095) if k else ():
+            q.append(cil("PresaForo", 0.0022, 0.0006, (x + k * 0.0240, y + 0.0100, z + h), "gomma", rot=(math.pi / 2, 0, 0), lati=12, smusso=0))
+    q.append(box("Spina", (0.027, 0.022, 0.042), (x, y + 0.0190, z), "gomma", 0.005, 3))
+    return q
+
+
 def macchina(pos):
     """Macchinetta a cialde senza marca, fronte verso +Y (chi prepara il caffè). Pezzi separati: li muove il gioco."""
     M = Matrix.Translation(Vector(pos))
     p = []
     p.append(lastra("base", 0.125, 0.30, 0.030, 0.0, 0.030, "plastica_nera", 0.004, (0, 0.010)))
-    p.append(lastra("corpo", 0.118, 0.175, 0.034, 0.028, 0.235, "smalto_rosso", 0.007, (0, -0.045)))
-    p.append(lastra("testa", 0.112, 0.235, 0.036, 0.170, 0.252, "smalto_rosso", 0.010, (0, -0.010)))
-    p.append(lastra("top", 0.098, 0.200, 0.032, 0.250, 0.258, "metallo_nero", 0.003, (0, -0.012)))
+    p.append(lastra("corpo", 0.118, 0.165, 0.034, 0.028, 0.235, "smalto_rosso", 0.007, (0, -0.0495), n=9))
+    p.append(lastra("testa", 0.112, 0.235, 0.036, 0.170, 0.252, "smalto_rosso", 0.010, (0, -0.010), n=9))
+    p.append(lastra("top", 0.098, 0.200, 0.032, 0.250, 0.258, "metallo_nero", 0.003, (0, -0.012), n=9))
+    p.append(tornito("ghiera", [(0.0190, 0), (0.0200, 0.0014), (0.0230, 0.0014), (0.0242, 0)], "alluminio", (0, -0.020, 0.258), 36))  # dove entra la cialda
+    p.append(cil("foro", 0.0195, 0.0006, (0, -0.020, 0.2582), "gomma", lati=32, smusso=0))
     p.append(lastra("serbatoio", 0.108, 0.070, 0.026, 0.030, 0.245, "acqua", 0.005, (0, -0.165)))
     p.append(cil("beccuccio", 0.017, 0.034, (0, 0.070, 0.158), "metallo_nero", lati=28, smusso=0.004))
     p.append(cil("ugello", 0.0065, 0.014, (0, 0.070, 0.136), "alluminio", lati=18, smusso=0.001))
@@ -490,16 +504,17 @@ def macchina(pos):
         p.append(box("griglia", (0.086 - abs(k - 4) * 0.004, 0.0035, 0.003), (0, 0.060 + k * 0.0100, 0.0512), "alluminio", 0.0008, 1))
     for s in (-1, 1):
         p.append(box("fianco", (0.002, 0.13, 0.004), (s * 0.0592, -0.045, 0.110), "alluminio", 0.0005, 1))
-    p.append(tubo("cavo", [(0.03, -0.198, 0.03), (0.06, -0.235, 0.010), (0.14, -0.262, 0.005), (0.22, -0.285, 0.03), (0.22, -0.292, 0.16)], 0.003, "gomma"))
-    for o in p:
+    cavo = tubo("CavoMacchina", [(0.03, -0.198, 0.03), (0.06, -0.235, 0.010), (0.14, -0.262, 0.005), (0.22, -0.285, 0.03), (0.22, -0.280, 0.165)], 0.003, "gomma")
+    muro = presa_a_muro((0.22, -0.3, 0.180))
+    for o in (*p, cavo, *muro):
         o.data.transform(M)
-    unisci("Macchina", p)
+    unisci("CorpoMacchina", p)  # sta ferma: luce sulle superfici; la zona da toccare è in luci.json (MACCHINA)
     # leva cromata a ferro di cavallo: perno sull'asse dietro la testa, a riposo coricata in avanti
     c = Vector((0, -0.052, 0.214))
-    r = [(-0.0600, 0, 0), (-0.0605, 0.070, 0.020), (-0.050, 0.112, 0.030), (0, 0.124, 0.033), (0.050, 0.112, 0.030), (0.0605, 0.070, 0.020), (0.0600, 0, 0)]
+    r = [(-0.0640, 0, 0), (-0.0640, 0.070, 0.018), (-0.0635, 0.130, 0.030), (-0.046, 0.164, 0.036), (0, 0.172, 0.038), (0.046, 0.164, 0.036), (0.0635, 0.130, 0.030), (0.0640, 0.070, 0.018), (0.0640, 0, 0)]  # abbraccia la testa
     q = [tubo("leva", [c + Vector(v) for v in r], 0.0052, "alluminio")]
     for s in (-1, 1):
-        q.append(cil("perno", 0.011, 0.007, c + Vector((s * 0.0610, 0, 0)), "alluminio", rot=(0, math.pi / 2, 0), lati=22))
+        q.append(cil("perno", 0.011, 0.007, c + Vector((s * 0.0625, 0, 0)), "alluminio", rot=(0, math.pi / 2, 0), lati=22))
     o = unisci("Leva", q)
     o.data.transform(M)
     origine(o, M @ c)
@@ -517,6 +532,24 @@ def macchina(pos):
     o.location = M @ Vector((0, 0.070, 0.1060))
     o = cil("Led", 0.0050, 0.0016, (0, 0, 0), "led", lati=18, smusso=0)
     o.location = M @ Vector((0, 0.066, 0.2590))
+
+
+def orologio():
+    """Orologio a muro, fronte verso -Y. Le lancette le mette il gioco (src/mondo/scena.ts), e segnano l'ora del turno."""
+    R = Matrix.Rotation(math.pi / 2, 4, "X")
+    o = tornito("cassa", [(0.150, 0), (0.160, 0.004), (0.162, 0.020), (0.158, 0.036), (0.151, 0.040), (0.146, 0.036), (0.146, 0.022)], "metallo_nero", lati=64, angolo=50)
+    o.data.transform(R)
+    u0, v0, u1, v1 = CARTE["orologio"]
+    n, r = 48, 0.1475
+    me = bpy.data.meshes.new("quadrante")
+    me.from_pydata([(r * math.cos(math.tau * i / n), -0.0225, r * math.sin(math.tau * i / n)) for i in range(n)], [], [tuple(range(n))])
+    uv = me.uv_layers.new(name="UVMap")
+    for li, l in enumerate(me.loops):
+        a = math.tau * l.vertex_index / n
+        uv.data[li].uv = (u0 + (u1 - u0) * (0.5 + math.cos(a) * r / 0.292), v0 + (v1 - v0) * (0.5 + math.sin(a) * r / 0.292))
+    q = collega(me, "quadrante", "carta")
+    q["uv_ok"] = 1
+    unisci("Orologio", [o, q])
 
 
 # ------------------------------------------------------------- bagno di servizio
@@ -559,7 +592,7 @@ def bagno():
     # lavandino
     sx, sy = 4.30, y0
     p.append(lastra("piano", 1.30, 0.50, 0.012, 0.800, 0.840, "davanzale", 0.004, (sx, sy + 0.25)))
-    p.append(tornito("bacino", [(0.215, 0.842), (0.212, 0.945), (0.206, 0.950), (0.200, 0.945), (0.196, 0.900), (0.150, 0.862), (0.030, 0.852), (0.024, 0.848), (0, 0.848)], "ceramica", (sx, sy + 0.25, 0), 56, (1.0, 0.86), 60))
+    p.append(tornito("bacino", [(0.213, 0.836), (0.215, 0.846), (0.212, 0.945), (0.206, 0.950), (0.200, 0.945), (0.196, 0.900), (0.150, 0.862), (0.030, 0.852), (0.024, 0.848), (0, 0.848)], "ceramica", (sx, sy + 0.25, 0), 56, (1.0, 0.86), 60))
     p.append(cil("piletta", 0.022, 0.004, (sx, sy + 0.25, 0.853), "alluminio", lati=24, smusso=0.001))
     p.append(tubo("sifone", [(sx, sy + 0.25, 0.80), (sx, sy + 0.25, 0.60), (sx, sy + 0.20, 0.54), (sx, sy + 0.12, 0.60), (sx, sy + 0.01, 0.62)], 0.017, "alluminio"))
     for x in (sx - 0.58, sx + 0.58):

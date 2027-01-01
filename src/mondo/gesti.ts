@@ -279,6 +279,14 @@ export class Gesti {
     const c = V(0, 0.034, 0).applyQuaternion(q.multiply(this.scena.casaGiro(o).invert())).add(p);
     SFERE[14].set(c.x, c.y, c.z, 0.037);
   }
+  /** Il caffè della tazza è caldo solo a inizio turno: quanto fuma, e da dove. */
+  fumo(dove: THREE.Vector3) {
+    const o = this.pronti ? this.scena.nodo('tazza_Liquido') : null;
+    if (!o || !o.visible || this.rovesciata || this.ora?.dorme) return 0;
+    dove.set(0, 0.079, 0).applyMatrix4(o.matrix);
+    return Math.exp(-this.caldo / 170) * Math.min(1, this.sorso * 2);
+  }
+  private caldo = 0;
   private liquido(o: THREE.Object3D) { o.visible = this.sorso > 0.02; o.position.y -= (1 - this.sorso) * 0.055; o.scale.x *= 0.985; o.scale.z *= 0.985; }
   /** Fazzoletti, due passate e la tazza torna in piedi (vuota). */
   asciuga(dopo?: () => void): boolean {
@@ -464,7 +472,7 @@ export class Gesti {
   /** Il momento della partita; chiamata prima di disegnare. */
   aggiorna(dt: number, m: Momento) {
     if (!this.pronti) return;
-    this.t += dt;
+    this.t += dt; this.caldo += dt;
     const o = this.ora = m, r = this.scena.regia;
     for (const l of ['l', 'r'] as const) {
       const n = this.scegli(l);
@@ -504,7 +512,7 @@ export class Gesti {
     if (!this.pronti) return;
     for (const k of [...this.preso.keys()]) this.lascia(k);
     this.mani.l.fai([]); this.mani.r.fai([]);
-    this.cornetta = this.rovesciata = this.macchiati = false; this.sorso = 1; this.cade = 1; this.piena = 0; this.pozzaK = 0; this.pozzaResta = 1; this.scrivi = 1; this.straccio = this.impugna = 0; this.righe = righe;
+    this.cornetta = this.rovesciata = this.macchiati = false; this.sorso = 1; this.caldo = caffe || righe.length ? 1e3 : 0; this.cade = 1; this.piena = 0; this.pozzaK = 0; this.pozzaResta = 1; this.scrivi = 1; this.straccio = this.impugna = 0; this.righe = righe;
     this.penna.c.copy(this.pennaCasa.c); this.penna.asse.copy(this.pennaCasa.asse); this.penna.v = this.penna.giro = 0; this.penna.libera = true;
     this.avanzi.conta(Math.min(Avanzi.MAX, caffe));
     this.disponiTazza();

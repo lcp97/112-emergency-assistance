@@ -1,19 +1,19 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { GIORNO, Materiali, stanzaPerRiflessi, type Luci } from './materiali.ts';
+import { GIORNO, Materiali, mappe, stanzaPerRiflessi, type Luci } from './materiali.ts';
 import type { Gesti, Momento } from './gesti.ts';
 import { Rgb } from './rgb.ts';
 import { Esterno } from './esterno.ts';
 import type { Meteo } from '../gioco/notti.ts';
-import { componiSala } from './sala.ts';
+import { EDIZIONE, leggiModello, scaricaModello } from './modello.ts';
 import { Regia } from './camera.ts';
 import { fasciaTazza, paginaCalendario } from './vela.ts';
 import { Colleghi } from './colleghi.ts';
+import { Polvere, Vapore } from './particelle.ts';
 import { LAYER_PROTAGONISTA, Protagonista } from './persona.ts';
 
 /** Superfici che fanno luce: colore e intensità. */
@@ -113,12 +113,21 @@ export class Scena {
 
   /** Caricamento con progresso reale, in byte. */
   async carica(tele: Record<NomeSchermo, HTMLCanvasElement>, progresso: (f: number) => void) {
-    const pesi: Record<string, number> = { sala: import.meta.env.PROD ? 1.8e7 : 1.37e7, 'mondo/luce.webp': 1.2e6, 'mondo/ambiente.webp': 1.3e5, 'mondo/paese_notte.webp': 1e5, 'mondo/paese_alba.webp': 1e5, 'mondo/tex': 3.2e6, 'mondo/colleghi.glb': 6.7e6, 'mondo/mani.glb': 1.45e6, 'mondo/alba.webp': 1.5e5 };
+    const pesi = { sala: 3.1e6, colleghi: 1.35e6, mani: 0.41e6, luci: this.qualita === 'alta' ? 0.93e6 : 0.28e6, cielo: 0.27e6, tex: 2.62e6 };
     const fatti = new Map<string, number>();
-    const totale = Object.values(pesi).reduce((a, b) => a + b, 0) + 1e6;
+    const totale = Object.values(pesi).reduce((a, b) => a + b, 0) * 1.04; // il resto è la preparazione
     const aggiorna = () => progresso(Math.min(0.99, [...fatti.values()].reduce((a, b) => a + b, 0) / totale));
+    // Col telefono in movimento un file ogni tanto si perde: due altri tentativi prima di arrendersi. Se il file non c'è, si dice subito.
     const scarica = async (url: string): Promise<ArrayBuffer> => {
-      const r = await fetch(url);
+      for (let volta = 1; ; volta++) {
+        try { return await prendi(url); } catch (x) {
+          if (volta > 2 || /: 4\d\d$/.test(String(x))) throw x;
+          await new Promise((si) => setTimeout(si, 900 * volta));
+        }
+      }
+    };
+    const prendi = async (url: string): Promise<ArrayBuffer> => {
+      const r = await fetch(url + EDIZIONE);
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
       if (!r.body) return r.arrayBuffer();
       const lettore = r.body.getReader(), pezzi: Uint8Array[] = [];
@@ -152,7 +161,10 @@ export class Scena {
     this.luci = JSON.parse(new TextDecoder().decode(await scarica('mondo/luci.json')));
     const aniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualita === 'alta' ? 8 : 4);
     const alta = this.qualita === 'alta';
-    const [sala, luce, alba, pano, notte, giorno, gente, dita] = await Promise.all([import.meta.env.PROD ? componiSala((f) => scarica(`mondo/sala/${f}`)) : scarica('mondo/sala.glb'), texture(alta ? 'mondo/luce.webp' : 'mondo/luce_leggera.webp'), texture(alta ? 'mondo/alba.webp' : 'mondo/alba_leggera.webp'), texture('mondo/ambiente.webp'), texture('mondo/paese_notte.webp'), texture('mondo/paese_alba.webp'), scarica('mondo/colleghi.glb'), scarica('mondo/mani.glb')]);
+    const tessere = new Map(mappe().map((k) => `mondo/tex/${k}.webp`).map((u) => [u, texture(u)])); // partono subito, insieme al resto
+    const [sala, luce, alba, pano, notte, giorno, gente, dita] = await Promise.all([
+      scaricaModello('sala', scarica), texture(alta ? 'mondo/luce.webp' : 'mondo/luce_leggera.webp'), texture(alta ? 'mondo/alba.webp' : 'mondo/alba_leggera.webp'),
+      texture('mondo/ambiente.webp'), texture('mondo/paese_notte.webp'), texture('mondo/paese_alba.webp'), scaricaModello('colleghi', scarica), scaricaModello('mani', scarica), ...tessere.values()]);
     pano.colorSpace = THREE.SRGBColorSpace;
     for (const l of [luce, alba]) { l.channel = 1; l.flipY = false; l.generateMipmaps = false; l.minFilter = THREE.LinearFilter; }
     pano.mapping = THREE.EquirectangularReflectionMapping;
@@ -161,11 +173,11 @@ export class Scena {
     stanzaPerRiflessi(min, max, this.luci.occhi);
     this.esterno = new Esterno(notte, giorno, pano, this.luci.scalaAmbiente, this.luci.occhi, this.luci.stanza);
     this.esterno.meteo(this.tempo);
-    const mat = new Materiali(this.luci, luce, alba, texture, aniso);
+    const mat = new Materiali(this.luci, luce, alba, (k) => tessere.get(k) ?? texture(k), aniso);
     await mat.prepara();
     this.ambiente();
 
-    const gltf = await new GLTFLoader().parseAsync(sala, '');
+    const gltf = await leggiModello(sala);
     gltf.scene.updateMatrixWorld(true);
     this.rgb = new Rgb(this.luci, aniso);
     const spente = new THREE.MeshBasicMaterial({ color: 0x05070a });
@@ -206,6 +218,7 @@ export class Scena {
       if (ruolo === 'Schermo' || ruolo === 'Display') m.material = schermo(gioco as NomeSchermo, FORZA[gioco] ?? 0.5);
       else if (ruolo === 'Videowall') m.material = schermo('videowall', 0.62);
       else if (nome === 'SchermiAltri') m.material = schermo('mappa', FORZA.mappa);
+      else if (/^TelefoniAltri/.test(nome)) m.material = schermo(nome.endsWith('2') ? 'telefono' : 'centralino', 0.3); // le linee sono le stesse per tutta la sala
       else if (ruolo === 'Vetri') { m.material = this.esterno.vetro; m.renderOrder = 3; }
       else if (ruolo in LUMI) m.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(LUMI[ruolo][0]).multiplyScalar(LUMI[ruolo][1]) });
       else if (ruolo === 'Uscita') m.material = new THREE.MeshBasicMaterial({ map: mat.dai('carta', true).map, color: new THREE.Color(0xffffff).multiplyScalar(1.1) });
@@ -234,7 +247,12 @@ export class Scena {
       m.updateMatrix();
     });
     this.scena.add(gltf.scene, this.esterno.gruppo, this.rgb.riflesso);
+    for (const [n, [a, b]] of Object.entries(this.luci.scatole ?? {})) { // cose ferme, fuse con la stanza: qui resta solo il loro ingombro
+      const d = new THREE.Vector3().fromArray(b).sub(new THREE.Vector3().fromArray(a)), o = new THREE.Mesh(new THREE.BoxGeometry(d.x, d.y, d.z));
+      o.position.fromArray(a).addScaledVector(d, 0.5); o.updateMatrixWorld(); this.nodi.set(n, o);
+    }
     for (const n of ['caffe_Getto', 'caffe_Liquido', 'bagno_Acqua']) { const o = this.nodi.get(n); if (o) { this.aCasa(o).v = false; o.visible = false; } } // compaiono solo quando servono
+    if (this.luci.orologio) this.orologio();
     this.bersagli();
     this.persona = new Protagonista(this.luci.sedia, this.luci.occhi);
     this.scena.add(this.persona.gruppo);
@@ -261,10 +279,38 @@ export class Scena {
     this.nodi.get('centralino_Linea2')!.getWorldPosition(this.spia.position);
     this.spia.position.y += 0.16;
     this.scena.add(this.lampada, this.lampada.target, this.spia);
+    this.polvere = new Polvere(this.lampada.position);
+    this.scena.add(this.polvere.punti, ...this.fumi.map((f) => f.maglia));
     this.accendi(true);
     this.ridimensiona(true);
     await this.renderer.compileAsync(this.scena, this.regia.camera).catch(() => {});
     progresso(1);
+  }
+
+  private polvere: Polvere | null = null;
+  /** Vapore: dalla tazza sul banco a inizio turno, e dalla tazzina della macchinetta. */
+  private fumi = [new Vapore(0.075, 0.17, new THREE.Color(0.30, 0.27, 0.24), 3.1), new Vapore(0.055, 0.12, new THREE.Color(0.22, 0.18, 0.14), 11.7)];
+  private posto = new THREE.Vector3();
+  private vapore(dt: number, t: number) {
+    const l = this.nodi.get('caffe_Liquido');
+    this.fumi[0].aggiorna(dt, t, this.gesti?.fumo(this.posto) ?? 0, this.posto);
+    this.fumi[1].aggiorna(dt, t, l?.visible ? 1 : 0, l?.visible ? this.posto.copy(l.position) : undefined);
+    this.polvere?.aggiorna(t, this.accesa && this.qualita === 'alta', this.ultimo.h * this.ultimo.r);
+  }
+  private lancette: THREE.Mesh[] = [];
+  /** Le lancette dell'orologio a muro: segnano l'ora del turno, come gli schermi. */
+  private orologio() {
+    const nero = new THREE.MeshBasicMaterial({ color: 0x08090b });
+    for (const [lungo, largo, z] of [[0.072, 0.010, 0.004], [0.112, 0.0065, 0.006]]) {
+      const f = new THREE.Shape([[-largo / 2, -0.022], [largo / 2, -0.022], [largo * 0.32, lungo], [-largo * 0.32, lungo]].map(([x, y]) => new THREE.Vector2(x, y)));
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(f), nero);
+      m.rotation.order = 'YXZ'; m.rotation.y = Math.PI;
+      m.position.fromArray(this.luci.orologio!); m.position.z -= z;
+      this.lancette.push(m);
+    }
+    const perno = new THREE.Mesh(new THREE.CircleGeometry(0.008, 20), nero);
+    perno.rotation.y = Math.PI; perno.position.fromArray(this.luci.orologio!); perno.position.z -= 0.007;
+    this.scena.add(perno, ...this.lancette);
   }
 
   private bersagli() {
@@ -337,6 +383,9 @@ export class Scena {
     this.regia.versoSchermo(new THREE.Vector3().fromArray(s.c), new THREE.Vector3().fromArray(s.n), s.w, s.h, dopo);
   }
 
+  /** Fine turno: uno sguardo lento verso le finestre. */
+  allaFinestra() { this.regia.verso(new THREE.Vector3(this.luci.stanza.min[0], 1.45, 0.4), 0.9); }
+
   /** Il calendario si guarda da vicino: un tocco, o qualche secondo, e si torna seduti. */
   vicino = false;
   private ritorno: ReturnType<typeof setTimeout> | undefined;
@@ -352,7 +401,14 @@ export class Scena {
   lontano() { clearTimeout(this.ritorno); if (this.vicino) { this.vicino = false; this.regia.torna(); } }
 
   /** Che tempo fa oltre le finestre. */
-  meteo(m: Meteo) { this.tempo = m; this.esterno?.meteo(m); }
+  meteo(m: Meteo) {
+    this.tempo = m; this.esterno?.meteo(m);
+    if (!this.esterno?.manca || this.nevica) return;
+    this.nevica = true;
+    const t = new THREE.TextureLoader();
+    Promise.all([t.loadAsync('mondo/paese_neve_notte.webp' + EDIZIONE), t.loadAsync('mondo/paese_neve_alba.webp' + EDIZIONE)]).then(([n, g]) => this.esterno.imbianca(n, g)).catch(() => { this.nevica = false; });
+  }
+  private nevica = false;
   private tempo: Meteo = 'pioggia';
   /** Dopo un incidente: ti volti verso i colleghi, e loro verso di te. */
   scandalo() { this.colleghi.scandalo(); const c = this.colleghi.centro(); if (c) this.regia.verso(c); }
@@ -477,10 +533,12 @@ export class Scena {
     this.regia.applica(dt);
     this.regia.corpo(this.stanco, this.fretta, t, dt);
     this.esterno.aggiorna(t, ore);
-    GIORNO.value = this.momento.giorno = this.esterno.luce * ALBA; // il cielo calcolato in Blender è timido: chi ha passato la notte qui dentro lo vede così
+    if (this.lancette.length) { const o = 22 + ore; this.lancette[0].rotation.z = -(o % 12) / 12 * Math.PI * 2; this.lancette[1].rotation.z = -(o % 1) * Math.PI * 2; }
+    GIORNO.value = this.momento.giorno = this.esterno.luce * ALBA + this.esterno.bagliore * 0.35; // il cielo calcolato in Blender è timido: chi ha passato la notte qui dentro lo vede così
     this.colleghi.giorno(GIORNO.value);
     if (this.gesti) { this.gesti.aggiorna(dt, this.momento); this.regia.sporge.copy(this.gesti.mani.sporge); }
     this.colleghi.aggiorna(dt, this.regia.camera.position);
+    this.vapore(dt, t);
     this.rgb.livello(!!this.composer);
     this.rgb.aggiorna(t);
     const onda = this.assonnato * (0.3 + 0.7 * Math.sin(t * 0.31) ** 2); this.annebbia += (onda - this.annebbia) * (1 - Math.exp(-dt * 1.6)); if (this.annebbia < 0.005) this.annebbia = 0;

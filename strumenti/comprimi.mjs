@@ -1,5 +1,5 @@
 // Riduce sala.glb senza decoder da caricare nel browser: vertici uniti e quantizzati (KHR_mesh_quantization).
-// Uso: node strumenti/comprimi.mjs ingresso.glb uscita.glb   (richiede @gltf-transform/{core,extensions,functions})
+// Uso: node strumenti/comprimi.mjs ingresso.glb uscita.glb   una volta sola sul file appena calcolato: ripeterlo peggiora le misure
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 const req = createRequire(pathToFileURL(process.cwd() + '/'));

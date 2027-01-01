@@ -13,9 +13,8 @@ Di [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com), lic
 | Intonaco | [Plaster001](https://ambientcg.com/a/Plaster001) |
 | Impronte su piani e plastiche | [Fingerprints002](https://ambientcg.com/a/Fingerprints002) |
 | Cancelleria | [stationery_supplies](https://polyhaven.com/a/stationery_supplies) |
-| Orologio a parete | [wall_clock](https://polyhaven.com/a/wall_clock) |
 | Raccoglitori | [binder_notebook](https://polyhaven.com/a/binder_notebook) |
-| Estintore | [korean_fire_extinguisher_01](https://polyhaven.com/a/korean_fire_extinguisher_01) |
+| Estintore, con le scritte rifatte in italiano | [korean_fire_extinguisher_01](https://polyhaven.com/a/korean_fire_extinguisher_01) |
 | Piante | [potted_plant_02](https://polyhaven.com/a/potted_plant_02) |
 | Piantine | [potted_plant_04](https://polyhaven.com/a/potted_plant_04) |
 | Mela | [food_apple_01](https://polyhaven.com/a/food_apple_01) |
@@ -27,7 +26,7 @@ Mappa, vie e coordinate: **© collaboratori di [OpenStreetMap](https://www.opens
 
 Caratteri: [B612 e B612 Mono](https://github.com/polarsys/b612), SIL Open Font License 1.1, disegnati per gli schermi degli aerei. Scritte a mano su lavagna, fogli e appunti: [Caveat](https://github.com/googlefonts/caveat) e [Kalam](https://github.com/itfoundry/kalam), SIL Open Font License 1.1; [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker), Apache License 2.0.
 
-Motore grafico: [three.js](https://threejs.org), licenza MIT.
+Motore grafico: [three.js](https://threejs.org). Modelli compressi con [glTF Transform](https://gltf-transform.dev) e [meshoptimizer](https://meshoptimizer.org). Tutti con licenza MIT.
 
 ## Fatto per questo gioco
 

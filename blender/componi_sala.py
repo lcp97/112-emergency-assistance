@@ -41,6 +41,7 @@ SCR = Vector((-0.9, -1.6, 0))  # scrivania del giocatore
 OCCHI = Vector((-0.9, -2.42, 1.27))
 GRADI_PORTATILE, POSTO_PORTATILE = 34, (-0.57, -0.155)
 GRADI_CONSOLE = -6
+OROLOGIO = (2.55, -4.495, 2.32)
 # colleghi, in coordinate del gioco (x, y, z) = (x, z, -y) di Blender
 POSTAZIONI = [
     {"nome": "sinistra", "posa": "seduto", "pos": [-3.6, 0, -0.9], "gradi": -60}, {"nome": "destra", "posa": "seduto", "pos": [2.0, 0, -1.0], "gradi": 60},
@@ -54,8 +55,9 @@ LUOGHI = {
 gruppi = {"L": [], "V": []}
 interattivi = {"Schermo", "Led", "Display", "Cornetta", "Luce", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno",
                "Cuffie", "FiloCuffie", "Foglio", "Tazza", "Rgb", "Legende", "Bandiere", "Fischietto", "Barca", "Calendario", "Pagina",
-               "Macchina", "Leva", "Cialda", "Tazzina", "Liquido", "Getto", "Porta", "Rubinetto", "Acqua", "Penna", "Topo"}
-SENZA_LUCE = {"Linea1", "Linea2", "Linea3", "Linea4", "TastoRispondi", "TastoAttesa", "TastoTrasferisci", "TastoChiudi", "Schermo", "Display", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno", "Rgb", "Legende", "Led"}
+               "Leva", "Cialda", "Tazzina", "Liquido", "Getto", "Porta", "Rubinetto", "Acqua", "Penna", "Topo"}
+ALTRI = {"Display": "TelefoniAltri", "Display2": "TelefoniAltri2"}  # i telefoni dei colleghi e quello di riserva: accesi, con le stesse schermate
+SENZA_LUCE = {*ALTRI.values(), "Linea1", "Linea2", "Linea3", "Linea4", "TastoRispondi", "TastoAttesa", "TastoTrasferisci", "TastoChiudi", "Schermo", "Display", "Videowall", "Vetri", "Cristalli", "Plafoniere", "Gola", "Uscita", "LuceCorridoio", "LuceCaffe", "LuceBagno", "Rgb", "Legende", "Led"}
 
 
 def infittisci(o, passo):
@@ -94,6 +96,8 @@ def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False, dens=0.
         o["ruolo"] = base if unico and (base in interattivi or base.startswith(("Linea", "Tasto"))) else ""
         if base == "Schermo" and not unico:
             o["ruolo"] = "SchermoAltri"
+        elif base in ALTRI and not unico:
+            o["ruolo"] = ALTRI[base]
         o["gioco"], o["dens"] = nome or "", dens
         g = "V" if o["ruolo"] else gruppo
         o["gruppo"] = g
@@ -102,15 +106,15 @@ def metti(f, pos=(0, 0, 0), gradi=0, nome=None, gruppo="V", unico=False, dens=0.
         gruppi[g].append(o)
 
 
-def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0, lato=512):
-    """Oggetto CC0 di Poly Haven. pezzi: {nome: spostamento} oppure None per tutti."""
+def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0, lato=512, posati=None):
+    """Oggetto CC0 di Poly Haven. pezzi: {nome: spostamento} oppure None per tutti. posati: {nome: (x, y, gradi)}, pezzi da appoggiare uno a uno sul piano a quota pos[2]."""
     prima = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(PH, pid, pid + ".gltf"))
     M = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(gradi), 4, "Z") @ Matrix.Scale(scala, 4)
     nuovi = [o for o in bpy.data.objects if o not in prima]
     bpy.context.view_layer.update()
     for o in nuovi:
-        if o.type != "MESH" or (pezzi and o.name.split(".")[0] not in pezzi):
+        if o.type != "MESH" or (pezzi and o.name.split(".")[0] not in pezzi) or (posati and o.name.split(".")[0] not in posati):
             continue
         m = o.matrix_world.copy()
         if pezzi and pezzi[o.name.split(".")[0]] is not None:
@@ -125,6 +129,11 @@ def oggetto_ph(pid, pezzi, pos, gradi=0, scala=1.0, riduci=1.0, lato=512):
         o.modifiers.clear()
         o.data = me
         me.transform(M @ m)
+        if posati:
+            x, y, g = posati[o.name.split(".")[0]]
+            vs = [v.co for v in me.vertices]
+            a, b = [min(v[i] for v in vs) for i in range(3)], [max(v[i] for v in vs) for i in range(3)]
+            me.transform(Matrix.Translation((x, y, pos[2])) @ Matrix.Rotation(math.radians(g), 4, "Z") @ Matrix.Translation((-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2, -a[2])))
         for l in me.uv_layers:
             l.name = "UVMap"
         for mt in me.materials:
@@ -153,8 +162,11 @@ for nome in ("Appendiabiti", "Erogatore"):  # forme morbide: luce sui vertici
         gruppi["L"].remove(o)
         gruppi["V"].append(o)
         o["gruppo"] = "V"
-metti(A.caffe, nome="caffe", gruppo="L", unico=True, dens=0.45)
-metti(A.bagno, nome="bagno", gruppo="L", unico=True, dens=0.34, fitto_ruoli=0.03)
+metti(A.caffe, nome="caffe", gruppo="L", unico=True, dens=0.45, fitto_ruoli=0.012)
+MACCHINA = next(o for o in gruppi["L"] if o.name.split(".")[0] == "CorpoMacchina")
+MACCHINA["dens"] = 1.3
+MACCHINA = [(min(v.co[i] for v in MACCHINA.data.vertices), max(v.co[i] for v in MACCHINA.data.vertices)) for i in range(3)]
+metti(A.bagno, nome="bagno", gruppo="L", unico=True, dens=0.48, fitto_ruoli=0.03)
 metti(A.porta_bagno, nome="bagno", unico=True, fitto=0.06)
 S, ALTI = SCR, 0.365  # ALTI: quanto stanno sopra il piano i centri dei monitor: la console davanti non li copre
 su = lambda x, y, z=0.74: (S.x + x, S.y + y, z)  # noqa: E731  coordinate sul piano del giocatore
@@ -183,8 +195,9 @@ metti(C.filo_rosso, su(0, 0), 0, "cuffie", unico=True)
 metti(C.lampada_led, su(-0.255, 0.085), 0, "lampada", unico=True)
 metti(G.tazza, su(0.64, -0.335), -40, "tazza", unico=True)
 metti(lambda: P.sedia(False), (S.x, S.y - 0.80, 0), 0)
-metti(G.fischietto, su(0.935, 0.110), 205, "fischietto", unico=True)
+metti(G.fischietto, su(0.935, 0.110), 205, "fischietto", unico=True, fitto_ruoli=0.004)
 metti(P.foglio_protocollo, su(-0.735, 0.478), 0, "protocolli", unico=True)
+metti(A.orologio, OROLOGIO, 180, gruppo="L", dens=0.9)
 metti(G.barca, (-5.43, -0.62, 0.85), 8, "barca", unico=True)
 metti(G.calendario, (-5.492, -1.35, 1.62), 90, "calendario", unico=True)
 
@@ -205,9 +218,8 @@ for i, c in enumerate(POSTAZIONI[:3]):
     metti(P.portapenne, posto(-0.80, 0.25), 0)
 
 # oggetti CC0
-oggetto_ph("wall_clock", None, (2.55, -4.45, 2.32), 180)
 oggetto_ph("korean_fire_extinguisher_01", None, (5.30, 2.98, 0), -90)
-oggetto_ph("stationery_supplies", None, su(0.86, 0.33), 0, 1.0)
+oggetto_ph("stationery_supplies", None, (0, 0, 0.7401), posati={"stationery_supplies_" + n: (*su(x, y)[:2], g) for n, x, y, g in (("pencil_used", 0.835, 0.200, 13), ("pen_fancy", 0.800, 0.262, -7), ("eraser", 0.925, 0.240, 31))})
 oggetto_ph("clipboard", None, su(-1.06, -0.10, 0.742), 82, 1.0)
 oggetto_ph("food_apple_01", None, su(1.065, 0.265), 40, 0.85, 0.4)
 oggetto_ph("potted_plant_02", {"potted_plant_02_pot": None, "potted_plant_02_leaves": None}, (4.95, 3.70, 0), 20, 1.25)
@@ -284,7 +296,7 @@ for o in list(gruppi["V"]):  # lampade dei colleghi (quella del giocatore è in 
     if o.name.split(".")[0] == "Luce" and not o["ruolo"]:
         c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
         giu = Vector((0, 0, -1))
-        luce("SPOT", "lampada", c + giu * 0.05, giu, CALDO, 26, (0.03, 0), 2.1, 0.7)
+        luce("SPOT", "lampada", c + giu * 0.03, giu, CALDO, 2.6, (0.05, 0), 2.3, 1.0)
 for x, y in A.FARETTI:
     luce("SPOT", "faretto", (x, y, 2.97), (0, 0, -1), (1.0, 0.72, 0.45), 34, (0.04, 0), 1.9, 0.9)
 for x, y in A.MINIMO:  # pannelli tenuti al minimo: la sala si vede, senza abbagliare

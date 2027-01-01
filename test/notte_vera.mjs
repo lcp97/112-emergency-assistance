@@ -11,9 +11,9 @@ const tocco = disp !== 'pc', nome = `${disp}${motore === 'webkit' ? '-webkit' : 
 const foto = (n) => p.screenshot({ path: `${out}/${nome}-${n}.png` });
 const pausa = (ms) => p.waitForTimeout(ms);
 const problemi = [];
-const premi = async (sel) => {
+const premi = async (sel, max = 9000) => {
   const l = f.locator(sel).filter({ visible: true }).first();
-  if (tocco) await l.tap({ timeout: 9000 }); else await l.click({ timeout: 9000 });
+  if (tocco) await l.tap({ timeout: max }); else await l.click({ timeout: max });
 };
 const stato = () => f.evaluate(() => {
   const g = window.__112, t = g.turno, a = t.attiva;
@@ -43,7 +43,7 @@ await pausa(900); await foto('02-sala'); await misura('sala');
 await f.evaluate(() => { const g = window.__112; g.I.opz.bisogni = false; g.turno.bisogni.attivi = false; });
 const sbagli = !!process.env.ERRORI, corretti = new Set();
 const mezzo = async (id) => { const x = `.mezzo[data-v="${id}"]`; if (!(await f.locator(x).filter({ visible: true }).count())) await premi('[data-a=tutti-mezzi]'); await premi(x); };
-const rispondi = async (id) => { if (!(await f.locator(`[data-a=scelta][data-v="${id}"]`).filter({ visible: true }).count())) await premi('[data-a=tel]').catch(() => {}); await premi(`[data-a=scelta][data-v="${id}"]`); };
+const rispondi = async (id) => { if (!(await f.locator(`[data-a=scelta][data-v="${id}"]`).filter({ visible: true }).count())) await premi('[data-a=tel]').catch(() => {}); await premi(`[data-a=scelta][data-v="${id}"]`, 6000).catch(() => {}); }; // se intanto sono arrivati i soccorsi la frase non c'è più: si rilegge lo stato
 let radio = 0, battute = 0; const gesti = new Set(); let fatte = new Set(), scatti = new Set(), giri = 0;
 const scatta = async (n) => { if (!scatti.has(n)) { scatti.add(n); await foto(n); await misura(n); } };
 while (giri++ < 20000 && Date.now() - t0 < 420000) {

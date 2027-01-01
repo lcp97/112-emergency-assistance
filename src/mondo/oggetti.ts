@@ -19,7 +19,7 @@ export class Filo {
   constructor(a: THREE.Vector3, b: THREE.Vector3, m: THREE.Material) {
     const { N, PASSI, LATI } = Filo;
     this.b = b.clone(); this.a.copy(a);
-    const pancia = a.clone().lerp(b, 0.5).add(V(-0.09, 0, 0.06));
+    const pancia = a.clone().lerp(b, 0.5).add(V(-0.17, 0, 0.13)); // riposa in un'ansa larga, a sinistra del telefono
     this.p = Array.from({ length: N }, (_, i) => { const t = i / (N - 1), q = 1 - t; return V().addScaledVector(a, q * q).addScaledVector(pancia, 2 * q * t).addScaledVector(b, t * t); });
     this.v = this.p.map((x) => x.clone());
     const n = (PASSI + 1) * LATI, idx: number[] = [];
@@ -47,7 +47,7 @@ export class Filo {
   }
 
   private passo(dt: number) {
-    const { p, v } = this, N = p.length, l = Math.max(0.40, this.a.distanceTo(this.b) * 1.06 + 0.05) / (N - 1), d = V();
+    const { p, v } = this, N = p.length, l = Math.max(0.27, this.a.distanceTo(this.b) * 1.06 + 0.05) / (N - 1), d = V();
     let mosso = 0;
     for (let i = 1; i < N - 1; i++) {
       d.copy(p[i]).sub(v[i]).multiplyScalar(0.968);
@@ -63,6 +63,13 @@ export class Filo {
         if (x < l && k > 5) continue;
         d.multiplyScalar(s);
         if (i) p[i].add(d); if (i < N - 2) p[i + 1].sub(d);
+      }
+      for (const [salto, apre] of [[2, 1.96], [5, 4.3]]) for (let i = 0; i + salto < N; i++) { // la spirale non si piega a gomito: le curve restano larghe
+        d.copy(p[i + salto]).sub(p[i]);
+        const x = d.length(), m = l * apre;
+        if (x >= m) continue;
+        d.multiplyScalar(((x - m) / Math.max(1e-6, x)) * 0.25);
+        if (i) p[i].add(d); if (i + salto < N - 1) p[i + salto].sub(d);
       }
       for (let i = 1; i < N - 1; i++) if (p[i].z < 2.06 && p[i].y < BANCO + 0.0065) { p[i].y = BANCO + 0.0065; v[i].lerp(p[i], 0.35); v[i].y = p[i].y; } // il banco lo ferma e lo frena
     }

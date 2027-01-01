@@ -45,6 +45,18 @@ export class Faro {
     this.disegna();
   }
 
+  /** Lo schermo del portatile è sempre 16:9; su un telefono in verticale il mare prende tutta l'altezza. Barche e onde restano dov'erano, in proporzione. */
+  adatta(w: number, h: number) {
+    const ritto = this.modo === 'faro' && w > 0 && h > w * 1.05, W = ritto ? 400 : 640, H = ritto ? Math.round(Math.min(760, 400 * h / w)) : 360;
+    if (W === this.W && Math.abs(H - this.H) < 3) return;
+    const a = W / this.W, b = H / this.H;
+    for (const o of [...this.barche, ...this.onde, ...this.scoppi]) { o.x *= a; o.y *= b; }
+    this.W = W; this.H = H;
+    this.tela.width = W * 2; this.tela.height = H * 2;
+    this.tela.style.setProperty('--forma', String(W / H));
+    this.disegna();
+  }
+
   /** La barchetta è solo sulle schermate ferme. */
   private vela(): [number, number] { return [this.W * 0.9, this.H * 0.9]; }
   tocca(fx: number, fy: number) {
@@ -190,7 +202,7 @@ export class Faro {
       const f = this.scritte;
       g.fillStyle = '#e8eef2'; g.font = `${16 * f}px "B612", sans-serif`;
       const punti = reg ? this.regata.punti : this.punti, record = reg ? this.recordRegata : this.record;
-      const r = this.stato === 'titolo' ? [...(f > 1.15 ? ['Illumina le barche finché virano.', 'Tre naufragi e si chiude.'] : ['Illumina le barche finché virano. Tre naufragi e si chiude.']), this.record ? `Record ${this.record}` : 'Trascina per girare il fascio']
+      const r = this.stato === 'titolo' ? [...(f > 1.15 || W < 500 ? ['Illumina le barche finché virano.', 'Tre naufragi e si chiude.'] : ['Illumina le barche finché virano. Tre naufragi e si chiude.']), this.record ? `Record ${this.record}` : 'Trascina per girare il fascio']
         : this.stato === 'pausa' ? ['Prima il telefono.', `Punti ${punti}`] : [`Punti ${punti}`, `Record ${record}`];
       r.forEach((x, i) => g.fillText(x, cx, cy + 58 + 4 / f + i * 26 * f));
       if (!reg && this.segreta && this.stato !== 'pausa') { // una vela sola, in lontananza

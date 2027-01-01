@@ -200,7 +200,7 @@ h1, h2, h3, p { margin: 0; }
 /* ---- portatile personale */
 #pc { position: absolute; inset: 0; background: #04080d; display: flex; flex-direction: column; animation: appare .18s; }
 #pc .campo-gioco { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; touch-action: none; container-type: size; }
-#pc canvas { aspect-ratio: 16 / 9; width: min(100cqw, 177.77cqh); touch-action: none; }
+#pc canvas { aspect-ratio: var(--forma, 1.7778); width: min(100cqw, calc(100cqh * var(--forma, 1.7778))); touch-action: none; }
 #pc .comandi { position: absolute; bottom: calc(14px + var(--sb)); left: 0; right: 0; display: flex; justify-content: center; gap: 12px; pointer-events: none; }
 #pc .comandi > * { pointer-events: auto; min-width: 130px; min-height: 50px; }
 #pc .comandi.lato { justify-content: flex-end; padding-right: calc(14px + var(--sr)); }
@@ -310,3 +310,12 @@ table { border-collapse: collapse; width: 100%; } td { padding: 5px 8px 5px 0; v
 .casa summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 700; } .casa .fatte { list-style: none; margin: 0; padding: 0; } .casa .fatte li { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; border-top: 1px solid var(--bordo); } .casa .fatte em { grid-column: 1 / -1; font-style: normal; color: var(--quieto); }
 .casa .sobrio { align-self: flex-start; background: none; } .casa > .primo { align-self: flex-start; }
 #menu:has(.casa) { background: rgba(6, 11, 14, .9); }
+/* Sipario: titolo della notte e fine del turno */
+#sipario { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; text-align: center; padding: 24px; background: #030506; }
+#sipario[hidden] { display: none; }
+#sipario time { display: block; font: 700 clamp(68px, 18vmin, 138px)/.9 var(--f); letter-spacing: -.02em; color: #f2f5f4; }
+#sipario h2 { margin: 18px 0 0; font: 700 clamp(22px, 5vmin, 34px)/1.15 var(--f); color: var(--ambra); } #sipario p { margin: 8px auto 0; max-width: 34ch; font-size: clamp(16px, 2.6vmin, 20px); line-height: 1.4; color: #c3cfd2; }
+#sipario.titolo > div { animation: affiora 1s ease-out both; }
+#sipario.congedo { background: linear-gradient(rgba(3, 5, 6, .2), rgba(3, 5, 6, .66)); transition: opacity 1.2s ease; } #sipario.congedo > div { text-shadow: 0 2px 18px rgba(0, 0, 0, .7); }
+#sipario.congedo::before { content: ''; position: absolute; inset: 0; background: #030506; opacity: 0; transition: opacity 1s ease; } #sipario.congedo.nero::before { opacity: 1; } #sipario > div { position: relative; }
+@keyframes affiora { from { opacity: 0; transform: translateY(10px); } }

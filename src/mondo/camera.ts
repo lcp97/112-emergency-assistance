@@ -22,7 +22,10 @@ export class Regia {
   private durata = 0.6;
   private fine: (() => void) | null = null;
   trascina = false;
-  private dolce = false;
+  private dolce = false; private calma = 5;
+  /** Nel menu lo sguardo vaga piano per la sala. */
+  deriva = false;
+  private vaga = 0; private tVaga = 0;
   sensibilita = 1;
   movimentoRidotto = false;
 
@@ -42,8 +45,9 @@ export class Regia {
   sporge = new THREE.Vector3();
   get muove() { return this.k < 1; }
 
-  /** Gira lo sguardo verso un punto, con calma. */
-  verso(c: THREE.Vector3) {
+  /** Gira lo sguardo verso un punto, con calma (`calma` più basso, più piano). */
+  verso(c: THREE.Vector3, calma = 5) {
+    this.calma = calma;
     const d = c.clone().sub(this.occhi);
     this.imb = Math.atan2(-d.x, -d.z);
     this.bec = Math.atan2(d.y, Math.hypot(d.x, d.z)) + 0.08;
@@ -86,7 +90,7 @@ export class Regia {
   private posa(p: THREE.Vector3, q: THREE.Quaternion) {
     p.copy(this.occhi);
     // la testa ruota attorno al collo: piccolo spostamento naturale
-    const mi = this.mi + this.occh.x, mb = this.mb + this.occh.y;
+    const v = this.vaga, t = this.tVaga, mi = this.mi + this.occh.x + v * 0.17 * Math.sin(t * 0.075), mb = this.mb + this.occh.y + v * 0.022 * Math.sin(t * 0.11 + 0.8);
     p.x += -Math.sin(mi) * 0.07;
     p.z += (1 - Math.cos(mi)) * 0.05;
     this.testa.copy(p);
@@ -190,6 +194,7 @@ export class Regia {
       return;
     }
     this.inPiu.set(0, 0, 0);
+    this.vaga += ((this.deriva && !this.movimentoRidotto ? 1 : 0) - this.vaga) * (1 - Math.exp(-dt * 1.4)); this.tVaga += dt;
     const oc = this.occh, w = 1 - Math.exp(-dt * (oc.resta > 0 ? 6.5 : 4));
     oc.resta -= dt;
     oc.x += ((oc.resta > 0 ? oc.vx : 0) - oc.x) * w; oc.y += ((oc.resta > 0 ? oc.vy : 0) - oc.y) * w;
@@ -199,7 +204,7 @@ export class Regia {
       this.vi *= s; this.vb *= s;
       this.limita();
     } else { this.vi *= 0.6; this.vb *= 0.6; }
-    const l = 1 - Math.exp(-dt * (this.dolce ? 5 : 22));
+    const l = 1 - Math.exp(-dt * (this.dolce ? this.calma : 22));
     if (this.dolce && Math.abs(this.imb - this.mi) + Math.abs(this.bec - this.mb) < 0.01) this.dolce = false;
     this.mi += (this.imb - this.mi) * l;
     this.mb += (this.bec - this.mb) * l;

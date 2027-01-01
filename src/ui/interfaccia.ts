@@ -11,6 +11,7 @@ import { STORIE, storie } from '../gioco/storie.ts';
 import voci from '../../data/voci_sala.json';
 import { lunga, muovi, riquadro } from './manovra.ts';
 import { Pause } from '../mondo/pause.ts';
+import { Sipario } from './sipario.ts';
 import { Palpebre, barre, barrette, riassunto } from './bisogni.ts';
 import type { Audio112 } from '../audio.ts';
 import type { Bersaglio, NomeSchermo, Qualita, Scena } from '../mondo/scena.ts';
@@ -63,6 +64,7 @@ export class Interfaccia {
   /** Pause caffè e bagno: la telecamera si alza e va da sola. */
   pause: Pause;
   private palpebre: Palpebre;
+  sipario: Sipario;
   private mezziDi = '';
   private tuttiCampi = '';
   private targhe: Targa[] = [];
@@ -124,6 +126,7 @@ export class Interfaccia {
       fine: () => { this.turno.bisogni.pausa = ''; this.disegna(true); },
     });
     this.palpebre = new Palpebre(radice);
+    this.sipario = new Sipario(radice);
     this.palpebre.el.addEventListener('pointerdown', () => { if (this.turno.bisogni.dorme > 0) { this.audio.avvia(); this.turno.bisogni.scuoti(60, (x) => this.segnale(x)); } });
     this.mappaTela = q('.mappa canvas') as HTMLCanvasElement;
     this.el.campo.appendChild(this.faro.tela);
@@ -195,7 +198,7 @@ export class Interfaccia {
     if (m.id === 'rcp' || m.id === 'colpi' || m.id === 'spinte') { t.batti(); this.audio.suona('spinta'); } else t.tieni(giu);
   }
   /** Si apre il turno: che aria tira stanotte. */
-  apreNotte() { const n = this.turno.notte; this.avvisa(`${n.nome}. ${n.sotto}`, 'nota', 8, 0.6); this.avvisa(n.inizio[Math.floor(Math.random() * n.inizio.length)], 'sala', 10, 3); }
+  apreNotte() { const n = this.turno.notte; this.sipario.apri('22:00', n.nome, n.sotto); this.audio.suona('sedia'); this.avvisa(n.inizio[Math.floor(Math.random() * n.inizio.length)], 'sala', 10, 3); }
   private dettiSala = new Set<string>(); private prossimaVoce = 1500;
   /** Quando nessuno chiama, in sala si parla. */
   private chiacchiera() {
@@ -217,7 +220,7 @@ export class Interfaccia {
     this.posto = p;
     if (sc) this.scheda = sc;
     this.chiede = null; this.cerca = '';
-    if (prima === 'pc' && p !== 'pc') this.faro.pausa();
+    if (prima === 'pc' && p !== 'pc') { this.faro.pausa(); this.faro.adatta(0, 0); }
     if (p === 'sala') { this.scena.regia.torna(); this.impara('guarda'); }
     this.disegna(true);
   }
@@ -298,8 +301,18 @@ export class Interfaccia {
       this.azioniGioco.salva();
       this.audio.zitto();
       this.storieLette = false;
-      this.vai('rapporto');
+      this.congedo();
     }
+  }
+
+  /** Le sei: un'occhiata alle finestre, dove ormai è giorno, e poi il rapporto. */
+  private congedo() {
+    this.opzioniAperte = this.aiutoAperto = false; this.avvisi = [];
+    if (this.scena.vicino) this.scena.lontano();
+    this.pause.annulla(); this.turno.bisogni.pausa = '';
+    this.vai('sala'); this.scena.regia.torna(); // anche a metà di uno zoom
+    this.scena.allaFinestra();
+    this.sipario.chiudi(orario(this.turno.s.ora), 'Arriva il cambio', 'Puoi alzarti.', () => this.vai('rapporto'));
   }
 
   /** Avvisi e conseguenze: sempre bonari, mai una penalità. */
@@ -589,7 +602,7 @@ export class Interfaccia {
     this.allinea();
     const sopra = this.opzioniAperte || this.aiutoAperto;
     const t = this.turno, sala = this.posto === 'sala', adesso = performance.now();
-    this.el.hud.hidden = !(sala && this.scena.regia?.vista !== 'schermo') || sopra;
+    this.el.hud.hidden = !(sala && this.scena.regia?.vista !== 'schermo') || sopra || (t.s.finito && !t.guidata);
     this.el.banco.hidden = this.posto !== 'banco';
     this.el.pc.hidden = this.posto !== 'pc';
     this.el.menu.hidden = this.posto !== 'menu' || sopra;
@@ -622,6 +635,7 @@ const via = this.pause.pausa, sq = t.con('squilla')[0];
     }
     if (this.posto === 'banco') this.banco(barra(true));
     if (this.posto === 'pc') {
+      this.faro.adatta(this.el.campo.clientWidth, this.el.campo.clientHeight);
       this.metti('pcBarra', barra(true));
       const s = this.faro.stato;
       this.el.comandi.className = 'comandi' + (s === 'gioco' ? ' lato' : '');

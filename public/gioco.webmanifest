@@ -1,0 +1,18 @@
+{
+  "name": "112, turno di notte",
+  "short_name": "112 di notte",
+  "description": "Una notte da operatore del 112: rispondi, trova il posto, manda i mezzi.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#0e171b",
+  "theme_color": "#0e171b",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

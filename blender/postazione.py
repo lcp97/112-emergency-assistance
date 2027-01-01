@@ -152,6 +152,13 @@ def monitor(gradi=0, piede=(0, 0.32), zc=0.265):
 TASTI_SU = 0.0071  # di quanto i tasti stanno più in alto di una tastiera sottile: lo usa prese.py
 
 
+def nel_foro(foro, da, z=0.0):
+    """Ultimi punti di un cavo che arriva da `da`, scavalca il bordo del passacavo e ci si infila."""
+    (x, y), d = foro, math.hypot(da[0] - foro[0], da[1] - foro[1])
+    u, v = (da[0] - x) / d, (da[1] - y) / d
+    return [(x + u * 0.048, y + v * 0.048, z + 0.0032), (x + u * 0.034, y + v * 0.034, z + 0.0068), (x + u * 0.020, y + v * 0.020, z + 0.0062), (x + u * 0.008, y + v * 0.008, z - 0.002)]
+
+
 def tastiera(scritte=True):
     """Tastiera italiana estesa di quelle di una volta: scocca alta, tasti grossi e svasati."""
     passo, inc = 0.0190, math.radians(3.5)
@@ -172,7 +179,7 @@ def tastiera(scritte=True):
         p.append(o)
         if t and scritte:
             m = min(ly, 0.0165) * 0.56
-            p.append(carta("tasto_" + t, m, m, (c[0], c[1] + 0.0004, 0.01956), (0, 0, 0)))
+            p.append(carta("tasto_" + t, m, m, (c[0], c[1] + 0.0004, 0.01985), (0, 0, 0)))
     y = 0.0585
     for r, riga in enumerate(G.TASTI):
         a, x = (0.0150 if r == 0 else passo), -0.2145
@@ -191,7 +198,7 @@ def tastiera(scritte=True):
         y -= a + (0.0030 if r == 0 else 0)
     for o in p:
         o.data.transform(Matrix.Translation((0, 0, 0.005)) @ R)
-    p.append(tubo("cavo", [(0.02, 0.074, 0.012), (0.03, 0.13, 0.0035), (-0.01, 0.30, 0.0030), (-0.11, 0.47, 0.0030), (-0.235, 0.630, -0.004)], 0.0024, "gomma"))
+    p.append(tubo("cavo", [(0.02, 0.074, 0.012), (0.03, 0.13, 0.0035), (-0.01, 0.30, 0.0030), (-0.10, 0.46, 0.0030), *nel_foro((-0.25, 0.645), (-0.17, 0.57))], 0.0024, "gomma"))
     unisci("Tastiera", p)
 
 
@@ -354,8 +361,8 @@ def portapenne():
 
 def cavi():
     """Cavi di lampada e alimentatore, nel sistema della scrivania del giocatore: finiscono nel passacavi in fondo al piano."""
-    p = [tubo("cavo", [(-0.640, 0.010, 0.753), (-0.690, 0.110, 0.745), (-0.745, 0.230, 0.7435), (-0.735, 0.340, 0.7435), (-0.715, 0.400, 0.735)], 0.0030, "gomma"),
-         tubo("cavo2", [(-0.262, 0.135, 0.748), (-0.270, 0.230, 0.744), (-0.215, 0.330, 0.7435), (-0.200, 0.402, 0.735)], 0.0022, "plastica_bianca")]
+    p = [tubo("cavo", [(-0.640, 0.010, 0.753), (-0.690, 0.110, 0.745), (-0.745, 0.230, 0.7435), (-0.740, 0.340, 0.7435), *nel_foro((-0.710, 0.405), (-0.735, 0.360), 0.74)], 0.0030, "gomma"),
+         tubo("cavo2", [(-0.262, 0.135, 0.748), (-0.270, 0.230, 0.744), (-0.250, 0.320, 0.7430), *nel_foro((-0.200, 0.405), (-0.240, 0.355), 0.74)], 0.0022, "plastica_bianca")]
     for x in (-0.710, -0.20):
         p.append(cil("passacavo", 0.034, 0.004, (x, 0.405, 0.7415), "plastica_nera", lati=32, smusso=0.0015))
         p.append(cil("foro", 0.022, 0.005, (x, 0.405, 0.7415), "gomma", lati=28, smusso=0))

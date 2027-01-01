@@ -164,6 +164,17 @@ export class Audio112 {
     if (this.c && this.pioggia) this.pioggia.gain.setTargetAtTime(m === 'pioggia' ? 0.05 : m === 'neve' || m === 'nebbia' ? 0.006 : 0.002, this.c.currentTime, 0.4);
   }
   private cielo = 'pioggia';
+  /** Il tuono arriva qualche secondo dopo il lampo: più è lontano, più tarda e più è cupo. */
+  tuono(vicino: number) {
+    if (!this.c) return;
+    const c = this.c, t = c.currentTime + 1.2 + (1 - vicino) * 4.5, dur = 3.6 + Math.random() * 2.2, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    let u = 0, onda = 0, meta = 0.6;
+    s.buffer = this.rumore(dur, (i) => { if (i % 4200 === 0) meta = 0.25 + Math.random() * 0.75; onda += (meta - onda) * 0.0006; u = u * 0.996 + (Math.random() * 2 - 1) * 0.09; return u * onda; });
+    f.type = 'lowpass'; f.frequency.setValueAtTime(110 + vicino * 190, t); f.frequency.linearRampToValueAtTime(60, t + dur);
+    const v = 0.16 + vicino * 0.32;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.12 + (1 - vicino) * 0.5); g.gain.setTargetAtTime(0, t + dur * 0.35, dur * 0.2);
+    s.connect(f).connect(g).connect(this.uscita); s.start(t); this.tieni(s);
+  }
   /** Un botto lontano; `vicino` da 0 a 1. */
   botto(vicino: number) { if (!this.c) return; this.fruscio(0.5 + vicino * 0.5, 0.05 + vicino * 0.16, 90 + Math.random() * 60); if (vicino > 0.5) this.fruscio(0.7, 0.02, 3200); }
 

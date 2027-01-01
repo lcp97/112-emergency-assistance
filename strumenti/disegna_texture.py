@@ -225,6 +225,59 @@ def omino(d, x, y, s, colore, donna=False):
         d.rounded_rectangle([x + q * s * .07 - s * .055, y + s * .1, x + q * s * .07 + s * .055, y + s * .5], s * .03, fill=colore)
 
 
+def estintore():
+    """L'estintore di Poly Haven è coreano: qui le sue scritte diventano italiane. Ridipinge le texture scaricate, e si può rilanciare."""
+    dove = os.path.join(QUI, "assets", "modelli", "polyhaven", "korean_fire_extinguisher_01", "textures", "korean_fire_extinguisher_01_")
+    n = dove + "body_diff_1k.jpg"
+    im = Image.open(n).convert("RGB")
+    a = np.asarray(im).astype(float)
+    for y in range(34, 102):  # la base: vernice pulita, presa dalla colonna libera a destra delle lettere
+        a[y, 20:318] = a[y, 318:328].mean(0)
+    a[34:102, 20:318] += np.random.default_rng(4).normal(0, 3, (68, 298, 1))
+    im = Image.fromarray(np.clip(a, 0, 255).astype("u1"))
+    d = ImageDraw.Draw(im)
+    d.text((168, 67), "ESTINTORE", font=font("B612-Bold", 47), fill=(206, 200, 194), anchor="mm")
+    x0, y0, blu, scuro = 196, 600, (34, 44, 110), (40, 42, 48)
+    d.rectangle((x0, y0, 433, 688), fill=(226, 226, 222))
+    d.rectangle((x0 + 78, y0 + 2, 353, y0 + 37), fill=blu)
+    d.text((x0 + 117, y0 + 12), "ESTINTORE", font=font("B612-Bold", 12), fill="white", anchor="mm")
+    d.text((x0 + 117, y0 + 27), "a polvere 6 kg", font=font("B612-Bold", 9), fill=(255, 206, 70), anchor="mm")
+    d.text((x0 + 117, y0 + 50), "34A  233B  C", font=font("B612-Bold", 11), fill=scuro, anchor="mm")
+    scrivi(d, x0 + 82, y0 + 62, "Pressione 14 bar\nDa -20 a +60 gradi", font("B612", 8), scuro, 11)
+    for k, (t, c) in enumerate((("COME SI USA", (206, 112, 50)), ("AVVERTENZE", blu), ("CONTROLLI", (206, 112, 50)))):
+        y = y0 + 3 + k * 29
+        d.rectangle((x0 + 3, y, x0 + 75, y + 8), fill=c)
+        d.text((x0 + 39, y + 4), t, font=font("B612-Bold", 7), fill="white", anchor="mm")
+        scrivi(d, x0 + 4, y + 9, (("1 Togli la spina\n2 Punta alla base", "Arieggiare dopo l'uso\nnei locali chiusi", "Ogni 6 mesi\nRevisione ogni 3 anni"))[k], font("B612", 7), scuro, 8)
+    for k in range(3):  # i tre gesti
+        cx = x0 + 171 + k * 25
+        d.ellipse((cx - 10, y0 + 15, cx + 10, y0 + 35), outline=(190, 44, 40), width=1)
+        d.line((cx - 5, y0 + 30, cx + 2 + k, y0 + 21), fill=scuro, width=2)
+        d.text((cx, y0 + 8), str(k + 1), font=font("B612-Bold", 9), fill=(190, 44, 40), anchor="mm")
+    for k, t in enumerate("ABC"):
+        d.rectangle((x0 + 162 + k * 25, y0 + 44, x0 + 181 + k * 25, y0 + 63), fill=(190, 44, 40))
+        d.text((x0 + 171.5 + k * 25, y0 + 54), t, font=font("B612-Bold", 14), fill="white", anchor="mm")
+    d.text((x0 + 197, y0 + 76), "Matr. 004117", font=font("B612", 9), fill=scuro, anchor="mm")
+    im.save(n, quality=93)
+    # cartellino dei controlli, appeso al collo
+    n = dove + "paper_diff_1k.jpg"
+    im = Image.open(n).convert("RGB")
+    im.paste(im.crop((570, 420, 942, 974)), (64, 68))  # carta pulita, dal retro
+    d, r = ImageDraw.Draw(im), (196, 60, 58)
+    d.rectangle((56, 61, 442, 629), outline=r, width=14)
+    d.rectangle((56, 61, 442, 136), fill=r)
+    d.text((249, 98), "CONTROLLI", font=font("B612-Bold", 46), fill=(232, 230, 226), anchor="mm")
+    for k, t in enumerate(("Estintore n. 7", "Corridoio, piano 1", "Polvere 6 kg")):
+        d.text((84, 152 + k * 30), t, font=font("B612", 24), fill=scuro)
+    d.line((70, 246, 428, 246), fill=r, width=5)
+    for k, t in enumerate(("12 / 23", "06 / 24", "12 / 24", "06 / 25", "12 / 25", "06 / 26", "12 / 26")):
+        y = 258 + k * 50
+        d.text((84, y), t, font=font("Kalam", 32), fill=(34, 48, 108))
+        d.text((250, y), ("ok", "ok", "ok", "ok, polvere", "ok", "ok", "ok")[k], font=font("Kalam", 32), fill=(34, 48, 108))
+        d.line((70, y + 46, 428, y + 46), fill=scuro, width=2)
+    im.save(n, quality=93)
+
+
 def fogli():
     # lavagna dei turni, 1.60 x 1.00 m
     im, d = foglio("lavagna", 1240, 776, (236, 238, 238))
@@ -236,7 +289,7 @@ def fogli():
     x0, y0, cw, ch = 40, 128, 118, 78
     for i, g in enumerate(gg):
         d.text((x0 + 138 + i * cw, y0), g, font=m(32), fill=blu)
-    nomi = ["Marta", "Dario", "Ivana", "Paolo", "Tea", "TU"]
+    nomi = ["Marta", "Gianni", "Debora", "Matteo", "Tea", "TU"]
     for r, n in enumerate(nomi):
         y = y0 + 56 + r * ch
         d.text((x0, y + 8), n, font=m(38), fill=rosso if n == "TU" else nero)
@@ -254,6 +307,16 @@ def fogli():
     alone = Image.effect_noise((1240, 776), 14).filter(ImageFilter.GaussianBlur(26))  # pennarello cancellato male
     im = Image.blend(im, Image.merge("RGB", [alone] * 3), 0.05)
     posa("lavagna", im)
+    # quadrante dell'orologio a muro: le lancette le muove il gioco
+    im, d = foglio("orologio", 480, 480, (236, 235, 230))
+    for i in range(60):
+        a, q = math.radians(i * 6), i % 5 == 0
+        c, s = math.sin(a), -math.cos(a)
+        d.line([(240 + c * (196 if q else 208), 240 + s * (196 if q else 208)), (240 + c * 222, 240 + s * 222)], fill=(30, 32, 36), width=9 if q else 3)
+    for i in range(1, 13):
+        a = math.radians(i * 30)
+        d.text((240 + 160 * math.sin(a), 240 - 160 * math.cos(a)), str(i), font=font("B612-Bold", 46), fill=(30, 32, 36), anchor="mm")
+    posa("orologio", im.resize((192, 192), Image.LANCZOS))
     # alfabeto telefonico A3
     im, d = foglio("alfabeto", 400, 566)
     d.rectangle([0, 0, 400, 70], fill=(28, 84, 92))
@@ -278,7 +341,7 @@ def fogli():
         d.arc([300 + 5 * math.cos(a), 478 + 5 * math.sin(a), 372 - i, 540 - i], 20 * i, 20 * i + 300, fill=(34, 48, 108), width=1)
     posa("blocco", im.resize((394, 552)))
     # post-it
-    for i, (c, t) in enumerate([((250, 226, 104), "Interno 4\n= IO"), ((250, 226, 104), "password:\nNO qui!"), ((246, 160, 178), "chiama\nmamma"), ((168, 218, 150), "turno\nsabato?"), ((150, 206, 232), "luce posto\n3 sfarfalla"), ((250, 226, 104), "respira\nanche tu")]):
+    for i, (c, t) in enumerate([((250, 226, 104), "Interno 4\n= IO"), ((250, 226, 104), "password:\nNO qui!"), ((246, 160, 178), "chiama\nmamma"), ((168, 218, 150), "turno\nsabato?"), ((150, 206, 232), "posto 3:\nsfarfalla"), ((250, 226, 104), "respira\nanche tu")]):
         im, d = foglio("p", 190, 190, c)
         g = np.asarray(im, np.float32) * np.linspace(0.93, 1.04, 190)[:, None, None]
         im = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8))
@@ -295,7 +358,7 @@ def fogli():
             d.text((18, max(y + 8, 372 if '\n' not in piede else 346)), piede, font=font("Kalam", 26), fill=(176, 38, 34), spacing=-6)
         posa(nome, im)
     avviso("avviso1", "Pausa caffè", "Una cialda a testa.\nPoi si paga: barattolo\nnell'anta a sinistra.\n\nLa tazzina si lava.\nSì, anche la tua.", (124, 78, 42), "Grazie! M.")
-    avviso("avviso2", "Cena di reparto", "Venerdì 15, ore 20:30\n\nChi viene si segna qui:\n\n 1.  Marta\n 2.  Paolo + 1\n 3.  Tea\n 4.", (38, 92, 128), "turno N: portiamo\nnoi il dolce")
+    avviso("avviso2", "Cena di reparto", "Venerdì 15, ore 20:30\n\nChi viene si segna qui:\n\n 1.  Marta\n 2.  Gianni + 1\n 3.  Debora\n 4.", (38, 92, 128), "turno N: portiamo\nnoi il dolce")
     avviso("avviso3", "In caso di incendio", "1. Dai l'allarme\n2. Chiudi le porte\n3. Segui i cartelli verdi\n4. Non usare l'ascensore\n5. Punto di raccolta:\n    cortile interno", (178, 40, 34))
     im, d = foglio("piantina", 424, 300)
     d.text((14, 8), "Piano di evacuazione", font=font("B612-Bold", 22), fill=(178, 40, 34))
@@ -347,8 +410,8 @@ def fogli():
     im = im.filter(ImageFilter.GaussianBlur(9))
     d = ImageDraw.Draw(im, "RGBA")
     for _ in range(260):
-        x, yy, q = caso.random() * w, h - abs(caso.gauss(0, 0.33)) * h, caso.uniform(0.4, 1.9)
-        d.ellipse([x - q, yy - q, x + q, yy + q * 1.3], fill=(225, 232, 230, 70))
+        x, yy, q = caso.random() * w, h - abs(caso.gauss(0, 0.20)) * h, caso.uniform(0.3, 1.1)
+        d.ellipse([x - q, yy - q, x + q, yy + q * 1.3], fill=(214, 222, 220, 34))
     for x, yy, l in ((92, 170, 30), (300, 90, 46), (246, 214, 24)):
         d.line([(x, yy), (x + 2, yy + l)], fill=(214, 224, 224, 60), width=2)
     posa("specchio", im.resize((253, 200)))
@@ -407,7 +470,7 @@ def fogli():
 
 
 if __name__ == "__main__":
-    for f in (moquette, soffitto, intonaco, tessuti, piano, plastica, piastrelle, fogli):
+    for f in (moquette, soffitto, intonaco, tessuti, piano, plastica, piastrelle, fogli, estintore):
         f()
     for n in ("col", "nor"):
         salva(apri("rovere_" + n), "rovere_" + n, 80)

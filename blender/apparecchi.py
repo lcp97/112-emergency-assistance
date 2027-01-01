@@ -10,7 +10,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from genera_modelli import box, cil, collega, liscia, origine, quad, sfera, tubo, unisci
-from postazione import lastra, tornito
+from postazione import lastra, nel_foro, tornito
 
 INCL_CONSOLE = math.radians(62)  # schermi quasi in piedi
 R_BASE = 0.036
@@ -30,7 +30,7 @@ def _modulo(x, w, h, R, p, lati):
         for o in (a, f):
             o.data.transform(Matrix.Translation((x + s * (L / 2 - 0.004), 0, R_BASE + 0.0003)) @ Matrix.Rotation(s * math.pi / 2, 4, "Y"))
             p.append(o)
-    centro = Vector((x, 0.006, R_BASE + 0.022)) + R @ Vector((0, h / 2, 0))
+    centro = Vector((x, 0.006, R_BASE + 0.033)) + R @ Vector((0, h / 2, 0))
 
     def su(u, v, alt=0.0):
         return centro + R @ Vector((u, v, alt))
@@ -125,7 +125,9 @@ def console(cornetta=True):
 def lampada_led(scala=0.80):
     """Base bianca a goccia, collo flessibile, testa piatta e curva con la striscia di led sotto."""
     p = [tornito("base", [(0, 0), (0.058, 0), (0.064, 0.003), (0.064, 0.008), (0.054, 0.016), (0.030, 0.022), (0.013, 0.032), (0.0085, 0.046), (0.0078, 0.060), (0, 0.060)], "plastica_bianca", lati=56, scala=(1, 0.84), angolo=60)]
-    p.append(tornito("tasto", [(0, 0), (0.007, 0), (0.007, 0.0012), (0, 0.0016)], "alluminio", (0, -0.036, 0.0165), 24))
+    t = tornito("tasto", [(0.0078, -0.001), (0.0078, 0.0008), (0.0066, 0.0012), (0.0062, 0.0004), (0.0030, 0.0009), (0, 0.0011)], "plastica_grigia", lati=28)  # segue la pendenza della base
+    t.data.transform(Matrix.Translation((0, -0.0375, 0.0184)) @ Matrix.Rotation(math.radians(17), 4, "X"))
+    p.append(t)
     collo = [(0, 0, 0.055), (-0.006, 0.004, 0.11), (-0.020, 0.006, 0.17), (-0.022, 0.0, 0.225), (0.010, -0.010, 0.262), (0.052, -0.020, 0.262)]
     p.append(tubo("collo", collo, 0.0062, "plastica_bianca", ris=12))
     # testa: sezione a lente che segue un arco
@@ -178,7 +180,7 @@ def cuffie():
     p.append(tubo("imbottitura", arco[3:-3], 0.0100, "pelle_nera", ris=4))
     gira = Matrix.Rotation(math.pi / 2, 4, "Y")
     for s in (-1, 1):
-        q = [tornito("scocca", [(0, 0.0150), (0.020, 0.0145), (0.0275, 0.0115), (0.0315, 0.004), (0.0315, -0.006), (0, -0.006)], "plastica_nera", lati=44, scala=(1.08, 1)),
+        q = [tornito("scocca", [(0, 0.0142), (0.006, 0.0142), (0.012, 0.0143), (0.017, 0.0146), (0.0215, 0.0143), (0.0275, 0.0115), (0.0315, 0.004), (0.0315, -0.006), (0, -0.006)], "plastica_nera", lati=44, scala=(1.08, 1)),
              tornito("cuscinetto", [(0.012, -0.012), (0.020, -0.0235), (0.028, -0.0245), (0.0345, -0.0195), (0.0355, -0.012), (0.0330, -0.0055), (0, -0.0055)], "pelle_nera", lati=44, scala=(1.08, 1)),
              tornito("anello", [(0.0185, 0.0152), (0.0200, 0.0156), (0.0215, 0.0148)], "metallo_nero", lati=40, scala=(1.08, 1))]
         for o in q:
@@ -205,5 +207,5 @@ def filo_rosso(cuffie_a=(0.98, -0.14), gradi=-20):
                        (0.120, -0.110, 0.0020), (0.000, -0.088, 0.0020), (-0.095, -0.082, 0.0055)], 0.0019, "filo_rosso")]
     p.append(lastra("scatoletta", 0.072, 0.019, 0.005, 0.0, 0.0115, "plastica_nera", 0.0025, (-0.130, -0.086), 0.11))
     p.append(lastra("etichetta", 0.030, 0.011, 0.002, 0.0114, 0.0118, "plastica_grigia", 0, (-0.137, -0.0868), 0.11))
-    p.append(tubo("filo", [(-0.165, -0.090, 0.0055), (-0.230, -0.120, 0.0020), (-0.310, -0.085, 0.0020), (-0.352, 0.000, 0.0020), (-0.345, 0.100, 0.0020), (-0.270, 0.190, 0.0020), (-0.240, 0.290, 0.0020), (-0.205, 0.400, -0.004)], 0.0019, "filo_rosso"))
+    p.append(tubo("filo", [(-0.165, -0.090, 0.0055), (-0.230, -0.120, 0.0020), (-0.310, -0.085, 0.0020), (-0.352, 0.000, 0.0020), (-0.345, 0.100, 0.0020), (-0.270, 0.190, 0.0020), (-0.244, 0.290, 0.0020), *nel_foro((-0.200, 0.405), (-0.225, 0.340))], 0.0019, "filo_rosso"))
     unisci("CavoRosso", p)

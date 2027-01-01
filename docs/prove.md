@@ -1,7 +1,7 @@
 # Prove
 
 ```sh
-npm test                                            # vie e mappa contro OpenStreetMap, regole, aggiunte, tutte le notti simulate, in parallelo
+npm test                                            # modelli compressi, vie e mappa contro OpenStreetMap, regole, aggiunte, tutte le notti simulate, in parallelo
 LENTO=90 node test/guida.mjs dist cartella_foto verticale webkit   # la stessa prova su una macchina lenta: 90 ms di attesa in più a ogni fotogramma
 node test/interazioni.mjs dist cartella_foto pc     # un controllo per ogni difetto delle interazioni, con tocchi veri
 node test/guida.mjs dist cartella_foto verticale webkit   # Notte guidata: tocca solo il riquadro illuminato

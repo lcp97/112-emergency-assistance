@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { leggiModello } from './modello.ts';
 import { illumina, sondaDa, type Sonda } from './sonde.ts';
 import datiPrese from '../../data/prese.json';
 
@@ -286,7 +286,7 @@ export class Mani {
   constructor(sfere: THREE.Vector4[]) { this.sfere = sfere; this.gruppo.name = 'Mani'; }
 
   async carica(glb: ArrayBuffer, sonde: Record<string, Sonda>, dove: Record<string, number[]>, anisotropia: number, riposo: (l: Lato) => Posa) {
-    const g = await new GLTFLoader().parseAsync(glb, '');
+    const g = await leggiModello(glb);
     this.modello = g.scene;
     for (const [k, s] of Object.entries(sonde)) this.sonde.push({ p: V().fromArray(dove[k]), notte: sondaDa(s.notte, 1.12), alba: sondaDa(s.alba, 1.12) });
     g.scene.updateMatrixWorld(true);

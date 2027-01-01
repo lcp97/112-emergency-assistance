@@ -17,7 +17,7 @@ AMBIENTCG = {  # id ambientCG -> nome nel gioco
     "Carpet012": "moquette", "Fabric030": "pannello", "Fabric061": "sedia", "Plaster001": "intonaco", "Fingerprints002": "impronte",
 }
 MODELLI = [
-    "stationery_supplies", "wall_clock", "binder_notebook", "korean_fire_extinguisher_01",
+    "stationery_supplies", "binder_notebook", "korean_fire_extinguisher_01",
     "potted_plant_02", "potted_plant_04", "food_apple_01", "clipboard",
 ]
 FONT = {  # scritte, licenza OFL o Apache: servono solo a disegnare fogli e lavagna (strumenti/disegna_texture.py)

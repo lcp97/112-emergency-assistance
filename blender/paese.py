@@ -1,6 +1,7 @@
 """La vista dalle finestre: un paese del Piemonte orientale di notte, sotto la pioggia, e la stessa vista all'alba.
 
 Uso:  Blender -b --factory-startup -P blender/paese.py -- [campioni] [larghezza]
+Con NEVE=1 nell'ambiente lo stesso paese imbiancato: paese_neve_notte.webp e paese_neve_alba.webp.
 Scrive public/mondo/paese_notte.webp e paese_alba.webp (cielo trasparente). La sfocatura è quella vera di un occhio che guarda la stanza.
 Tutto è inventato: case, chiesa e strade non riproducono un luogo reale. Camera: occhi dell'operatore, quinto piano, verso -X.
 """
@@ -61,6 +62,13 @@ def materiale(nome, colore=None, ruv=0.8, emissione=None, attributo=False):
 M = {"facciata": materiale("facciata", ruv=0.9, attributo=True), "tetto": materiale("tetto", ruv=0.42, attributo=True), "vetro": materiale("vetro", (0.02, 0.025, 0.03), 0.08),
      "accesa": materiale("accesa", (0.2, 0.2, 0.2), 0.6, (1, 1, 1, 1.15), True), "strada": materiale("strada", (0.020, 0.021, 0.024), 0.36), "marciapiede": materiale("marciapiede", (0.075, 0.072, 0.068), 0.45), "auto": materiale("auto", ruv=0.22, attributo=True), "lampione": materiale("lampione", (1, 1, 1), 0.5, (1.0, 0.66, 0.34, 7)),
      "verde": materiale("verde", (0.010, 0.017, 0.009), 0.9), "colle": materiale("colle", (0.006, 0.009, 0.008), 1.0), "lontana": materiale("lontana", (1, 1, 1), 0.5, (1.0, 0.70, 0.42, 3.2)), "rossa": materiale("rossa", (1, 0, 0), 0.5, (1, 0.05, 0.02, 60))}
+NEVE = os.environ.get("NEVE") == "1"
+if NEVE:  # tetti, strade, alberi e colline coperti; resta scuro quello che sta in verticale
+    for k, c in (("tetto", (0.74, 0.77, 0.82)), ("strada", (0.42, 0.43, 0.46)), ("marciapiede", (0.70, 0.72, 0.76)), ("verde", (0.40, 0.43, 0.45)), ("colle", (0.34, 0.37, 0.42))):
+        b = next(n for n in M[k].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        for l in list(b.inputs["Base Color"].links):
+            M[k].node_tree.links.remove(l)
+        b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (*c, 1), 0.9
 mucchi = {k: ([], [], []) for k in M}  # vertici, facce, colori
 
 
@@ -192,7 +200,7 @@ for i, sx in enumerate(STRADE):
                 for a in range(4):
                     e = (a + 1) % 4
                     faccia("auto", [(x + b[a][0], y + b[a][1], h0), (x + b[e][0], y + b[e][1], h0), (x + t[e][0], y + t[e][1], h1), (x + t[a][0], y + t[a][1], h1)], col)
-                faccia("auto", [(x + u, y + v, h1) for u, v in t], tc)
+                faccia("auto", [(x + u, y + v, h1) for u, v in t], (0.72, 0.75, 0.80) if NEVE else tc)
     if i < 6:
         y = -mezza + r.uniform(0, 10)
         while y < mezza:
@@ -289,6 +297,6 @@ for nome, cielo, nebbia, esp, notte in (("notte", (0.010, 0.014, 0.026), (0.011,
         for k in ("accesa", "lontana", "lampione"):
             b = next(n for n in M[k].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
             b.inputs["Emission Strength"].default_value *= 0.35
-    sc.render.filepath = os.path.join(USCITA, f"paese_{nome}.webp")
+    sc.render.filepath = os.path.join(USCITA, f"paese_{'neve_' if NEVE else ''}{nome}.webp")
     bpy.ops.render.render(write_still=True)
-print("FATTO", {n: os.path.getsize(os.path.join(USCITA, f"paese_{n}.webp")) // 1024 for n in ("notte", "alba")}, "KB")
+print("FATTO", {n: os.path.getsize(os.path.join(USCITA, f"paese_{'neve_' if NEVE else ''}{n}.webp")) // 1024 for n in ("notte", "alba")}, "KB")

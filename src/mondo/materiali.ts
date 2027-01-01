@@ -39,6 +39,8 @@ export function stanzaPerRiflessi(min: number[], max: number[], centro: number[]
 
 type Def = { c: string; medio?: string; r: number; m?: number; tex?: string; mappe?: string; scala?: number; nor?: number; riflessi?: number; uv?: string; luce?: number; speciale?: number };
 const DEF = TABELLA as Record<string, Def>;
+/** Le immagini di cui hanno bisogno i materiali. */
+export const mappe = () => [...new Set(Object.values(DEF).filter((d) => d.tex).flatMap((d) => d.mappe!.split(' ').map((m) => `${d.tex}_${m}`))), 'plastica_ruv'];
 
 export interface Luci { scalaLuce: number; scalaAlba?: number; scalaVertici: number; scalaAmbiente: number; tinte: string[]; occhi: number[]; scrivania: number[]; sedia: number[];
   stanza: { min: number[]; max: number[] }; centralino: { gradi: number; inclinazione: number };
@@ -46,6 +48,8 @@ export interface Luci { scalaLuce: number; scalaAlba?: number; scalaVertici: num
   schermi: Record<string, { c: number[]; n: number[]; w: number; h: number }>;
   /** Luce nei punti dove si muovono le mani. */ sonde?: Record<string, Sonda>;
   postazioni: Postazione[]; /** 1 o -1: il verso in cui la porta del bagno si apre verso l'interno. */ versoPorta?: number;
+  /** Centro del quadrante dell'orologio a muro, che guarda verso z minori. */ orologio?: number[];
+  /** Ingombro di cose ferme che si possono toccare. */ scatole?: Record<string, number[][]>;
   luoghi?: Record<string, { occhi: number[]; guarda: number[]; via: number[][] }> }
 
 /**
@@ -79,8 +83,7 @@ export class Materiali {
   }
 
   async prepara() {
-    const nomi = new Set(Object.values(DEF).filter((d) => d.tex).flatMap((d) => d.mappe!.split(' ').map((m) => `${d.tex}_${m}`)));
-    await Promise.all([...nomi, 'plastica_ruv'].map(async (k) => {
+    await Promise.all(mappe().map(async (k) => {
       const t = await this.carica(`mondo/tex/${k}.webp`);
       t.flipY = false;
       t.wrapS = t.wrapT = k === 'carte_col' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;

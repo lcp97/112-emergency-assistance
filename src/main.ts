@@ -82,7 +82,7 @@ const I = new Interfaccia(ui, {
       scrivi('turno', null); entra(); I.apreNotte();
     },
     salvaCarriera: () => { scrivi('carriera', I.carriera); scrivi('finali', [...I.finali]); },
-    continua: () => { if (turno.guidata) turno = daSalvato(riprendi()); entra(); },
+    continua: () => { if (turno.guidata) turno = daSalvato(riprendi()); entra(); I.sipario.apri(orario(turno.s.ora), turno.notte.nome, 'Si riprende da dove eri rimasto.', 1.3); },
     guida: (capitolo) => {
       finisciGuida();
       guida = new Guida({ I, scena, faro, dati: datiGuida as unknown as DatiGuida, citta, capitolo, radice: ui,
@@ -180,7 +180,9 @@ function giro(ms: number) {
   requestAnimationFrame(giro);
   const adesso = ms / 1000, dt = Math.min(0.1, Math.max(0, adesso - prima));
   prima = adesso;
-  const inGioco = I.posto !== 'menu' && I.posto !== 'rapporto' && !I.opzioniAperte && !I.aiutoAperto;
+  const inGioco = I.posto !== 'menu' && I.posto !== 'rapporto' && !I.opzioniAperte && !I.aiutoAperto && !I.sipario.chiuso;
+  scena.regia.deriva = I.posto === 'menu';
+  sveglio(I.posto !== 'menu' && I.posto !== 'rapporto');
   if (guida) turno = guida.turno; // un capitolo saltato riparte da un turno nuovo
   if (inGioco) {
     for (let r = dt * prova.velocita; r > 0; r -= 0.1) turno.avanza(Math.min(0.1, r));
@@ -208,6 +210,18 @@ function giro(ms: number) {
   }
 }
 
+/** Durante il turno lo schermo del telefono non si spegne da solo: si ascolta e si legge anche senza toccare. */
+let veglia: { release(): Promise<void>; released: boolean } | null = null, vuoleVeglia = false;
+function sveglio(si: boolean) {
+  if (si === vuoleVeglia) return;
+  vuoleVeglia = si;
+  if (si) void chiediVeglia(); else { void veglia?.release().catch(() => {}); veglia = null; }
+}
+async function chiediVeglia() {
+  try { const v = await navigator.wakeLock?.request('screen'); if (!v) return; if (vuoleVeglia) veglia = v; else void v.release(); } catch { /* batteria bassa o permesso negato: si gioca lo stesso */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && vuoleVeglia && (!veglia || veglia.released)) void chiediVeglia(); });
+
 /** Se i fotogrammi scendono, prima cala la risoluzione, poi (in automatico) il livello. */
 function adatta(adesso: number, dt: number) {
   if (dt >= 0.1) { misura.n = 0; misura.da = adesso; return; }
@@ -228,6 +242,8 @@ void document.fonts?.load('700 20px "B612"').catch(() => {});
 void document.fonts?.load('700 20px "B612 Mono"').catch(() => {});
 scena.carica(schermi.tele, (f) => I.progresso(f)).then(() => {
   scena.meteo(turno.notte.meteo);
+  scena.esterno.lampi = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scena.esterno.tuono = (v) => { if (I.posto === 'sala' || I.posto === 'banco') audio.tuono(v); };
   scena.esterno.scoppio = (v) => { if (I.posto === 'sala' || I.posto === 'banco') audio.botto(v); };
   scena.cuffieVisibili(!I.cuffie);
   scena.regia.sensibilita = opz.sensibilita;

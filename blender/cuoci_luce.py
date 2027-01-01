@@ -10,7 +10,7 @@ ruoli = {}
 for g, lista in gruppi.items():
     for o in lista:
         r = o["ruolo"]
-        k = f'{o["gioco"]}_{r}' if r and r != "SchermoAltri" else ("SchermiAltri" if r else (f'FissoL{o["dens"]:.2f}' if g == "L" else "FissoV"))
+        k = f'{o["gioco"]}_{r}' if r and "Altri" not in r else (r.replace("SchermoA", "SchermiA") if r else (f'FissoL{o["dens"]:.2f}' if g == "L" else "FissoV"))
         ruoli.setdefault((g, k), []).append(o)
 oggetti = {}
 
@@ -31,7 +31,7 @@ def unisci_tutti(lista, nome):
 for (g, nome), lista in ruoli.items():
     perno, ruolo = Vector(lista[0]["perno"]), lista[0]["ruolo"]
     o = unisci_tutti(lista, nome)
-    if g == "V" and ruolo and ruolo not in ("Schermo", "SchermoAltri", "Display", "Videowall"):
+    if g == "V" and ruolo and ruolo not in ("Schermo", "SchermoAltri", "TelefoniAltri", "TelefoniAltri2", "Display", "Videowall"):
         o.data.transform(Matrix.Translation(-perno))
         o.location = perno
     oggetti[nome] = (g, o, ruolo)
@@ -222,10 +222,58 @@ salva_webp(np.cbrt(np.clip(meta(px) / scala_a2, 0, 1)), "alba_leggera", 80)
 fa_giorno(False)
 
 # ------------------------------------------------------------- luce per vertice
+def distendi(me, v, giri=3):
+    """Toglie le chiazze di rumore dalla luce sui vertici: ognuno si media con i vicini che guardano dalla stessa parte e hanno luce simile. Conta i vertici nello stesso punto una volta sola."""
+    n = len(me.vertices)
+    co, no = np.empty(n * 3, np.float32), np.empty(n * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    me.vertices.foreach_get("normal", no)
+    no = no.reshape(-1, 3)
+    e = np.empty(len(me.edges) * 2, np.int32)
+    me.edges.foreach_get("vertices", e)
+    a, b = np.concatenate([e[::2], e[1::2]]), np.concatenate([e[1::2], e[::2]])
+    liscio = np.clip((no[a] * no[b]).sum(1), 0, 1) ** 8
+    c = v[:, :3].copy()
+    for _ in range(giri):
+        l = np.log(c.mean(1) + 0.01)
+        w = (liscio * np.exp(-((l[a] - l[b]) ** 2) / (2 * 0.30 ** 2)) * 0.7)[:, None]
+        s, k = c.copy(), np.ones((n, 1), np.float32)
+        np.add.at(s, a, c[b] * w)
+        np.add.at(k, a, w)
+        c = s / k
+    v[:, :3] = c
+    return v
+
+
+def scopri(me, v):
+    """I vertici nascosti dietro un foglio incollato (il cartello sulla porta) escono neri e sporcano tutto attorno: prendono la luce dei vicini scoperti."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.kdtree import KDTree
+    albero = BVHTree.FromPolygons([x.co for x in me.vertices], [p.vertices for p in me.polygons])
+    sotto = [albero.ray_cast(x.co + x.normal * 0.0004, x.normal, 0.004)[0] is not None for x in me.vertices]
+    if not any(sotto) or all(sotto):
+        return v
+    liberi = [x for x, c in zip(me.vertices, sotto) if not c]
+    kd = KDTree(len(liberi))
+    for x in liberi:
+        kd.insert(x.co, x.index)
+    kd.balance()
+    for x in (x for x, c in zip(me.vertices, sotto) if c):
+        vicini = [(i, d) for _, i, d in kd.find_n(x.co, 24) if me.vertices[i].normal.dot(x.normal) > 0.9][:6]
+        if vicini:
+            w = np.array([1 / (d + 0.01) for _, d in vicini])
+            v[x.index, :3] = (v[[i for i, _ in vicini], :3] * w[:, None]).sum(0) / w.sum()
+    return v
+
+
 bk.target = "VERTEX_COLORS"
 sc.cycles.samples = CAMPIONI
 tutti = []
+SCORRE = {"Liquido", "Getto", "Acqua"}  # compaiono solo a tratti: non devono lasciare la loro ombra dentro tazze e lavandini vuoti
 for nome, (g, o, r) in oggetti.items():
+    for _, l, rl in oggetti.values():
+        if rl in SCORRE:
+            l.hide_render = r not in SCORRE
     if g != "V" or r in SENZA_LUCE or r == "SchermoAltri":
         continue
     bpy.ops.object.select_all(action="DESELECT")
@@ -236,7 +284,8 @@ for nome, (g, o, r) in oggetti.items():
     bpy.ops.object.bake(type="DIFFUSE")
     v = np.empty(len(a.data) * 4, np.float32)
     a.data.foreach_get("color", v)
-    tutti.append((a, v.reshape(-1, 4)))
+    v = v.reshape(-1, 4)
+    tutti.append((a, distendi(o.data, scopri(o.data, v) if r == "Porta" else v)))
 scala_v = float(np.percentile(np.concatenate([v[:, :3].max(1) for a, v in tutti]), 99.7))
 for a, v in tutti:
     v[:, :3] = np.cbrt(np.clip(v[:, :3] / scala_v, 0, 1))
@@ -346,6 +395,8 @@ json.dump({
     "occhi": gl(OCCHI), "scrivania": gl(SCR), "sedia": gl((S.x, S.y - 0.80, 0)), "stanza": {"min": [-A.X, 0, -A.Y], "max": [A.X, A.H, A.Y]},
     "portatile": gl(su(*POSTO_PORTATILE)), "gradiPortatile": GRADI_PORTATILE, "legende": G.LEGENDE, "celle": G.CELLE,
     "centralino": {"gradi": GRADI_CONSOLE, "inclinazione": round(C.INCL_CONSOLE, 4)},
+    "orologio": gl((OROLOGIO[0], OROLOGIO[1] + 0.0225, OROLOGIO[2])),
+    "scatole": {"caffe_Macchina": [gl((MACCHINA[0][0], MACCHINA[1][1], MACCHINA[2][0])), gl((MACCHINA[0][1], MACCHINA[1][0], MACCHINA[2][1]))]},
     "schermi": {k: {"c": gl(v["c"]), "n": gl(v["n"]), "w": round(v["w"], 4), "h": round(v["h"], 4)} for k, v in schermi.items()},
     "postazioni": POSTAZIONI, "luoghi": LUOGHI, "versoPorta": 1,
 }, open(os.path.join(USCITA, "luci.json"), "w"), indent=1)

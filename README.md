@@ -2,11 +2,13 @@
 
 Un gioco in prima persona: una notte, dalle 22 alle 6, da centralinista del 112 nel Piemonte orientale. Si gioca nel browser, da computer e da telefono.
 
+![La sala operativa vista dalla scrivania](docs/schermate/sala.jpg)
+
 **È un gioco, non formazione sanitaria.** In un'emergenza vera chiama il 112.
 
 ## Giocare
 
-**[Gioca nel browser](https://lcp97.github.io/112-emergency-assistance/)**, da computer o da telefono, senza installare nulla. La pagina si aggiorna da sola a ogni modifica su `main`.
+**[Gioca nel browser](https://lcp97.github.io/112-emergency-assistance/)**, da computer o da telefono, senza installare nulla. La pagina si aggiorna da sola a ogni modifica su `main`. Sul telefono, «Aggiungi alla schermata Home» lo apre a tutto schermo, come un'app.
 
 Per provarlo in locale:
 
@@ -94,6 +96,7 @@ Serve Blender 5.3.1. Non occorre per compilare il gioco.
 python3 strumenti/scarica_asset.py
 python3 strumenti/disegna_texture.py
 Blender -b --factory-startup -P blender/paese.py -- 160 3072
+NEVE=1 Blender -b --factory-startup -P blender/paese.py -- 96   # lo stesso paese sotto la neve, per le notti di neve
 Blender -b --factory-startup -P blender/componi_sala.py -- cuoci 256 4096
 node strumenti/comprimi.mjs public/mondo/sala.glb sala_ridotta.glb
 ```
@@ -102,4 +105,4 @@ Le mani in prima persona: `python3 blender/mani.py cartella_mpfb2 cartella_asset
 
 I colleghi si rifanno a parte con `python3 blender/colleghi.py cartella_mpfb2 cartella_asset public/mondo/colleghi.glb`: le istruzioni sono in testa allo script.
 
-`componi_sala.py -- prova cartella` fa invece solo degli scatti di controllo, in un minuto. Colori e superfici stanno in `src/mondo/materiali.json`, usato sia da Blender sia dal gioco. `disegna_texture.py` richiede Pillow e numpy. L'ultimo comando richiede `@gltf-transform/core`, `extensions` e `functions`; il file ridotto prende il posto di `sala.glb`.
+`componi_sala.py -- prova cartella` fa invece solo degli scatti di controllo, in un minuto. Colori e superfici stanno in `src/mondo/materiali.json`, usato sia da Blender sia dal gioco. `disegna_texture.py` richiede Pillow e numpy. L'ultimo comando va lanciato una volta sola sul file appena calcolato; il risultato prende il posto di `sala.glb`. Nella repo i modelli restano semplici: `npm run build` li comprime per la pagina (`strumenti/stringi.ts`), e il gioco scarica circa un terzo dei dati.
