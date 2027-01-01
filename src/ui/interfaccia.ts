@@ -368,7 +368,7 @@ export class Interfaccia {
   }
   private versata(testo: string) { this.avvisa(testo + ' Toccala per asciugare.', 'giallo', 8); this.scena.colleghi.reagisce('sinistra', 'ride', 0.8); }
 
-  private linea(n: number) { const c = this.turno.linea(n); if (c && c.stato !== 'attiva') this.rispondi(c.id); else if (!c) this.audio.suona('clic'); }
+  private linea(n: number) { const c = this.turno.linea(n) ?? (this.turno.attiva ? undefined : this.turno.con('squilla')[0]); /* col dito è facile prendere la riga accanto */ if (c && c.stato !== 'attiva') this.rispondi(c.id); else if (!c) this.audio.suona('clic'); }
   private rispondi(id: string) {
     if (this.turno.bisogni.dorme > 0) return;
     if (this.pause.pausa) { this.pause.torna(() => this.rispondi(id)); return; }

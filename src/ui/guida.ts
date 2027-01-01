@@ -14,6 +14,8 @@ interface Passo {
   luce?: string[] | (() => string[]);
   /** Oggetto della sala da toccare. */
   oggetto?: (b: Bersaglio) => boolean;
+  /** Dove puntare il riquadro, se l'oggetto è fatto di più pezzi. */
+  mira?: (b: Bersaglio) => boolean;
   fatto: () => boolean;
   inizio?: () => void;
   /** L'orologio corre solo quando si aspetta qualcosa. */
@@ -98,7 +100,7 @@ export class Guida {
     this.turno.fermo = p.corre === undefined;
     this.turno.ritmoGuidato = p.corre ?? 0;
     p.inizio?.();
-    if (p.oggetto) this.scena.guarda(p.oggetto);
+    if (p.oggetto) this.scena.guarda(p.mira ?? p.oggetto);
   }
   get passo(): Passo | undefined { return this.passi[this.n]; }
 
@@ -116,7 +118,7 @@ export class Guida {
     return [
       () => { const r = this.scena.regia.imb; return [
         { testo: 'Ciao, sono Marta, la capoturno. Stanotte sto accanto a te. Trascina per guardarti intorno.', fatto: () => I.posto !== 'sala' || Math.abs(this.scena.regia.imb - r) > 0.25, aiuto: 'Tieni premuto sullo schermo e sposta il dito, o il mouse, di lato.' },
-        { testo: 'Questo è il centralino. Quando qualcuno chiama, una linea lampeggia. Toccalo.', oggetto: (b) => b.tipo === 'linea' || b.tipo === 'tasto', fatto: () => this.toccato },
+        { testo: 'Questo è il centralino. Quando qualcuno chiama, una linea lampeggia. Toccalo.', oggetto: (b) => b.tipo === 'linea' || b.tipo === 'tasto' || b.tipo === 'telefono', mira: (b) => b.tipo === 'linea' && b.n === 3, fatto: () => this.toccato },
         { testo: 'Davanti hai due monitor. Questo è la scheda: toccalo.', oggetto: (b) => b.tipo === 'schermo' && b.nome === 'scheda', luce: ['#hud [data-a=apri][data-v=scheda]'], fatto: () => I.posto === 'banco' },
         { testo: 'Nella scheda scrivi dove, che cosa e quanto è grave. Ora apri la mappa.', luce: ['.schede [data-v=mappa]'], fatto: () => this.toccato || (!I.largo && I.scheda === 'mappa'), aiuto: 'Tocca Mappa, nella riga accesa.' },
         { testo: 'Da qui mandi le ambulanze. I protocolli sono sul foglio a sinistra dei monitor: aprili.', luce: ['.schede [data-v=protocolli]'], fatto: () => I.scheda === 'protocolli' },
@@ -230,10 +232,10 @@ export class Guida {
   /** Il trascinamento può portare l'oggetto fuori vista: a dito alzato lo sguardo torna su ciò che va toccato. */
   private inquadra(p: Passo, adesso: number) {
     if (!p.oggetto || this.I.posto !== 'sala' || this.scena.regia.trascina || adesso - this.ultimoSguardo < 1.2) return;
-    const q = this.scena.dove(p.oggetto), m = 50;
+    const q = this.scena.dove(p.mira ?? p.oggetto), m = 50;
     if (q && q[0] > m && q[0] < innerWidth - m && q[1] > m && q[1] < innerHeight - m) return;
     this.ultimoSguardo = adesso;
-    this.scena.guarda(p.oggetto);
+    this.scena.guarda(p.mira ?? p.oggetto);
   }
 
   private ultimoScorri = 0;
@@ -247,7 +249,7 @@ export class Guida {
       return r;
     }
     if (p.oggetto && this.I.posto === 'sala') {
-      const q = this.scena.dove(p.oggetto);
+      const q = this.scena.dove(p.mira ?? p.oggetto);
       if (q) return new DOMRect(q[0] - 34, q[1] - 34, 68, 68);
     }
     return null;

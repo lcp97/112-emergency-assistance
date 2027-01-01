@@ -193,6 +193,7 @@ export class Scena {
       m.customProgramCacheKey = () => 'schermo';
       return m;
     };
+    const { gradi, inclinazione } = this.luci.centralino, fuori = new THREE.Vector3(0, Math.cos(inclinazione), Math.sin(inclinazione)).applyAxisAngle(new THREE.Vector3(0, 1, 0), gradi * Math.PI / 180);
     gltf.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -201,6 +202,7 @@ export class Scena {
       const orig = m.material as THREE.MeshStandardMaterial;
       if (!this.nodi.has(nome)) this.nodi.set(nome, m.parent !== gltf.scene ? m.parent! : m);
       const [gioco, ruolo] = nome.split('_');
+      if (ruolo === 'Display' || gioco === 'centralino') m.position.addScaledVector(fuori, 0.0006); // il vetro è a tre decimi: con le misure arrotondate del modello sfarfalla
       if (ruolo === 'Schermo' || ruolo === 'Display') m.material = schermo(gioco as NomeSchermo, FORZA[gioco] ?? 0.5);
       else if (ruolo === 'Videowall') m.material = schermo('videowall', 0.62);
       else if (nome === 'SchermiAltri') m.material = schermo('mappa', FORZA.mappa);
@@ -281,8 +283,17 @@ export class Scena {
     for (const s of ['scheda', 'mappa', 'portatile'] as const) agg(s + '_Schermo', { tipo: 'schermo', nome: s });
     agg('protocolli_Foglio', { tipo: 'schermo', nome: 'protocolli' }, 0.03);
     agg('sala_Videowall', { tipo: 'schermo', nome: 'videowall' });
-    for (let i = 1; i <= 4; i++) agg('centralino_Linea' + i, { tipo: 'linea', n: i }, 0.004);
-    for (const t of ['Rispondi', 'Attesa', 'Trasferisci', 'Chiudi']) agg('centralino_Tasto' + t, { tipo: 'tasto', nome: t }, 0.004);
+    // I tasti del telefono stanno su un vetro inclinato: zone inclinate come lui, una contro l'altra, così il dito non finisce sul monitor dietro.
+    const { gradi, inclinazione } = this.luci.centralino, giro = new THREE.Euler(inclinazione - Math.PI / 2, gradi * Math.PI / 180, 0, 'YXZ'), alto = new THREE.Vector3(0, 1, 0).applyEuler(giro);
+    const tasto = (nodo: string, b: Bersaglio, sopra = 0, h = 0) => {
+      const s = this.scatola(nodo); s.getSize(dim); s.getCenter(cen);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(dim.x + 0.004, h || dim.y / Math.sin(inclinazione) + 0.002, 0.008));
+      m.position.copy(cen).addScaledVector(alto, sopra); m.rotation.copy(giro); m.updateMatrixWorld();
+      this.cliccabili.push({ o: m, b });
+    };
+    for (let i = 1; i <= 4; i++) tasto('centralino_Linea' + i, { tipo: 'linea', n: i });
+    for (const t of ['Rispondi', 'Attesa', 'Trasferisci', 'Chiudi']) tasto('centralino_Tasto' + t, { tipo: 'tasto', nome: t });
+    tasto('centralino_Linea1', { tipo: 'linea', n: 1 }, 0.029, 0.034); // anche l'intestazione vale come prima linea
     agg('telefono_Cornetta', { tipo: 'telefono' }, 0.014);
     agg('lampada_Luce', { tipo: 'lampada' }, 0.02);
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, 0.10)); // la base con il tasto fa parte del modello fisso
@@ -407,7 +418,7 @@ export class Scena {
     stati.forEach((s, i) => {
       const m = this.tasti.get('Linea' + (i + 1));
       if (!m) return;
-      const [col, f] = s === 'squilla' ? [0xffb35a, lamp ? 0.5 : 0] : s === 'attesa' ? [0xffd870, lento ? 0.14 : 0] : s === 'persa' ? [0xff7a66, lento ? 0.25 : 0] : [0x000000, 0];
+      const [col, f] = s === 'squilla' ? [0xffb35a, lamp ? 0.2 : 0] : s === 'attesa' ? [0xffd870, lento ? 0.14 : 0] : s === 'persa' ? [0xff7a66, lento ? 0.25 : 0] : [0x000000, 0];
       m.color.setHex(col).multiplyScalar(f);
       squilla ||= s === 'squilla';
     });
@@ -448,7 +459,7 @@ export class Scena {
         const t = new THREE.WebGLRenderTarget(w * r, h * r, { type: THREE.HalfFloatType, samples: 4 });
         this.composer = new EffectComposer(this.renderer, t);
         this.composer.addPass(new RenderPass(this.scena, this.regia.camera));
-        this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.16, 0.5, 0.85);
+        this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.16, 0.5, 2.2); // soglia sopra il piano chiaro della scrivania: brillano solo le luci
         this.composer.addPass(this.bloom);
         this.composer.addPass(new OutputPass());
         this.pellicola = new ShaderPass(PELLICOLA);

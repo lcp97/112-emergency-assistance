@@ -230,6 +230,7 @@ export class Appunti {
     this.g = c.getContext('2d')!; this.t = new THREE.CanvasTexture(c);
     this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8;
     const m = new THREE.MeshStandardMaterial({ map: this.t, roughness: 0.85, envMapIntensity: 0.2 });
+    m.color.setScalar(1.75); // le sonde stanno sopra il banco: qui sotto il faretto arriva più luce
     illumina(m, luce, false);
     // segue la piega del foglio modellato (`carta` in blender/postazione.py), appena sopra
     const f = new THREE.PlaneGeometry(0.150, 0.2098, 12, 12), p = f.attributes.position as THREE.BufferAttribute;
