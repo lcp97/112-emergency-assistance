@@ -15,7 +15,7 @@ from genera_modelli import box, cil, collega, estruso, liscia, mat, origine, qua
 from postazione import carta, lastra, tornito
 
 X, Y, H = 5.5, 4.5, 3.0  # semilati e altezza
-FASCIA = 1.02  # altezza della fascia di colore
+FASCIA = 1.02  # fin dove arriva la vernice nei corridoi
 PORTA = (1.0, 2.6)  # porta a vetro del corridoio, sulla parete est
 BAGNO = (3.15, 4.0)  # porta del bagno, sulla parete sud
 CAFFE = (-5.2, -2.9)  # mobile del caffè, sulla parete sud
@@ -41,19 +41,21 @@ def parete(nome, asse, dove, a, b, z0, z1, verso, materiale, spess=0.0):
     return collega(me, nome, materiale)
 
 
-def muro_dipinto(p, asse, dove, a, b, verso, vuoti=(), alto=H):
-    """Muro con fascia bassa colorata e filetto; vuoti = (da, a, z0, z1)."""
-    tagli = sorted({a, b} | {x for v in vuoti for x in v[:2]})
+def muro_dipinto(p, asse, dove, a, b, verso, vuoti=(), alto=H, chiari=()):
+    """Parete di pannelli rossi; vuoti = (da, a, z0, z1); chiari = (da, a): colonne color crema."""
+    tagli = sorted({a, b} | {x for v in (*vuoti, *chiari) for x in v[:2]})
     for u0, u1 in zip(tagli, tagli[1:]):
         fori = [v for v in vuoti if v[0] <= u0 + 1e-6 and v[1] >= u1 - 1e-6]
         pezzi = [(0.0, alto)]
         for _, _, z0, z1 in fori:
             pezzi = [q for s, e in pezzi for q in ((s, min(e, z0)), (max(s, z1), e)) if q[1] - q[0] > 1e-4]
+        crema = any(c[0] <= u0 + 1e-6 and c[1] >= u1 - 1e-6 for c in chiari)
         for s, e in pezzi:
-            if s < FASCIA:
-                p.append(parete("fascia", asse, dove, u0, u1, s, min(e, FASCIA), verso, "vernice"))
-            if e > FASCIA:
-                p.append(parete("muro", asse, dove, u0, u1, max(s, FASCIA), e, verso, "intonaco"))
+            p.append(parete("muro", asse, dove, u0, u1, s, e, verso, "crema" if crema else "vernice"))
+            if not crema:  # giunti tra un pannello e l'altro
+                n = round((u1 - u0) / 1.2)
+                for k in range(1, n):
+                    p.append(lungo("giunto", asse, dove, u0 + (u1 - u0) * k / n - 0.003, u0 + (u1 - u0) * k / n + 0.003, (s + e) / 2, 0.0012, e - s, verso, "metallo_nero", 0))
 
 
 def lungo(nome, asse, dove, a, b, z, sp, alt, verso, materiale, smusso=0.002):
@@ -73,19 +75,17 @@ def stanza():
     unisci("Pavimento", p)
 
     p = []
-    muro_dipinto(p, "y", Y, -X, X, -1)
-    muro_dipinto(p, "y", -Y, -X, X, 1, [(BAGNO[0], BAGNO[1], 0, 2.1)])
-    muro_dipinto(p, "x", X, -Y, Y, -1, [(PORTA[0], PORTA[1], 0, 2.3)])
-    muro_dipinto(p, "x", -X, -Y, Y, 1, [(c - FL / 2, c + FL / 2, FB, FA) for c in FINESTRE])
+    muro_dipinto(p, "y", Y, -X, X, -1, chiari=[(-X, -X + 0.35), (-3.45, -3.05), (3.05, 3.45), (X - 0.35, X)])
+    muro_dipinto(p, "y", -Y, -X, X, 1, [(BAGNO[0], BAGNO[1], 0, 2.1)], chiari=[(-2.02, -1.64), (2.55, 2.90), (X - 0.35, X)])
+    muro_dipinto(p, "x", X, -Y, Y, -1, [(PORTA[0], PORTA[1], 0, 2.3)], chiari=[(-Y, -Y + 0.3), (0.78, 1.0), (2.6, 2.85), (Y - 0.3, Y)])
+    muro_dipinto(p, "x", -X, -Y, Y, 1, [(c - FL / 2, c + FL / 2, FB, FA) for c in FINESTRE], chiari=[(-Y, -Y + 0.3), (-1.65, -1.05), (1.05, 1.65), (Y - 0.3, Y)])
     unisci("Pareti", p)
 
     d = []
-    # battiscopa, filetto tra le due tinte, canaline con prese
+    # battiscopa, canaline con prese
     tratti = [("y", Y, -X, X, -1), ("y", -Y, -X, BAGNO[0] - 0.07, 1), ("y", -Y, BAGNO[1] + 0.07, X, 1), ("x", X, -Y, PORTA[0] - 0.07, -1), ("x", X, PORTA[1] + 0.07, Y, -1), ("x", -X, -Y, Y, 1)]
     for a, dove, u0, u1, v in tratti:
         d.append(lungo("battiscopa", a, dove, u0, u1, 0.05, 0.014, 0.10, v, "metallo_nero"))
-        if not (a == "x" and dove < 0):
-            d.append(lungo("filetto", a, dove, CAFFE[1] + 0.02 if (a == "y" and dove < 0 and u0 < -5) else u0, u1, FASCIA, 0.010, 0.030, v, "rovere"))
     for a, dove, u0, u1, v in ((("x", X, -Y, 0.93, -1)), ("y", -Y, -2.75, 3.05, 1)):
         d.append(lungo("canalina", a, dove, u0, u1, 0.30, 0.030, 0.075, v, "plastica_chiara", 0.004))
         n = int((u1 - u0) / 1.3)
@@ -107,9 +107,9 @@ def stanza():
             f.append(parete("spalla", "y", c + s * FL / 2, -X - 0.20, -X, FB, FA, -s, "intonaco"))
         f.append(piano_xy("cielino", -X - 0.20, c - FL / 2, -X, c + FL / 2, FA, "intonaco", False))
         for s in (-1, 1):
-            f.append(box("tel", (0.065, 0.060, h), (x, c + s * (FL / 2 - 0.03), zc), "metallo_nero", 0.004, 1))
-            f.append(box("tel", (0.065, FL, 0.060), (x, c, zc + s * (h / 2 - 0.03)), "metallo_nero", 0.004, 1))
-        f.append(box("mont", (0.055, 0.070, h), (x, c, zc), "metallo_nero", 0.004, 1))
+            f.append(box("tel", (0.065, 0.060, h), (x, c + s * (FL / 2 - 0.03), zc), "telaio_rosso", 0.004, 1))
+            f.append(box("tel", (0.065, FL, 0.060), (x, c, zc + s * (h / 2 - 0.03)), "telaio_rosso", 0.004, 1))
+        f.append(box("mont", (0.055, 0.070, h), (x, c, zc), "telaio_rosso", 0.004, 1))
         f.append(lastra("davanzale", 0.30, FL + 0.10, 0.012, FB - 0.030, FB, "davanzale", 0.004, (-X - 0.05, c), n=3))
         f.append(box("rosetta", (0.012, 0.030, 0.070), (x + 0.036, c + 0.035, zc - 0.1), "alluminio", 0.004, 1))
         f.append(box("maniglia", (0.018, 0.020, 0.125), (x + 0.062, c + 0.035, zc - 0.145), "alluminio", 0.006, 2))
@@ -137,7 +137,7 @@ def soffitto():
     for i, j in spenti:  # pannelli LED spenti: di notte si lavora con le lampade
         x, y = cella(i, j)
         p.append(box("cornice", (0.585, 0.585, 0.012), (x, y, H - 0.006), "plastica_chiara", 0.002, 1))
-        p.append(box("opale", (0.545, 0.545, 0.004), (x, y, H - 0.0125), "opale", 0))
+        p.append(box("opale", (0.545, 0.545, 0.004), (x, y, H - 0.0125), "opale_acceso" if any(abs(x - a) + abs(y - b) < 0.01 for a, b in MINIMO) else "opale", 0))
     for i, j in ((6, 2), (2, 7), (16, 7), (10, 12)):  # bocchette d'aria
         x, y = cella(i, j)
         p.append(box("bocca", (0.585, 0.585, 0.008), (x, y, H - 0.004), "gomma", 0))
@@ -161,38 +161,13 @@ def soffitto():
     unisci("Plafoniere", l)
 
 
+MINIMO = [(-X + (i + 0.5) * 0.6, -Y + (j + 0.5) * 0.6) for i, j in ((4, 4), (4, 11), (13, 4), (13, 11), (9, 8))]  # cinque dei pannelli spenti restano accesi al minimo
 FARETTI = [(-4.1, -3.55), (-1.15, -1.58), (-0.3, -3.35), (2.5, -3.35), (4.9, 0.0), (4.9, 1.8)]  # poche luci basse sui passaggi
 
 
 def parete_nord():
-    """Videowall in una boiserie di listelli di rovere su feltro nero, con luce radente nascosta dietro."""
-    d, li, gola = [], [], []
-    d.append(parete("feltro", "y", Y - 0.012, -X, X, 0.10, H, -1, "feltro"))
-    passo, n = 0.066, int(2 * X / 0.066)
-    for i in range(n):
-        x = -X + 0.045 + i * passo
-        for z0, z1 in (((0.72, H - 0.02),) if abs(x) > VW / 2 + 0.17 else ((0.72, VZ - VH / 2 - 0.12), (VZ + VH / 2 + 0.12, H - 0.02))):
-            if z1 - z0 < 0.03:
-                continue
-            k = max(1, round((z1 - z0) / 0.19))
-            vs, fs, uv = [], [], []
-            for j in range(k + 1):
-                z = z0 + (z1 - z0) * j / k
-                vs += [(x - 0.019, Y - 0.013, z), (x - 0.019, Y - 0.040, z), (x + 0.019, Y - 0.040, z), (x + 0.019, Y - 0.013, z)]
-            for j in range(k):
-                for a in range(3):
-                    fs.append((j * 4 + a, (j) * 4 + a + 1, (j + 1) * 4 + a + 1, (j + 1) * 4 + a))
-            me = bpy.data.meshes.new("listello")
-            me.from_pydata(vs, [], fs)
-            u0 = caso.random() * 4  # ogni listello pesca una venatura diversa
-            lay = me.uv_layers.new(name="UVMap")
-            for l in me.loops:
-                q = me.vertices[l.vertex_index].co
-                lay.data[l.index].uv = (q.z + u0, u0 * 7 + (l.vertex_index % 4) * 0.02)
-            o = collega(me, "listello", "rovere")
-            o["uv_ok"] = 1
-            li.append(o)
-    unisci("Listelli", li)
+    """Videowall incassato nei pannelli rossi, con luce radente nascosta dietro, sopra un mobile basso."""
+    d, gola = [], []
     # mobile basso continuo con ante e fessura
     m = [box("mobile", (2 * X - 0.02, 0.36, 0.52), (0, Y - 0.19, 0.36), "vernice_scura", 0.003, 1), lastra("top", 2 * X - 0.01, 0.39, 0.006, 0.620, 0.645, "piano", 0.002, (0, Y - 0.20), n=2),
          box("zoccolo", (2 * X - 0.02, 0.30, 0.10), (0, Y - 0.16, 0.05), "metallo_nero", 0)]
@@ -241,15 +216,15 @@ def corridoio():
         p.append(box("gamba", (0.34, 0.04, 0.42), (X + 1.66, y, 0.215), "metallo_nero", 0.003, 1))
     # infisso verso la sala
     for y in (a + 0.03, b - 0.03):
-        p.append(box("inf", (0.18, 0.06, 2.3), (X + 0.06, y, 1.15), "metallo_nero", 0.003, 1))
-    p.append(box("inf", (0.18, b - a, 0.06), (X + 0.06, (a + b) / 2, 2.27), "metallo_nero", 0.003, 1))
+        p.append(box("inf", (0.18, 0.06, 2.3), (X + 0.06, y, 1.15), "telaio_rosso", 0.003, 1))
+    p.append(box("inf", (0.18, b - a, 0.06), (X + 0.06, (a + b) / 2, 2.27), "telaio_rosso", 0.003, 1))
     m = a + 0.06 + 0.94  # anta apribile e vetro fisso
-    p.append(box("inf", (0.12, 0.05, 2.24), (X + 0.06, m, 1.12), "metallo_nero", 0.003, 1))
+    p.append(box("inf", (0.12, 0.05, 2.24), (X + 0.06, m, 1.12), "telaio_rosso", 0.003, 1))
     for y0, y1 in ((a + 0.06, m - 0.025), (m + 0.025, b - 0.06)):
         for z, h in ((0.05, 0.10), (2.21, 0.07)):
-            p.append(box("trav", (0.045, y1 - y0, h), (X + 0.06, (y0 + y1) / 2, z), "metallo_nero", 0.002, 1))
+            p.append(box("trav", (0.045, y1 - y0, h), (X + 0.06, (y0 + y1) / 2, z), "telaio_rosso", 0.002, 1))
         for y in (y0 + 0.025, y1 - 0.025):
-            p.append(box("mont", (0.045, 0.05, 2.2), (X + 0.06, y, 1.12), "metallo_nero", 0.002, 1))
+            p.append(box("mont", (0.045, 0.05, 2.2), (X + 0.06, y, 1.12), "telaio_rosso", 0.002, 1))
     p.append(tubo("maniglione", [(X + 0.035, m - 0.075, 0.82), (X - 0.012, m - 0.075, 0.84), (X - 0.012, m - 0.075, 1.30), (X + 0.035, m - 0.075, 1.32)], 0.011, "alluminio"))
     p.append(carta("tirare", 0.11, 0.030, (X + 0.032, m - 0.16, 1.40), (math.pi / 2, 0, -math.pi / 2)))
     unisci("Corridoio", p)

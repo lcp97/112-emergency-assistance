@@ -117,9 +117,9 @@ export class Guida {
       () => { const r = this.scena.regia.imb; return [
         { testo: 'Ciao, sono Marta, la capoturno. Stanotte sto accanto a te. Trascina per guardarti intorno.', fatto: () => I.posto !== 'sala' || Math.abs(this.scena.regia.imb - r) > 0.25, aiuto: 'Tieni premuto sullo schermo e sposta il dito, o il mouse, di lato.' },
         { testo: 'Questo è il centralino. Quando qualcuno chiama, una linea lampeggia. Toccalo.', oggetto: (b) => b.tipo === 'linea' || b.tipo === 'tasto', fatto: () => this.toccato },
-        { testo: 'Davanti hai tre monitor. Questo è la scheda: toccalo.', oggetto: (b) => b.tipo === 'schermo' && b.nome === 'scheda', luce: ['#hud [data-a=apri][data-v=scheda]'], fatto: () => I.posto === 'banco' },
+        { testo: 'Davanti hai due monitor. Questo è la scheda: toccalo.', oggetto: (b) => b.tipo === 'schermo' && b.nome === 'scheda', luce: ['#hud [data-a=apri][data-v=scheda]'], fatto: () => I.posto === 'banco' },
         { testo: 'Nella scheda scrivi dove, che cosa e quanto è grave. Ora apri la mappa.', luce: ['.schede [data-v=mappa]'], fatto: () => this.toccato || (!I.largo && I.scheda === 'mappa'), aiuto: 'Tocca Mappa, nella riga accesa.' },
-        { testo: 'Da qui mandi le ambulanze. Il terzo schermo sono i protocolli: aprilo.', luce: ['.schede [data-v=protocolli]'], fatto: () => I.scheda === 'protocolli' },
+        { testo: 'Da qui mandi le ambulanze. I protocolli sono sul foglio a sinistra dei monitor: aprili.', luce: ['.schede [data-v=protocolli]'], fatto: () => I.scheda === 'protocolli' },
         { testo: 'Sono i tuoi promemoria. Se ti perdi, tocca «?». Ora torna alla sala.', luce: ['#banco [data-a=indietro]'], fatto: () => I.posto === 'sala' },
         { testo: 'E quello è il tuo portatile, per le pause. Toccalo per dirmi che l\'hai visto.', oggetto: (b) => b.tipo === 'schermo' && b.nome === 'portatile', luce: ['#hud [data-a=apri][data-v=portatile]'], fatto: () => this.toccato },
       ]; },

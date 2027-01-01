@@ -137,7 +137,8 @@ def piano():
     for cx, cy in ((690, 300), (735, 345)):
         r = np.hypot(xx - cx, yy - cy)
         ruv -= 0.10 * np.exp(-((r - 34) / 2.2) ** 2) * (0.5 + 0.5 * rumore(L, 24, 15))
-    salva(np.repeat((col + gr * 22)[..., None], 3, 2) * np.array([1.05, 1.0, 0.95]), "piano_col", 80)
+    legno = np.rot90(np.asarray(apri("rovere_col"), np.float32))  # laminato chiaro, venatura lungo il banco
+    salva(np.array([203, 191, 172]) + (legno - legno.mean((0, 1))) * 0.62 * np.array([1, 1.02, 1.05]), "piano_col", 86)
     salva(np.repeat((np.clip(ruv + gr * 0.2, 0.2, 0.9) * 255)[..., None], 3, 2), "piano_ruv", 74)
     salva(normali(grana, 0.55), "piano_nor", 66)
 

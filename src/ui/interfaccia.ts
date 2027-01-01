@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import type { Chiamata, Codice, Ente, Mezzo } from '../gioco/tipi.ts';
 import { NOMI_ENTE, orario, secondi, type Segnale, type Turno } from '../gioco/turno.ts';
 import { BISOGNI, PAUSE } from '../gioco/bisogni.ts';
@@ -347,9 +346,9 @@ export class Interfaccia {
       else if (b.nome === 'Chiudi') this.chiudi();
       else if (t.attiva) { this.passa = !this.passa; this.chiede = null; }
       this.audio.suona('clic');
-    } else if (b.tipo === 'lampada') { const f = () => { this.audio.suona('clic'); this.scena.accendi(!this.scena.accesa); }; if (this.gesti) this.gesti.preme('lampada_Luce', 'r', { dopo: f, normale: new Vector3(0, 0.25, 0.97), dita: new Vector3(0.35, 0.25, -0.9) }); else f(); }
+    } else if (b.tipo === 'lampada') { const f = () => { this.audio.suona('clic'); this.scena.accendi(!this.scena.accesa); }; if (this.gesti) this.gesti.preme('lampada_Luce', 'l', { dopo: f, dove: this.scena.tastoLampada }); else f(); }
     else if (b.tipo === 'penna') this.gesti?.spingiPenna();
-    else if (b.tipo === 'cuffie') { this.cuffie = !this.cuffie; if (this.gesti) this.gesti.cuffie(this.cuffie); else this.scena.cuffieVisibili(!this.cuffie); this.audio.suona('clic'); this.avvisa(this.cuffie ? 'Cuffie indossate: rispondi con un tasto e scrivi con due mani.' : 'Cuffie appese: rispondi con la cornetta.'); }
+    else if (b.tipo === 'cuffie') { this.cuffie = !this.cuffie; if (this.gesti) this.gesti.cuffie(this.cuffie); else this.scena.cuffieVisibili(!this.cuffie); this.audio.suona('clic'); this.avvisa(this.cuffie ? 'Cuffie indossate: rispondi con un tasto e scrivi con due mani.' : 'Cuffie sul banco: rispondi con la cornetta.'); }
     else if (b.tipo === 'tazza') this.tazza();
     else if (b.tipo === 'fischietto') { const f = () => { this.audio.suona('fischio'); this.scena.colleghi.occhiate(); }; if (this.gesti) this.gesti.alViso('fischietto_Fischietto', 'r', f); else f(); this.avvisa(['Un fischio, una bandiera, una sola decisione. Poi si torna al telefono.', 'Mure a sinistra dà acqua a mure a dritta. Stanotte però dai la precedenza a chi chiama.', 'Il comitato di regata ti sente. Anche il collega là in fondo.'][this.fischi++ % 3]); }
     else if (b.tipo === 'barca') { this.audio.suona('clic'); this.avvisa(['In porto, stanotte: fuori piove e tu sei di turno.', 'Sopravvento si tiene discosto da sottovento. Il davanzale non fa ricorso.', 'Una vela così passa anche davanti al faro, sul portatile.'][this.barche++ % 3]); }

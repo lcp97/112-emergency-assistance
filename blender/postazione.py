@@ -16,7 +16,6 @@ import genera_modelli as G
 from genera_modelli import box, cil, collega, estruso, liscia, mat, origine, prisma, quad, sfera, tubo, unisci
 
 CARTE = json.load(open(os.path.join(G.QUI, "..", "assets", "carte.json")))
-INCL_CENTRALINO, GRADI_CENTRALINO = math.radians(13), 14
 caso = random.Random(5)
 
 
@@ -72,11 +71,11 @@ def tornito(nome, prof, materiale, pos=(0, 0, 0), lati=40, scala=(1, 1), angolo=
 
 
 # ------------------------------------------------------------- mobili
-def scrivania(L=2.7, P=0.92, lati=True):
+def scrivania(L=2.7, P=0.92, mia=True):
+    """Banco in laminato chiaro su colonne regolabili; dietro, un telaio di tubolare bianco a cui si appendono i fogli."""
     H = 0.74
-    p = [lastra("piano", L, P, 0.045, H - 0.026, H, "piano", 0.0035)]
-    p.append(lastra("sotto", L - 0.03, P - 0.03, 0.035, H - 0.040, H - 0.026, "metallo_nero", 0.0))
-    grandi = [p.pop(0)]
+    grandi = [lastra("piano", L, P, 0.045, H - 0.026, H, "piano", 0.0035)]
+    p = [lastra("sotto", L - 0.03, P - 0.03, 0.035, H - 0.040, H - 0.026, "metallo_nero", 0.0)]
     for x in (-L / 2 + 0.22, L / 2 - 0.22):  # gambe a colonna telescopica, regolabili
         p.append(box("colonna", (0.062, 0.095, 0.40), (x, 0.06, 0.50), "metallo_nero", 0.004, 1))
         p.append(box("colonna2", (0.076, 0.110, 0.34), (x, 0.06, 0.20), "metallo_nero", 0.004, 1))
@@ -87,16 +86,29 @@ def scrivania(L=2.7, P=0.92, lati=True):
     p.append(box("traversa", (L - 0.44, 0.05, 0.05), (0, 0.2, H - 0.075), "metallo_nero", 0.003, 1))
     p.append(box("canalina", (L - 0.6, 0.15, 0.08), (0, 0.33, H - 0.14), "metallo_nero", 0.006, 1))
     p.append(box("comando", (0.11, 0.05, 0.018), (L / 2 - 0.42, -P / 2 + 0.05, H - 0.050), "plastica_nera", 0.004, 1))
-    # schermo divisorio in tessuto, imbottito e cucito, con profilo in alluminio
-    n = max(2, round(L / 0.9))
-    for i in range(n):
-        w = L / n
-        grandi.append(box("divisorio", (w - 0.004, 0.042, 0.62), (-L / 2 + w * (i + 0.5), P / 2 + 0.034, 0.79), "pannello", 0.012, 3))
-    grandi.append(box("profilo", (L + 0.012, 0.050, 0.012), (0, P / 2 + 0.034, 1.106), "alluminio", 0.003, 1))
-    if lati:
-        for s in (-1, 1):
-            grandi.append(box("fianco", (0.034, 0.46, 0.50), (s * (L / 2 + 0.019), P / 2 - 0.19, 0.73), "pannello", 0.011, 3))
-            grandi.append(box("profilo", (0.040, 0.47, 0.010), (s * (L / 2 + 0.019), P / 2 - 0.19, 0.984), "alluminio", 0.003, 1))
+    y, q = P / 2 + 0.040, 0.040
+
+    def ritto(x, alto, lato=q):
+        grandi.append(box("montante", (lato, lato, alto), (x, y, alto / 2), "telaio_bianco", 0.004, 2))
+
+    def corrente(a, b, z):
+        grandi.append(box("corrente", (b - a, q * 0.86, q), ((a + b) / 2, y, z), "telaio_bianco", 0.004, 2))
+    a, b = -L / 2 + 0.03, L / 2 - 0.03
+    grandi.append(box("fondo", (b - a, 0.016, 0.44), (0, y, 0.53), "laminato", 0.003, 1))
+    if mia:  # a sinistra il riquadro dei fogli, in mezzo niente che copra il videowall
+        ritto(a, 1.72)
+        ritto(-0.43, 2.12, 0.054)
+        ritto(0.93, 1.72)
+        ritto(b, 1.72)
+        for z in (1.00, 1.385, 1.70):
+            corrente(a, -0.43, z)
+            corrente(0.93, b, z)
+        corrente(-0.43, 0.93, 1.00)
+    else:
+        for x in (a, 0.0, b):
+            ritto(x, 1.24)
+        for z in (0.98, 1.22):
+            corrente(a, b, z)
     unisci("Piano", grandi)
     unisci("Telaio", p)
 
@@ -118,9 +130,9 @@ def _braccio(p, piede, vesa, avanti):
     p.append(tubo("cavo", [B + avanti * 0.02 + Vector((0, 0, -0.06)), M + Vector((0.0, 0.03, -0.055)), S + Vector((0.02, 0.02, -0.03)), A + Vector((0.03, 0.03, 0.0))], 0.0035, "gomma"))
 
 
-def monitor(gradi=0, piede=(0, 0.32), braccio=True):
+def monitor(gradi=0, piede=(0, 0.32), zc=0.265):
     """Monitor da 27 pollici sottile, su braccio. Origine sul piano sotto lo schermo; piede: morsetto rispetto all'origine, nel verso della scrivania."""
-    zc, w, h, inc = 0.265, 0.598, 0.336, math.radians(4)
+    w, h, inc = 0.598, 0.336, math.radians(4)
     p = [box("scocca", (w + 0.008, 0.007, h + 0.013), (0, 0.0045, zc - 0.0025), "plastica_nera", 0.0025, 2, rot=(-inc, 0, 0))]
     p.append(box("mento", (w + 0.008, 0.009, 0.009), (0, 0.0040, zc - h / 2 - 0.0070), "metallo_nero", 0.002, 1, rot=(-inc, 0, 0)))
     p.append(box("retro", (0.47, 0.024, 0.21), (0, 0.021, zc - 0.02), "plastica_nera", 0.010, 3, rot=(-inc, 0, 0)))
@@ -128,145 +140,39 @@ def monitor(gradi=0, piede=(0, 0.32), braccio=True):
     p.append(cil("testa", 0.020, 0.030, (0, 0.050, zc), "metallo_nero", rot=(math.pi / 2, 0, 0), lati=24))
     for k in range(9):
         p.append(box("fessura", (0.018, 0.002, 0.003), (-0.09 + k * 0.0225, 0.0335, zc + 0.062), "gomma", 0))
-    if braccio:
-        a = -math.radians(gradi)
-        c, s = math.cos(a), math.sin(a)
-        _braccio(p, (piede[0] * c - piede[1] * s, piede[0] * s + piede[1] * c, 0), (0, 0.055, zc), Vector((0, 1, 0)))
+    a = -math.radians(gradi)
+    c, s = math.cos(a), math.sin(a)
+    _braccio(p, (piede[0] * c - piede[1] * s, piede[0] * s + piede[1] * c, 0), (0, 0.055, zc), Vector((0, 1, 0)))
     unisci("Monitor", p)
     unisci("Led", [box("led", (0.007, 0.0015, 0.0014), (w / 2 - 0.02, -0.0005, zc - h / 2 - 0.0085), "led", 0)])
     quad("Schermo", w, h, (0, 0.0004, zc), "schermo", inc)
 
 
-# ------------------------------------------------------------- apparecchi
-def centralino():
-    """Console da operatore: lastra di vetro nero in cornice metallica, quattro linee luminose e quattro funzioni, su base inclinata."""
-    w, d, inc = 0.40, 0.235, INCL_CENTRALINO
-    a, b = 0.018, 0.018 + d * math.tan(inc)
-    p = [estruso("base", [(-d / 2 + 0.012, 0), (d / 2 - 0.004, 0), (d / 2 - 0.012, b - 0.010), (-d / 2 + 0.008, a - 0.009)], w - 0.03, "plastica_nera", 0.004)]
-    R = Matrix.Rotation(inc, 4, "X")
-    centro = Vector((0, 0, (a + b) / 2))
-
-    def su(u, v, alt=0.0):
-        return centro + R @ Vector((u, v, alt))
-
-    def posa(o):
-        o.data.transform(Matrix.Translation(centro) @ R)
-        return o
-    p.append(posa(lastra("cornice", w, d, 0.014, -0.010, 0.0015, "alluminio", 0.0025)))
-    p.append(posa(lastra("vetro", w - 0.012, d - 0.012, 0.010, 0.0010, 0.0026, "vetro_nero", 0.0006)))
-    for i in range(4):  # sedi dei tasti
-        for v, l, h in ((0.004, 0.080, 0.052), (-0.066, 0.080, 0.040)):
-            p.append(posa(lastra("sede", l, h, 0.007, 0.0022, 0.0032, "gomma", 0, (-0.129 + i * 0.086, v))))
-    p.append(posa(lastra("sede", 0.288, 0.054, 0.005, 0.0022, 0.0034, "gomma", 0, (-0.036, 0.074))))
-    m = su(0.150, 0.074, 0.007)  # manopola del volume
-    p.append(cil("manopola", 0.0185, 0.013, m, "alluminio", rot=(inc, 0, 0), lati=40, smusso=0.0025))
-    p.append(cil("manopola2", 0.0145, 0.0140, m, "metallo_nero", rot=(inc, 0, 0), lati=36, smusso=0.001))
-    p.append(cil("collo", 0.0055, 0.012, su(0.182, 0.100, 0.006), "metallo_nero", rot=(inc, 0, 0), lati=16))
-    p.append(tubo("cavo", [(0.12, d / 2 - 0.01, 0.02), (0.13, d / 2 + 0.07, 0.004), (0.22, d / 2 + 0.17, 0.004), (0.26, d / 2 + 0.24, 0.004)], 0.003, "gomma"))
-    unisci("Centralino", p)
-    for i in range(4):
-        c = su(-0.129 + i * 0.086, 0.004, 0.006)
-        t = unisci("Linea%d" % (i + 1), [lastra("t", 0.075, 0.047, 0.006, -0.004, 0.0022, "tasto", 0.0009)])
-        t.data.transform(R)
-        t.location = c
-    for i, n in enumerate(("Rispondi", "Attesa", "Trasferisci", "Chiudi")):
-        c = su(-0.129 + i * 0.086, -0.066, 0.005)
-        t = unisci("Tasto" + n, [lastra("t", 0.075, 0.035, 0.006, -0.004, 0.0022, "tasto", 0.0009)])
-        t.data.transform(R)
-        t.location = c
-    q = quad("Display", 0.276, 0.045, (0, 0, 0), "schermo")
-    q.data.transform(Matrix.Translation(su(-0.036, 0.074, 0.0038)) @ Matrix.Rotation(inc - math.pi / 2, 4, "X"))
-
-
-def telefono(cornetta=True):
-    """Telefono da ufficio moderno: corpo sottile inclinato, schermo grande, tastierino e tasti rapidi."""
-    w, d, inc = 0.215, 0.185, math.radians(24)
-    centro = Vector((0, 0.0, 0.062))
-    R = Matrix.Rotation(inc, 4, "X")
-
-    def su(u, v, alt=0.0):
-        return centro + R @ Vector((u, v, alt))
-
-    def posa(o):
-        o.data.transform(Matrix.Translation(centro) @ R)
-        return o
-    p = [posa(lastra("corpo", w, d, 0.016, -0.018, 0.0, "plastica_nera", 0.004))]
-    p.append(estruso("piede", [(-0.03, 0), (0.088, 0), (0.088, 0.078), (0.076, 0.078), (-0.03, 0.022)], 0.17, "plastica_nera", 0.004, (0, 0, 0)))
-    p.append(posa(lastra("fronte", 0.140, d - 0.012, 0.008, 0.0, 0.0022, "vetro_nero", 0.0008, (0.031, 0))))
-    cifre = "123456789*0#"
-    k = 0
-    for r in range(4):
-        for c in range(3):
-            q = (0.002 + c * 0.0215, -0.014 - r * 0.0165)
-            p.append(posa(lastra("k", 0.0185, 0.0130, 0.003, 0.0015, 0.0048, "tasto", 0.0010, q, n=3)))
-            t = cifre[k]
-            if t in "0123456789*":
-                o = carta("tasto_" + t, 0.0108, 0.0108, (q[0], q[1], 0.0050), (0, 0, 0))
-                p.append(posa(o))
-            k += 1
-    for r in range(4):
-        for c in range(2):
-            p.append(posa(lastra("f", 0.0125, 0.0130, 0.0025, 0.0015, 0.0042, "tasto", 0.0008, (0.071 + c * 0.0155, -0.014 - r * 0.0165), n=3)))
-    for r in range(4):
-        p.append(posa(box("spia", (0.004, 0.0014, 0.0006), (0.0865, -0.0085 - r * 0.0165, 0.0044), "led", 0)))
-    p.append(posa(lastra("cornice", 0.114, 0.070, 0.004, 0.0020, 0.0030, "gomma", 0, (0.034, 0.044))))
-    for v in (0.064, -0.064):
-        p.append(posa(lastra("culla", 0.046, 0.040, 0.010, -0.002, 0.0012, "gomma", 0.0004, (-0.074, v))))
-    unisci("Telefono", p)
-    # cornetta con impugnatura rastremata e padiglioni ovali
-    prof = []
-    for i in range(17):
-        t = i / 16 * 2 - 1
-        prof.append((t * 0.094, 0.030 + 0.017 * (1 - t * t), 0.0165 + 0.0055 * abs(t) ** 3, 0.0085 + 0.0045 * abs(t) ** 4))
-    vs, fs, n = [], [], 16
-    for y, z, rx, rz in prof:
-        for j in range(n):
-            a = math.tau * j / n
-            c, s = math.cos(a), math.sin(a)
-            vs.append(su(-0.074 + rx * math.copysign(abs(c) ** 0.7, c), y, z + rz * math.copysign(abs(s) ** 0.7, s)))
-    for i in range(16):
-        for j in range(n):
-            fs.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
-    fs += [tuple(range(n))[::-1], tuple(16 * n + j for j in range(n))]
-    me = bpy.data.meshes.new("impugnatura")
-    me.from_pydata(vs, [], fs)
-    me.validate()
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(me)
-    bm.free()
-    g = [collega(me, "impugnatura", "plastica_nera")]
-    liscia(g[0], 60)
-    for v in (0.066, -0.066):
-        o = tornito("padiglione", [(0, 0.0015), (0.016, 0.0015), (0.0205, 0.005), (0.0215, 0.014), (0.0185, 0.026), (0.010, 0.032), (0, 0.033)], "plastica_nera", scala=(1, 1.15))
-        o.data.transform(Matrix.Translation((-0.074, v, 0)))
-        g.append(posa(o))
-    perno = su(-0.074, 0, 0.02)
-    if cornetta:
-        o = unisci("Cornetta", g)
-        origine(o, perno)
-    else:
-        unisci("Cornetta2", g)
-    q = quad("Display", 0.108, 0.0475, (0, 0, 0), "schermo")
-    q.data.transform(Matrix.Translation(su(0.034, 0.046, 0.0034)) @ Matrix.Rotation(inc - math.pi / 2, 4, "X"))
+# ------------------------------------------------------------- apparecchi (telefono e lampada sono in apparecchi.py)
+TASTI_SU = 0.0071  # di quanto i tasti stanno più in alto di una tastiera sottile: lo usa prese.py
 
 
 def tastiera(scritte=True):
-    """Tastiera italiana estesa, tasti sottili con le legende stampate."""
+    """Tastiera italiana estesa di quelle di una volta: scocca alta, tasti grossi e svasati."""
     passo, inc = 0.0190, math.radians(3.5)
     R = Matrix.Rotation(inc, 4, "X")
-    L, P, cx = 0.386, 0.128, -0.027
-    p = [lastra("corpo", L, P, 0.007, 0.0, 0.0075, "plastica_nera", 0.002, (cx, 0))]
-    p.append(lastra("letto", L - 0.010, P - 0.010, 0.004, 0.0070, 0.0080, "gomma", 0.0, (cx, 0)))
+    L, P, cx = 0.436, 0.172, -0.029
+    p = [lastra("corpo", L, P, 0.012, -0.001, 0.0095, "plastica_nera", 0.0035, (cx, -0.006)), lastra("letto", L - 0.044, P - 0.036, 0.004, 0.0088, 0.0102, "gomma", 0.0, (cx, 0.001))]
+    p.append(lastra("testata", L - 0.006, 0.014, 0.004, 0.0090, 0.0150, "plastica_nera", 0.003, (cx, 0.0705)))
+    for k in range(3):
+        p.append(box("spia", (0.0035, 0.0014, 0.0005), (0.112 + k * 0.016, 0.0695, 0.0151), "faldone_verde", 0))
 
     def tasto(t, x, y, lx, ly):
         c = (x + lx / 2, y - ly / 2)
-        o = box("k", (lx - 0.0022, ly - 0.0022, 0.0048), (c[0], c[1], 0.0100), "tasto", 0.0011, 1)
+        o = box("k", (lx - 0.0016, ly - 0.0016, 0.0095), (c[0], c[1], 0.01475), "tasto", 0.0009, 2 if scritte else 1)
+        for v in o.data.vertices:  # svasato: la cima è più stretta della base e un po' incavata verso chi scrive
+            if v.co.z > 0.0147:
+                v.co.x = c[0] + (v.co.x - c[0]) * (1 - 0.0046 / lx)
+                v.co.y = c[1] + 0.0004 + (v.co.y - c[1]) * (1 - 0.0044 / ly)
         p.append(o)
         if t and scritte:
-            m = min(ly, 0.0165) * 0.62
-            p.append(carta("tasto_" + t, m, m, (c[0], c[1], 0.01246), (0, 0, 0)))
+            m = min(ly, 0.0165) * 0.56
+            p.append(carta("tasto_" + t, m, m, (c[0], c[1] + 0.0004, 0.01956), (0, 0, 0)))
     y = 0.0585
     for r, riga in enumerate(G.TASTI):
         a, x = (0.0150 if r == 0 else passo), -0.2145
@@ -285,7 +191,7 @@ def tastiera(scritte=True):
         y -= a + (0.0030 if r == 0 else 0)
     for o in p:
         o.data.transform(Matrix.Translation((0, 0, 0.005)) @ R)
-    p.append(tubo("cavo", [(0.02, P / 2 - 0.002, 0.012), (0.03, 0.12, 0.004), (-0.02, 0.24, 0.0035), (0.0, 0.40, 0.0035)], 0.0019, "gomma"))
+    p.append(tubo("cavo", [(0.02, 0.074, 0.012), (0.03, 0.13, 0.0035), (-0.01, 0.30, 0.0030), (-0.11, 0.47, 0.0030), (-0.235, 0.630, -0.004)], 0.0024, "gomma"))
     unisci("Tastiera", p)
 
 
@@ -327,46 +233,6 @@ def mouse(tappeto=True):
     unisci("Mouse", p)
 
 
-def lampada(molle=True):
-    """Lampada da tavolo a pantografo con paralume tornito e lampadina a vista."""
-    p = [tornito("base", [(0, 0), (0.088, 0), (0.090, 0.003), (0.090, 0.013), (0.084, 0.019), (0.020, 0.024), (0, 0.024)], "metallo_nero", lati=56)]
-    A, B, C = Vector((0, 0.03, 0.045)), Vector((0, 0.15, 0.36)), Vector((0, -0.11, 0.545))
-    p.append(cil("perno", 0.011, 0.040, (0, 0.03, 0.036), "alluminio", lati=24))
-    for dx in (-0.010, 0.010):
-        p.append(tubo("braccio", [A + Vector((dx, 0, 0)), B + Vector((dx, 0, 0))], 0.0040, "metallo_nero", morbido=False))
-        p.append(tubo("braccio2", [B + Vector((dx, 0, 0)), C + Vector((dx, 0, 0))], 0.0040, "metallo_nero", morbido=False))
-    for a, b in ((A, B), (B, C)) if molle else ():
-        u, v = a.lerp(b, 0.12), a.lerp(b, 0.52)
-        asse = (v - u).normalized()
-        lat = Vector((0, -asse.z, asse.y))
-        pts = []
-        for i in range(209):
-            t = i / 208
-            an = t * math.tau * 26
-            pts.append(u.lerp(v, t) + lat * (0.012 + 0.0042 * math.cos(an)) + Vector((0.0042 * math.sin(an), 0, 0)))
-        p.append(tubo("molla", pts, 0.0008, "alluminio", morbido=False, tondo=0))
-    for q in (A, B, C):
-        p.append(cil("snodo", 0.0125, 0.034, q, "alluminio", rot=(0, math.pi / 2, 0), lati=24))
-        for s in (-1, 1):
-            p.append(cil("vite", 0.0060, 0.006, q + Vector((s * 0.019, 0, 0)), "metallo_nero", rot=(0, math.pi / 2, 0), lati=12, smusso=0.001))
-    inc = math.radians(-14)
-    M = Matrix.Translation((0, -0.145, 0.525)) @ Matrix.Rotation(inc, 4, "X")
-    para = tornito("paralume", [(0.084, -0.052), (0.0845, -0.050), (0.080, -0.025), (0.064, 0.012), (0.040, 0.036), (0.031, 0.040), (0.030, 0.075), (0.026, 0.082), (0, 0.083)], "metallo_nero", lati=56, angolo=40)
-    dentro = tornito("interno", [(0.083, -0.0515), (0.0785, -0.025), (0.0625, 0.010), (0.038, 0.034), (0, 0.036)], "riflettore", lati=48, angolo=80)
-    bm = bmesh.new()
-    bm.from_mesh(dentro.data)
-    bmesh.ops.reverse_faces(bm, faces=bm.faces)
-    bm.to_mesh(dentro.data)
-    bm.free()
-    for o in (para, dentro):
-        o.data.transform(M)
-        p.append(o)
-    unisci("Lampada", p)
-    l = tornito("l", [(0, -0.046), (0.018, -0.043), (0.029, -0.030), (0.030, -0.018), (0.020, 0.004), (0.013, 0.020), (0, 0.022)], "led", lati=28, angolo=80)
-    l.data.transform(M)
-    unisci("Luce", [l])
-
-
 # ------------------------------------------------------------- vita vissuta, nel sistema del piano (z = 0 sul piano)
 def penna(p, x, y, gradi, colore, z=0.0045, lungh=0.142):
     M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(gradi), 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y")
@@ -389,13 +255,17 @@ def oggetti():
     biro.location = (0.733, -0.150, 0.0135)
     biro.rotation_euler = (0, 0, math.radians(62))
     penna(p, 0.777, -0.045, 98, "evidenziatore", 0.0060, 0.118)
-    # post-it: sul bordo dei monitor e sul divisorio
-    for i, (x, z, r) in enumerate(((-0.33, 0.245, 0.05), (-0.245, 0.262, -0.06), (1.02, 0.285, 0.04), (1.115, 0.250, -0.05))):
-        p.append(carta(f"postit{(1, 3, 5, 6)[i]}", 0.074, 0.074, (x, 0.4705, z), (math.pi / 2 - 0.05, 0, r), 4, 0.010))
-    p.append(carta("alfabeto", 0.21, 0.297, (0.355, 0.4715, 0.205), (math.pi / 2, 0, 0.01), 2))
-    p.append(carta("postit2", 0.074, 0.074, (-0.700, -0.300, 0.0008), (0, 0, 0.35), 4, 0.012))
+    # fogli appesi con il nastro al telaio bianco: dal corrente di mezzo in giù, e qualche post-it sul montante
+    y = 0.478
+    for n, x, z, w, h, r in (("alfabeto", -1.085, 0.475, 0.21, 0.297, 0.015), ("avviso2", 1.13, 0.490, 0.19, 0.269, -0.03)):
+        p.append(carta(n, w, h, (x, y, z), (math.pi / 2, 0, 0), 4, -0.014))
+        p[-1].data.transform(Matrix.Translation((x, y, z)) @ Matrix.Rotation(r, 4, "Y") @ Matrix.Translation((-x, -y, -z)))
+        for s in (-1, 1):
+            p.append(box("nastro", (0.020, 0.0006, 0.034), (x + s * (w / 2 - 0.018), y - 0.002, z + h / 2 - 0.006), "nastro", 0, rot=(0, s * 0.25, 0)))
+    for i, (n, x, z, r) in enumerate((("postit1", -0.43, 0.560, 0.05), ("postit5", -0.432, 0.640, -0.07), ("postit3", -1.235, 0.640, 0.04), ("postit6", 1.235, 0.655, -0.05))):
+        p.append(carta(n, 0.070, 0.070, (x, y - 0.008, z), (math.pi / 2 - 0.05, 0, r), 4, 0.010))
     # scatola di fazzoletti
-    x, y, g = -1.075, 0.290, math.radians(12)
+    x, y, g = -1.100, 0.270, math.radians(14)
     M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(g, 4, "Z")
     pez = [box("scatola", (0.225, 0.115, 0.082), (0, 0, 0.041), "carta_bianca", 0.002, 1), carta("fazzoletti", 0.224, 0.080, (0, -0.0580, 0.041)),
            lastra("bocca", 0.13, 0.036, 0.017, 0.0818, 0.0826, "plastica_nera", 0)]
@@ -416,7 +286,7 @@ def oggetti():
         o.data.transform(M)
     p += pez
     # flacone di gel con erogatore
-    x, y = -0.835, 0.335
+    x, y = -0.870, 0.300
     p.append(tornito("flacone", [(0, 0), (0.029, 0), (0.032, 0.003), (0.032, 0.105), (0.028, 0.120), (0.013, 0.130), (0.012, 0.138), (0, 0.138)], "gel", (x, y, 0), 36, (1.0, 0.72)))
     p.append(cil("tappo", 0.0145, 0.016, (x, y, 0.146), "carta_bianca", lati=28))
     p.append(cil("stelo", 0.0045, 0.022, (x, y, 0.164), "carta_bianca", lati=14))
@@ -457,6 +327,21 @@ def oggetti():
     unisci("Oggetti", p)
 
 
+def foglio_protocollo():
+    """Il promemoria dei protocolli appeso al telaio: il testo lo disegna il gioco, a seconda della chiamata."""
+    w, h, k = 0.25, 0.354, 8
+    me = bpy.data.meshes.new("foglio")
+    me.from_pydata([((i / k - 0.5) * w, -0.012 * (1 - j / k) ** 2 - 0.004 * math.sin(i / k * 3.1), 0.472 + (j / k - 0.5) * h) for j in range(k + 1) for i in range(k + 1)], [],
+                   [(j * (k + 1) + i, j * (k + 1) + i + 1, (j + 1) * (k + 1) + i + 1, (j + 1) * (k + 1) + i) for j in range(k) for i in range(k)])
+    uv = me.uv_layers.new(name="UVMap")
+    for li, l in enumerate(me.loops):
+        uv.data[li].uv = (l.vertex_index % (k + 1) / k, l.vertex_index // (k + 1) / k)
+    o = collega(me, "Foglio", "pagina")
+    o["uv_ok"] = 1
+    liscia(o, 80)
+    unisci("Nastri", [box("nastro", (0.022, 0.0006, 0.036), (x, -0.007, 0.472 + h / 2 - 0.004), "nastro", 0, rot=(0, r, 0)) for x, r in ((-0.105, 0.3), (0.105, -0.2))])
+
+
 def portapenne():
     p = [tornito("tazza", [(0, 0), (0.036, 0), (0.038, 0.002), (0.038, 0.096), (0.0365, 0.097), (0.0350, 0.095), (0.0350, 0.004), (0, 0.004)], "metallo_nero", lati=36)]
     for i, (c, h) in enumerate((("penna_blu", 0.142), ("fischietto", 0.150), ("penna_nera", 0.142), ("evidenziatore", 0.12), ("penna_nera", 0.16))):
@@ -469,9 +354,9 @@ def portapenne():
 
 def cavi():
     """Cavi di lampada e alimentatore, nel sistema della scrivania del giocatore: finiscono nel passacavi in fondo al piano."""
-    p = [tubo("cavo", [(0.972, 0.063, 0.753), (1.02, 0.115, 0.745), (1.10, 0.20, 0.7435), (1.14, 0.30, 0.7435), (1.10, 0.385, 0.7435), (1.06, 0.405, 0.735)], 0.0030, "gomma"),
-         tubo("cavo2", [(1.262, 0.365, 0.750), (1.22, 0.392, 0.744), (1.13, 0.400, 0.7435), (1.07, 0.408, 0.735)], 0.0026, "gomma")]
-    for x in (1.055, -0.20):
+    p = [tubo("cavo", [(-0.640, 0.010, 0.753), (-0.690, 0.110, 0.745), (-0.745, 0.230, 0.7435), (-0.735, 0.340, 0.7435), (-0.715, 0.400, 0.735)], 0.0030, "gomma"),
+         tubo("cavo2", [(-0.262, 0.135, 0.748), (-0.270, 0.230, 0.744), (-0.215, 0.330, 0.7435), (-0.200, 0.402, 0.735)], 0.0022, "plastica_bianca")]
+    for x in (-0.710, -0.20):
         p.append(cil("passacavo", 0.034, 0.004, (x, 0.405, 0.7415), "plastica_nera", lati=32, smusso=0.0015))
         p.append(cil("foro", 0.022, 0.005, (x, 0.405, 0.7415), "gomma", lati=28, smusso=0))
     unisci("Cavi", p)

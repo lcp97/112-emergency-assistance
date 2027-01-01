@@ -31,7 +31,7 @@ Motore grafico: [three.js](https://threejs.org), licenza MIT.
 
 ## Fatto per questo gioco
 
-- Modelli: stanza, corridoio, zona caffè e bagno in `blender/ambienti.py`; postazioni, centralino, telefono, tastiera, sedie e oggetti in `blender/postazione.py`; portatile, cuffie e tazza in `blender/genera_modelli.py`.
+- Modelli: stanza, corridoio, zona caffè e bagno in `blender/ambienti.py`; telefono da centrale, lampada e cuffie in `blender/apparecchi.py`; postazioni, tastiera, sedie e oggetti in `blender/postazione.py`; portatile e tazza in `blender/genera_modelli.py`.
 - Lavagna, avvisi, fogli, etichette e cartelli: `strumenti/disegna_texture.py`. Nomi e marche inventati.
 - Vista dalle finestre: `blender/paese.py`, un paese inventato.
 - Luci precalcolate: `blender/componi_sala.py` e `blender/cuoci_luce.py`, con Blender 5.3.1.

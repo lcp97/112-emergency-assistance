@@ -25,6 +25,8 @@ export type NomeSchermo = (typeof NOMI_SCHERMI)[number];
 export type Bersaglio = { tipo: 'schermo'; nome: NomeSchermo } | { tipo: 'linea'; n: number } | { tipo: 'tasto'; nome: string }
   | { tipo: 'telefono' } | { tipo: 'lampada' } | { tipo: 'cuffie' } | { tipo: 'tazza' } | { tipo: 'fischietto' } | { tipo: 'penna' } | { tipo: 'barca' } | { tipo: 'calendario' } | { tipo: 'pausa'; id: string };
 
+/** Quanto sono luminosi gli schermi: quelli a fondo bianco stanno bassi, di notte abbagliano. */
+const FORZA: Record<string, number> = { scheda: 0.34, mappa: 0.34, portatile: 0.62, centralino: 0.5, telefono: 0.5 };
 const ALBA = 2.6;
 /** Ultimo passaggio in alta qualità: grana leggera (toglie anche le bande nei toni scuri) e bordi appena più scuri. */
 const PELLICOLA = {
@@ -63,7 +65,7 @@ export class Scena {
   private lampada = new THREE.SpotLight(0xffc58a, 0, 2.6, 0.95, 0.75, 1.6);
   private spia = new THREE.PointLight(0xffa030, 0, 1.4, 1.8);
   private paralume: THREE.MeshStandardMaterial | null = null;
-  private tasti = new Map<string, THREE.MeshStandardMaterial>();
+  private tasti = new Map<string, THREE.MeshBasicMaterial>();
   accesa = true;
   /** Come sta il protagonista: 1 = testa sul tavolo; 1 = gambe che ballano. */
   /** Mani e oggetti che si muovono (gesti.ts), e il momento della partita che raccontano. */
@@ -199,9 +201,9 @@ export class Scena {
       const orig = m.material as THREE.MeshStandardMaterial;
       if (!this.nodi.has(nome)) this.nodi.set(nome, m.parent !== gltf.scene ? m.parent! : m);
       const [gioco, ruolo] = nome.split('_');
-      if (ruolo === 'Schermo' || ruolo === 'Display') m.material = schermo(gioco as NomeSchermo, ruolo === 'Display' ? 0.5 : 0.62);
+      if (ruolo === 'Schermo' || ruolo === 'Display') m.material = schermo(gioco as NomeSchermo, FORZA[gioco] ?? 0.5);
       else if (ruolo === 'Videowall') m.material = schermo('videowall', 0.62);
-      else if (nome === 'SchermiAltri') m.material = schermo('mappa', 0.5);
+      else if (nome === 'SchermiAltri') m.material = schermo('mappa', FORZA.mappa);
       else if (ruolo === 'Vetri') { m.material = this.esterno.vetro; m.renderOrder = 3; }
       else if (ruolo in LUMI) m.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(LUMI[ruolo][0]).multiplyScalar(LUMI[ruolo][1]) });
       else if (ruolo === 'Uscita') m.material = new THREE.MeshBasicMaterial({ map: mat.dai('carta', true).map, color: new THREE.Color(0xffffff).multiplyScalar(1.1) });
@@ -211,14 +213,11 @@ export class Scena {
       else if (ruolo === 'Legende') { m.material = this.rgb.legende; m.renderOrder = 2; }
       else if (nome === 'lampada_Luce') { this.paralume = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffc890, emissiveIntensity: 3 }); m.material = this.paralume; }
       else if (/^centralino_(Linea|Tasto)/.test(nome)) {
-        const base = mat.dai('tinte', true), k = base.clone();
-        k.onBeforeCompile = base.onBeforeCompile;
-        k.customProgramCacheKey = base.customProgramCacheKey;
-        k.emissiveMap = null; k.emissive.setHex(0);
-        m.material = k;
+        const k = new THREE.MeshBasicMaterial({ color: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); // un velo di luce sopra lo schermo
+        m.material = k; m.renderOrder = 2;
         this.tasti.set(ruolo, k);
-      } else if (ruolo === 'Bandiere' || ruolo === 'Pagina') {
-        const base = mat.dai(orig.name, true, orig), k = base.clone(), t = new THREE.CanvasTexture(ruolo === 'Pagina' ? paginaCalendario() : fasciaTazza());
+      } else if (ruolo === 'Bandiere' || ruolo === 'Pagina' || ruolo === 'Foglio') {
+        const base = mat.dai(orig.name, true, orig), k = base.clone(), t = ruolo === 'Foglio' ? this.schermi.get('protocolli')! : new THREE.CanvasTexture(ruolo === 'Pagina' ? paginaCalendario() : fasciaTazza());
         k.onBeforeCompile = base.onBeforeCompile;
         k.customProgramCacheKey = () => base.customProgramCacheKey() + ruolo;
         t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = aniso;
@@ -232,10 +231,8 @@ export class Scena {
       m.matrixAutoUpdate = false;
       m.updateMatrix();
     });
-    this.spezzaCuffie();
     this.scena.add(gltf.scene, this.esterno.gruppo, this.rgb.riflesso);
     for (const n of ['caffe_Getto', 'caffe_Liquido', 'bagno_Acqua']) { const o = this.nodi.get(n); if (o) { this.aCasa(o).v = false; o.visible = false; } } // compaiono solo quando servono
-    this.etichette();
     this.bersagli();
     this.persona = new Protagonista(this.luci.sedia, this.luci.occhi);
     this.scena.add(this.persona.gruppo);
@@ -247,9 +244,8 @@ export class Scena {
     // Uniche luci in tempo reale: lampada da tavolo (ombra calcolata una volta) e bagliore del centralino.
     const lp = new THREE.Vector3();
     this.nodi.get('lampada_Luce')!.getWorldPosition(lp);
-    const s = this.luci.scrivania;
-    this.lampada.position.set(lp.x, 1.2, lp.z).add(new THREE.Vector3(-0.09, 0.0, 0.10));
-    this.lampada.target.position.set(s[0] + 0.72, 0.74, s[2] + 0.06);
+    this.lampada.position.copy(lp).y += 0.03; // sotto la testa piatta, verso il banco
+    this.lampada.target.position.set(lp.x + 0.03, 0.74, lp.z + 0.05);
     this.lampada.castShadow = true;
     this.lampada.shadow.mapSize.setScalar(this.qualita === 'alta' ? 1024 : 512);
     this.lampada.shadow.camera.near = 0.08;
@@ -269,32 +265,6 @@ export class Scena {
     progresso(1);
   }
 
-  /** Scritte sui tasti del centralino: un'unica texture, piccoli rettangoli appoggiati ai tasti. */
-  private etichette() {
-    for (const [k, testo] of [['Linea1', '1'], ['Linea2', '2'], ['Linea3', '3'], ['Linea4', '4'], ['TastoRispondi', 'RISPONDI'], ['TastoAttesa', 'ATTESA'],
-      ['TastoTrasferisci', 'PASSA'], ['TastoChiudi', 'CHIUDI']] as const) {
-      const n = this.nodi.get('centralino_' + k);
-      if (!n) continue;
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 128;
-      const g = c.getContext('2d')!;
-      g.fillStyle = '#e8ecef';
-      g.font = `bold ${testo.length > 1 ? 44 : 84}px "B612", sans-serif`;
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(testo, 128, 68);
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.062, 0.031), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: 0x9a9a9a, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-      const su = new THREE.Object3D();
-      n.getWorldPosition(su.position);
-      const rot = THREE.MathUtils.degToRad(this.luci.centralino.gradi), incl = this.luci.centralino.inclinazione;
-      m.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2 + incl, rot, 0, 'YXZ'));
-      m.position.copy(su.position).add(new THREE.Vector3(0, 0, 0.0030).applyQuaternion(m.quaternion));
-      this.scena.add(m);
-    }
-  }
-
   private bersagli() {
     const box = new THREE.Box3(), dim = new THREE.Vector3(), cen = new THREE.Vector3();
     const agg = (nodo: string, b: Bersaglio, margine = 0.012) => {
@@ -308,12 +278,16 @@ export class Scena {
       m.updateMatrixWorld();
       this.cliccabili.push({ o: m, b });
     };
-    for (const s of ['scheda', 'mappa', 'protocolli', 'portatile'] as const) agg(s + '_Schermo', { tipo: 'schermo', nome: s });
+    for (const s of ['scheda', 'mappa', 'portatile'] as const) agg(s + '_Schermo', { tipo: 'schermo', nome: s });
+    agg('protocolli_Foglio', { tipo: 'schermo', nome: 'protocolli' }, 0.03);
     agg('sala_Videowall', { tipo: 'schermo', nome: 'videowall' });
     for (let i = 1; i <= 4; i++) agg('centralino_Linea' + i, { tipo: 'linea', n: i }, 0.004);
     for (const t of ['Rispondi', 'Attesa', 'Trasferisci', 'Chiudi']) agg('centralino_Tasto' + t, { tipo: 'tasto', nome: t }, 0.004);
-    agg('telefono_Cornetta', { tipo: 'telefono' }, 0.05);
-    agg('lampada_Luce', { tipo: 'lampada' }, 0.1);
+    agg('telefono_Cornetta', { tipo: 'telefono' }, 0.014);
+    agg('lampada_Luce', { tipo: 'lampada' }, 0.02);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, 0.10)); // la base con il tasto fa parte del modello fisso
+    base.position.copy(this.tastoLampada).add(new THREE.Vector3(0, 0.03, -0.03)); base.updateMatrixWorld();
+    this.cliccabili.push({ o: base, b: { tipo: 'lampada' } });
     agg('cuffie_Cuffie', { tipo: 'cuffie' }, 0.01);
     agg('tazza_Tazza', { tipo: 'tazza' }, 0.02);
     agg('fischietto_Fischietto', { tipo: 'fischietto' }, 0.03);
@@ -412,43 +386,19 @@ export class Scena {
   /** 1 quando la telecamera è a un passo dall'oggetto, 0 da lontano. */
   vicinanza(n: string) { const o = this.nodi.get(n); if (!o) return 0; const c = this.aCasa(o).p, q = this.regia.camera.position; return 1 - THREE.MathUtils.smoothstep(Math.hypot(c.x - q.x, c.z - q.z), 1.0, 1.7); }
 
+  /** Il tasto sulla base della lampada, dalla parte di chi siede. */
+  readonly tastoLampada = new THREE.Vector3(-1.155, 0.7545, 1.5438);
+
   accendi(si: boolean) {
     this.accesa = si;
-    this.lampada.intensity = si ? 0.55 : 0;
+    this.lampada.intensity = si ? 0.26 : 0;
     if (this.paralume) this.paralume.emissiveIntensity = si ? 3 : 0;
     this.renderer.shadowMap.needsUpdate = true;
   }
 
-  /** Il modello è un pezzo solo: qui si staccano il piedistallo, che resta sul banco, e il cavo, che si vede solo a cuffie appese. */
-  private spezzaCuffie() {
-    const n = this.nodi.get('cuffie_Cuffie'), v = new THREE.Vector3();
-    n?.updateWorldMatrix(true, true);
-    n?.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh || !m.geometry.index) return;
-      const x = m.geometry.index, p = m.geometry.attributes.position, parti: [number[], number[], number[]] = [[], [], []];
-      for (let i = 0; i < x.count; i += 3) {
-        let gancio = true, cavo = true;
-        for (let j = 0; j < 3; j++) {
-          v.fromBufferAttribute(p, x.getX(i + j)).applyMatrix4(m.matrixWorld);
-          if (!(v.y < 0.7535 || (v.y < 1.041 && Math.hypot(v.x + 2.1, v.z - 1.58) < 0.0075))) gancio = false;
-          if (!(v.x > -2.027 && v.y < 0.931 && v.z < 1.552)) cavo = false;
-        }
-        (cavo ? parti[2] : gancio ? parti[1] : parti[0]).push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
-      }
-      const pezzo = (q: number[]) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(m.geometry.attributes)) g.setAttribute(k, a); g.setIndex(q); return g; };
-      for (const [i, q] of [parti[1], parti[2]].entries()) {
-        if (!q.length) continue;
-        const f = new THREE.Mesh(pezzo(q), m.material); // fermi dove sono, qualunque cosa facciano le cuffie
-        f.matrixAutoUpdate = false; f.matrix.copy(m.matrixWorld); f.castShadow = f.receiveShadow = true;
-        this.scena.add(f);
-        if (i === 1) this.cavoCuffie.push(f);
-      }
-      m.geometry = pezzo(parti[0]);
-    });
-  }
-  cavoCuffie: THREE.Object3D[] = [];
-  cuffieVisibili(si: boolean) { const n = this.nodi.get('cuffie_Cuffie'); if (n) n.visible = si; for (const f of this.cavoCuffie) f.visible = si; this.renderer.shadowMap.needsUpdate = true; }
+  /** Il primo tratto del filo sta sul banco solo quando ci stanno anche le cuffie. */
+  get filoCuffie() { return this.nodi.get('cuffie_FiloCuffie'); }
+  cuffieVisibili(si: boolean) { for (const n of [this.nodi.get('cuffie_Cuffie'), this.filoCuffie]) if (n) n.visible = si; this.renderer.shadowMap.needsUpdate = true; }
 
   /** Spie delle linee: 'spenta' | 'squilla' | 'attiva' | 'attesa' | 'persa' */
   spie(stati: string[], t: number) {
@@ -457,10 +407,8 @@ export class Scena {
     stati.forEach((s, i) => {
       const m = this.tasti.get('Linea' + (i + 1));
       if (!m) return;
-      const [col, f] = s === 'squilla' ? [0xff9a1f, lamp ? 1.1 : 0.12] : s === 'attiva' ? [0x35d07a, 0.8] : s === 'attesa' ? [0xffc23a, lento ? 0.9 : 0.15]
-        : s === 'persa' ? [0xff4a3d, lento ? 1.1 : 0.35] : [0x000000, 0];
-      m.emissive.setHex(col);
-      m.emissiveIntensity = f;
+      const [col, f] = s === 'squilla' ? [0xffb35a, lamp ? 0.5 : 0] : s === 'attesa' ? [0xffd870, lento ? 0.14 : 0] : s === 'persa' ? [0xff7a66, lento ? 0.25 : 0] : [0x000000, 0];
+      m.color.setHex(col).multiplyScalar(f);
       squilla ||= s === 'squilla';
     });
     this.spia.intensity = squilla && lamp ? 0.2 : 0;

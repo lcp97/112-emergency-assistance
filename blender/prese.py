@@ -190,12 +190,12 @@ def fai(n,f):
     print('==',n); f(n)
 # --- tastiera
 TX={'l':[-.969,-.988,-1.007,-1.026],'r':[-.912,-.893,-.874,-.855]}; RIGHE={'alto':(1.815,-.0055),'casa':(1.834,0),'basso':(1.853,.0095)}
-Y=float('nan')
+Y=float('nan'); SU=.0071  # SU: TASTI_SU di postazione.py
 def tastiera(n):
-    V,F=nodo('FissoV',taglia=((-1.08,.735,1.74),(-.60,.80,1.93))); X=[]; g=np.radians(3.5); Nt=np.array([0,np.cos(g),np.sin(g)]); PT=((0,1,0),BANCO),(tuple(Nt),float(Nt@[0,.7572,1.835]))
+    V,F=nodo('FissoV',taglia=((-1.08,.735,1.74),(-.60,.80,1.93))); X=[]; g=np.radians(3.5); Nt=np.array([0,np.cos(g),np.sin(g)]); PT=((0,1,0),BANCO),(tuple(Nt),float(Nt@[0,.7572+SU,1.835]))
     for m in (L,R):
         s=1 if m.l=='r' else -1; tx=TX[m.l]
-        x0=m.pos([(tx[1]+tx[2])/2+s*.018,.790,1.984],[-s*.12,-.10,-1],[-s*.10,-1,0],ang([(-6,22,30,12),(-1,26,34,14),(5,24,32,12),(14,20,26,12)],(12,20,0,4,8)))
+        x0=m.pos([(tx[1]+tx[2])/2+s*.018,.790+SU,1.984],[-s*.12,-.10,-1],[-s*.10,-1,0],ang([(-6,22,30,12),(-1,26,34,14),(5,24,32,12),(14,20,26,12)],(12,20,0,4,8)))
         P=[(d+'P',(x,Y,1.834),.7) for d,x in zip(DITA,tx)]+[('thumbP',(-.9405+s*.014,Y,1.873),.5)]
         x=risolvi(m,x0,[],{**{d+'P':1 for d in DITA},'thumbP':.8},piani=PT,punti=P,sp=.008,sr=.1,sa=12)
         OUT['casa_'+m.l]=x; X.append((m,x))
@@ -219,10 +219,18 @@ def tazza(n):
         x0=R.pos(polso,dita,palmo,ang(a,t))
         x=risolvi(R,x0,[C],{'index2':1,'index3':.6,'middle2':1,'middle3':.6,'ring2':.5,'thumb3':1.2},piani=[((0,1,0),BANCO)],punti=[('thumb3',(-.197,.824,1.940),.5)],sp=.03,sr=.4,sa=30); OUT[n]=x; M[k]=x
 def cornetta(n):
-    V,F=nodo('telefono_Cornetta'); C=Campo(V,F); T=Campo(*nodo('FissoL',taglia=((-2.0,.742,1.66),(-1.72,.90,1.96))))
-    x0=L.pos([-1.812,.880,1.792],[-.92,.10,.155],[-.19,-.93,-.28],ang([(45,50,25)]*4,(40,5,0,15,15)))
-    x=risolvi(L,x0,[C],{'index3':1,'middle3':1,'ring3':1,'pinky3':.7,'index1':.4,'middle1':.4,'palmo':.7,'thumb3':1.2},sp=.015,sr=.25,sa=30); OUT[n]=x
-    y0=x.copy(); y0[6:]=[v*(.55 if i<16 and i%4 in(2,3) else 1) for i,v in enumerate(x[6:])]; y=risolvi(L,y0,[C,T],{'indexP':.6,'middleP':.6,'ringP':.6,'pinkyP':.4,'thumbP':.6},fissa=range(6),sa=30); OUT['cornetta_base']=y
+    """In piedi nella culla: la mano arriva di fianco, pollice in alto, e le dita passano dietro l'impugnatura."""
+    V,F=nodo('telefono_Cornetta'); C=Campo(V,F,.0008,.05); g=(V.min(0)+V.max(0))/2; y=np.radians(-6); i=np.radians(62)
+    asse=np.array([-np.sin(y)*np.cos(i),np.sin(i),-np.cos(y)*np.cos(i)]); dorso=np.array([np.sin(y)*np.sin(i),np.cos(i),np.cos(y)*np.sin(i)]); lato=np.cross(asse,dorso)  # lato: verso sinistra di chi guarda
+    if lato[0]>0: lato=-lato
+    culla=[(tuple(dorso),float((V@dorso).min()-.0055))]; meglio=None
+    for gr in (-10,5,20):  # la cornetta sta nell'incavo tra pollice e indice: dita sul lato sinistro, pollice sul destro
+        a=np.radians(gr); fuori=np.cos(a)*lato+np.sin(a)*dorso; dita=np.cos(a)*-dorso+np.sin(a)*lato
+        x0=L.pos(g+fuori*.024-dita*.100-asse*.006,dita,-fuori,ang([(10,34,16),(12,36,18),(16,36,18),(20,36,18)],(30,10,0,8,10)))
+        q=lambda l,z,h: tuple(g+lato*l+asse*h+dorso*z)
+        x=risolvi(L,x0,[C],{'index3':1,'middle3':1,'ring3':.8,'pinky3':.4,'thumb3':1},piani=culla,punti=[('thumb3',q(-.0165,-.001,.012),.4),('index3',q(.016,-.006,.020),.3),('middle3',q(.016,-.006,0),.3)],sp=.02,sr=.3,sa=26,giri=90); P=L.pelle(x)[0]; e=max(0,-C(P).min(),-(P@dorso-culla[0][1]).min()); print('palmo',gr,'entra',round(e*1000,1))
+        if meglio is None or e<meglio[0]-.0005: meglio=(e,x)
+    OUT[n]=meglio[1]; OUT['cornetta_base']=meglio[1].copy()
 
 def ruota(V,h,k,c0,c1):
     """Porta la direzione h su k con la rotazione minima, il centro da c0 a c1 (come disponiPenna nel gioco)."""
@@ -241,14 +249,16 @@ def penna_presa(n):
     x=risolvi(R,x0,[C],{'indexP':1,'middleP':1,'thumbP':1},piani=[((0,1,0),FOGLIO)],punti=[('indexP',g-a*.010*-1+m*.010+[0,.004,0],.6),('middleP',g-a*.010+m*.010+[0,.004,0],.6),('thumbP',g-m*.010+[0,.004,0],.6)],sp=.02,sr=.35,sa=22,giri=90)
     OUT[n]=x
 def fischietto(n):
-    V,F=nodo('fischietto_Fischietto',taglia=((-.61,.73,1.52),(-.535,.78,1.59))); C=Campo(V,F,.001,.05); g=np.array([-.556,.752,1.548]); a=nn(np.array([.92,0,-.39])); m=np.array([.39,0,.92])
+    V,F=nodo('fischietto_Fischietto',taglia=((-.010,.73,1.465),(.065,.78,1.535))); C=Campo(V,F,.001,.05); g=np.array([.044,.752,1.493]); a=nn(np.array([.92,0,-.39])); m=np.array([.39,0,.92])
     x0=R.pos(g+[.050,.098,.088],[-.40,-.62,-.66],[-.20,-.66,.70],ang([(0,40,34,14),(0,40,30,14),(4,40,34,16),(10,38,36,18)],(42,8,0,14,16)))
     x=risolvi(R,x0,[C],{'indexP':1,'thumbP':1,'middleP':.5},piani=[((0,1,0),BANCO)],punti=[('indexP',g-m*.012+[0,.004,0],.6),('thumbP',g+m*.012+[0,.004,0],.6)],sp=.02,sr=.35,sa=22,giri=90)
     OUT[n]=x
 def cuffie(n):
-    V,F=nodo('cuffie_Cuffie'); C=Campo(V,F,.0015,.03); t=nn(np.array([.87,0,-.45])); m=np.array([-.45,0,-.87]); c=np.array([-2.092,1.070,1.576]); f=m*.95+t*-.22
-    x0=L.pos(c-f*.080+[0,.034,0],f+[0,.05,0],[0,-1,0],ang([(0,58,16,6),(0,60,16,6),(4,60,16,6),(12,6,18,8)],(34,-6,14,4,14)))
-    x=risolvi(L,x0,[C],{'index3':.6,'middle3':.6,'ring3':.5,'thumb3':.8,'palmo':.5},sp=.02,sr=.2,sa=12,giri=80)
+    """Il padiglione destro, preso dall'alto: il palmo sulla scocca, il pollice davanti e le dita dietro."""
+    V,F=nodo('cuffie_Cuffie'); C=Campo(V,F,.0012,.05); g=np.radians(-20); fuori=np.array([np.cos(g),0,-np.sin(g)]); c=np.array([.080,.7765,1.740])+fuori*.074
+    via=np.array([np.sin(-g),0,-np.cos(g)]); dita=nn(via*.95+[0,-.22,0]); su=np.array([0,1,0])  # via: verso l'archetto
+    x0=R.pos(c+su*.060-via*.082+fuori*.042,dita,nn(-su-fuori*.30),ang([(4,44,46,20),(2,48,48,20),(4,54,50,22),(8,58,50,22)],(36,10,0,14,18)))
+    x=risolvi(R,x0,[C],{'index3':1,'middle3':1,'thumb3':1},piani=[((0,1,0),BANCO)],punti=[('index3',c+via*.036+fuori*.000+su*.006,.5),('middle3',c+via*.036+fuori*.018,.3),('thumb3',c-via*.036+fuori*.006+su*.004,.4)],sp=.025,sr=.35,sa=24,giri=90)
     OUT[n]=x
 MAC=lambda: Campo(*nodo('caffe_Macchina',taglia=((-3.80,.89,4.0),(-3.60,1.16,4.30))),.002,.05)
 def leva(n):
@@ -274,7 +284,7 @@ def lava(n):
     x0=R.pos([-.036,.004,.004],[.10,-.20,1],[1,-.18,.10],a); x=risolvi(R,x0,[C],{'palmo':1,'middle3':.5},sp=.02,sr=.12,sa=5)
     OUT['lava_l'],OUT['lava_r']=xl,x
 TUTTE=(tastiera,topo,riposo,riposo_r,tazza,cornetta,penna_scrive,penna_presa,fischietto,cuffie,leva,cialda,tazzina,lava)
-LAT={'topo':'r','riposo':'l','riposo_r':'r','tazza':'r','cornetta':'l','cornetta_base':'l','penna_scrive':'r','penna_presa':'r','fischietto':'r','cuffie':'l','leva':'r','cialda':'l','tazzina':'r','casa_l':'l','casa_r':'r','lava_l':'l','lava_r':'r'}
+LAT={'topo':'r','riposo':'l','riposo_r':'r','tazza':'r','cornetta':'l','cornetta_base':'l','penna_scrive':'r','penna_presa':'r','fischietto':'r','cuffie':'r','leva':'r','cialda':'l','tazzina':'r','casa_l':'l','casa_r':'r','lava_l':'l','lava_r':'r'}
 def salva():
     dove=REPO+'data/prese.json'; J=json.load(open(dove)) if os.path.exists(dove) else {'prese':{},'tasti':{},'pad':{}}; r=lambda v,n:[round(float(x),n) for x in v]
     for k,v in OUT.items():

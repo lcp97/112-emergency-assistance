@@ -231,9 +231,13 @@ export class Appunti {
     this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8;
     const m = new THREE.MeshStandardMaterial({ map: this.t, roughness: 0.85, envMapIntensity: 0.2 });
     illumina(m, luce, false);
-    this.maglia = new THREE.Mesh(new THREE.PlaneGeometry(0.150, 0.2098), m);
+    // segue la piega del foglio modellato (`carta` in blender/postazione.py), appena sopra
+    const f = new THREE.PlaneGeometry(0.150, 0.2098, 12, 12), p = f.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) p.setZ(i, 0.002 * ((p.getX(i) / 0.150 + 0.5) ** 2 + (p.getY(i) / 0.2098 + 0.5) ** 3));
+    f.computeVertexNormals();
+    this.maglia = new THREE.Mesh(f, m);
     this.maglia.rotation.set(-Math.PI / 2, 0, THREE.MathUtils.degToRad(-13));
-    this.maglia.position.set(-0.235, 0.7499, 1.720);
+    this.maglia.position.set(-0.235, 0.7493, 1.720);
     this.scrivi([], false);
   }
   /** `quanto`: parte già scritta dell'ultima riga, 0-1. */

@@ -391,28 +391,6 @@ def portatile():
     quad("Schermo", 0.354, 0.199, cen - fuori * 0.0006 + asse * 0.0035, "schermo", inc)
 
 
-def _cuffia(cz=0.0):
-    p = []
-    arco = [(0.078 * math.cos(a), 0, cz + 0.09 * math.sin(a)) for a in [math.radians(x) for x in range(-5, 186, 19)]]
-    p.append(tubo("archetto", arco, 0.0042, "metallo_nero"))
-    p.append(tubo("imbottitura", arco[3:-3], 0.0095, "pelle_nera"))
-    for s in (-1, 1):
-        p.append(cil("scocca", 0.031, 0.016, (s * 0.084, 0, cz - 0.022), "plastica_nera", rot=(0, math.pi / 2, 0), smusso=0.005))
-        p.append(cil("cuscinetto", 0.034, 0.018, (s * 0.068, 0, cz - 0.022), "pelle_nera", rot=(0, math.pi / 2, 0), smusso=0.008))
-    p.append(tubo("asta", [(-0.092, 0, cz - 0.03), (-0.092, -0.05, cz - 0.065), (-0.06, -0.095, cz - 0.085)], 0.0024, "metallo_nero"))
-    p.append(sfera("microfono", 0.0085, (-0.052, -0.1, cz - 0.087), "gomma", (1.3, 1, 1)))
-    return p
-
-
-def cuffie():
-    p = _cuffia(0.235)
-    p.append(cil("base", 0.062, 0.012, (0, 0, 0.006), "metallo", smusso=0.004))
-    p.append(cil("stelo", 0.006, 0.29, (0, 0, 0.155), "metallo"))
-    p.append(tubo("appoggio", [(-0.03, 0, 0.300), (0, 0, 0.312), (0.03, 0, 0.300)], 0.009, "metallo_nero"))
-    p.append(tubo("cavo", [(0.09, 0, 0.19), (0.1, 0.01, 0.09), (0.11, -0.02, 0.006), (0.2, 0.05, 0.005), (0.33, 0.02, 0.005)], 0.002, "gomma"))
-    unisci("Cuffie", p)
-
-
 def tazza():
     me = bpy.data.meshes.new("t")
     prof = [(0.0, 0.0), (0.030, 0.0), (0.036, 0.003), (0.040, 0.012), (0.041, 0.094), (0.0395, 0.096), (0.038, 0.094), (0.037, 0.012), (0.0, 0.008)]
@@ -542,8 +520,9 @@ def main():
     """Un GLB per oggetto in assets/modelli, da guardare o riusare da soli."""
     sys.path.insert(0, QUI)
     sys.dont_write_bytecode = True
+    import apparecchi as C
     import postazione as P
-    tutti = [portatile, cuffie, tazza, fischietto, barca, calendario, P.scrivania, P.monitor, P.centralino, P.telefono, P.tastiera, P.mouse, P.lampada, P.portapenne, P.sedia]
+    tutti = [portatile, tazza, fischietto, barca, calendario, P.scrivania, P.monitor, C.console, C.cuffie, C.lampada_led, P.tastiera, P.mouse, P.portapenne, P.sedia]
     scelti = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for f in tutti:
         if not scelti or f.__name__ in scelti:

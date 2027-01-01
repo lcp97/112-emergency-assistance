@@ -63,10 +63,10 @@ export class Gesti {
     await this.mani.carica(glb, L.sonde, dove, aniso, (l) => this.riposo(l));
     const gomma = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.55, envMapIntensity: 0.4 });
     illumina(gomma, this.luce, false);
-    // attacchi del filo: sotto il microfono della cornetta e sul retro della base (stesse misure di telefono() in blender/postazione.py)
-    const base = (x: number, y: number, z: number) => giro(V(x, z, -y), 32).add(V(-1.83, 0.74, 1.77));
-    this.fili = base(-0.074, -0.0925, 0.040);
-    this.filo = new Filo(this.fili, base(-0.088, 0.055, 0.012), gomma);
+    // attacchi del filo: in fondo alla cornetta e sul fianco della culla (misure di blender/apparecchi.py)
+    const centro = this.casa('telefono_Cornetta');
+    this.fili = centro.clone().addScaledVector(Gesti.LUNGO, -0.101).addScaledVector(Gesti.DORSO, -0.016);
+    this.filo = new Filo(this.fili, centro.clone().add(V(-0.040, -0.128, 0.050)), gomma);
     this.avanzi = new Avanzi(this.luce, this.luceCaffe);
     this.pozza = new Pozza(this.luce); this.panno = new Panno(this.luce);
     this.appunti = new Appunti(this.luce);
@@ -141,12 +141,13 @@ export class Gesti {
   private spostamento(p: Preso) { return this.mani.presa(p.l).multiply(p.da); }
 
   // ------------------------------------------------------------ telefono
-  /** Dove finisce la cornetta all'orecchio: dalla base (asse lungo e dorso) al viso. */
-  private allOrecchio() {
-    const c = this.casa('telefono_Cornetta');
-    return sposta(c, orienta(V(0.53, -0.34, 0.77), V(0.18, 0.884, 0.26), this.verso(0.20, -0.64, -0.74), this.verso(-0.95, 0.10, -0.30)), this.viso(-0.140, -0.105, -0.135));
+  /** La cornetta nella culla: asse dal microfono all'altoparlante, e dorso verso chi siede (62 gradi di inclinazione, 6 di imbardata). */
+  private static LUNGO = V(0.0491, 0.8829, -0.4669); private static DORSO = V(-0.0923, 0.4695, 0.8781);
+  /** Dove finisce la cornetta all'orecchio: dalla culla al viso. */
+  private allOrecchio(x = 0, y = 0, z = 0) {
+    return sposta(this.casa('telefono_Cornetta'), orienta(Gesti.LUNGO, Gesti.DORSO, this.verso(-0.20, 0.64, 0.74), this.verso(-0.93, -0.11, -0.16)), this.viso(-0.140 + x, -0.105 + y, -0.135 + z));
   }
-  private static SOPRA = V(0.035, 0.075, 0.02);
+  private static SOPRA = V(-0.025, 0.030, 0.085);
   /** Prende la cornetta e la porta all'orecchio. */
   alza() {
     if (this.cornetta || !this.pronti) return;
@@ -155,8 +156,9 @@ export class Gesti {
     this.mani.fai('l', [
       { a: () => this.verso_('cornetta_base', Gesti.SOPRA), sec: 0.62, arco: 0.03, fino: 0.8, dita: [0, 0.8] },
       { a: () => presa('cornetta_base'), sec: 0.30, dita: [0.25, 1], dopo: () => { this.prende('cornetta', ['telefono_Cornetta'], 'l', 'cornetta'); this.audio.suona('aggancia'); } },
-      { a: () => presa('cornetta', new THREE.Matrix4().makeTranslation(0.02, 0.09, 0.03)), sec: 0.34, fino: 0.55 },
-      { a: () => presa('cornetta', this.allOrecchio()), sec: 0.78, arco: 0.02 },
+      { a: () => presa('cornetta', new THREE.Matrix4().makeTranslation(-0.01, 0.05, 0.09)), sec: 0.34, fino: 0.55 },
+      { a: () => presa('cornetta', this.allOrecchio(-0.06, -0.05, -0.17)), sec: 0.55, fino: 0.62 }, // prima girata davanti alla spalla, poi all'orecchio
+      { a: () => presa('cornetta', this.allOrecchio()), sec: 0.40 },
     ]);
   }
   /** La rimette giù. */
@@ -166,7 +168,7 @@ export class Gesti {
     if (!this.preso.has('cornetta')) { this.mani.l.fai([]); return; }
     this.scena.regia.occhiata(this.casa('telefono_Cornetta'), 0.95);
     this.mani.fai('l', [
-      { a: () => presa('cornetta', new THREE.Matrix4().makeTranslation(0.015, 0.06, 0.02)), sec: 0.72, arco: 0.03, fino: 0.86 },
+      { a: () => presa('cornetta', new THREE.Matrix4().makeTranslation(-0.005, 0.035, 0.065)), sec: 0.72, arco: 0.03, fino: 0.86 },
       { a: () => presa('cornetta_base'), sec: 0.26, dopo: () => { this.lascia('cornetta'); this.audio.suona('urto2'); } },
       { a: () => this.verso_('cornetta_base', Gesti.SOPRA), sec: 0.34, fino: 0.6, dita: [0, 0.6] },
     ]);
@@ -176,13 +178,14 @@ export class Gesti {
 
   // ------------------------------------------------------------ tasti
   /** Un dito preme un oggetto: tasti del centralino, lampada, macchinetta. */
-  preme(n: string, l: Lato = 'l', o: { normale?: THREE.Vector3; affonda?: number; sec?: number; dita?: THREE.Vector3; dopo?: () => void; guarda?: boolean } = {}) {
+  preme(n: string, l: Lato = 'r', o: { normale?: THREE.Vector3; affonda?: number; sec?: number; dita?: THREE.Vector3; /** il punto, se non è il centro dell'oggetto */ dove?: THREE.Vector3; dopo?: () => void; guarda?: boolean } = {}) {
     if (!this.pronti) { o.dopo?.(); return; }
+    if (l === 'r' && this.mani.r.occupata && !this.mani.l.occupata) l = 'l'; // il centralino è a destra: ci va la destra, se è libera
     if (l === 'l' && this.cornetta) l = 'r';
     const b = this.scena.scatola(n), c = b.getCenter(V()), centralino = n.startsWith('centralino'), L = this.scena.luci.centralino;
     const su = o.normale ?? (centralino ? giro(V(0, Math.cos(L.inclinazione), Math.sin(L.inclinazione)), L.gradi) : V(0, 1, 0));
-    if (!centralino) c.y = b.max.y;
-    const s = l === 'l' ? 1 : -1, dita = o.dita ?? V(s * 0.20, -0.50, -0.84), palmo = V(-s * 0.10, -0.86, dita.z < 0 ? 0.50 : -0.50);
+    if (o.dove) c.copy(o.dove); else if (!centralino) c.y = b.max.y;
+    const s = l === 'l' ? 1 : -1, dita = o.dita ?? (centralino ? V(s * 0.20, -0.35, -0.92) : V(s * 0.20, -0.50, -0.84)), palmo = V(-s * (centralino ? 0.20 : 0.10), -0.86, dita.z < 0 ? 0.50 : -0.50);
     const punto = (h: number) => this.mani.dito(l, c.clone().addScaledVector(su, h), dita, palmo, INDICE);
     const sec = o.sec ?? 1, giuK = o.affonda ?? 0.003;
     if (o.guarda !== false && this.scena.regia.vista === 'libera') this.scena.regia.occhiata(c, 0.55, 0.55);
@@ -380,7 +383,7 @@ export class Gesti {
   /** Porta qualcosa al viso e lo rimette dov'era: fischietto. */
   alViso(n: string, l: Lato, effetto: () => void) {
     if (!this.pronti || this.mani[l].occupata || (l === 'l' && this.cornetta)) { effetto(); return; }
-    const c = V(-0.590, 0.756, 1.565), su = V(0.02, 0.05, 0.02), via = V(0.015, 0.045, 0.01); // c: il bocchino
+    const c = V(0.010, 0.756, 1.510), su = V(0.02, 0.05, 0.02), via = V(0.015, 0.045, 0.01); // c: il bocchino
     const bocca = (d = 0) => presa('fischietto', sposta(c, orienta(V(0.92, 0, -0.39), V(0, 1, 0), this.verso(-0.34, -0.12, -0.94), this.verso(0.85, 0.5, -0.12)), this.viso(0.002, -0.082 + d, -0.075)));
     this.scena.regia.occhiata(this.scena.scatola(n).getCenter(V()), 0.6, 0.4);
     this.mani.fai(l, [
@@ -394,32 +397,34 @@ export class Gesti {
       { a: () => this.verso_('fischietto', su), sec: 0.3, fino: 0.6, dita: [0, 0.6] },
     ]);
   }
-  /** Le cuffie: dal gancio alla testa, o indietro. */
+  /** Le cuffie: dal banco alla testa, o indietro. Le tiene la destra, per il padiglione destro. */
   cuffie(si: boolean) {
     const n = 'cuffie_Cuffie', o = this.scena.nodo(n);
-    if (!this.pronti || !o || (this.mani.l.occupata && !this.cornetta)) { this.scena.cuffieVisibili(!si); return; }
-    const cima = V(-2.100, 1.068, 1.580), su = V(0.02, 0.06, 0.03);
-    // la mano arriva di lato, alla tempia: il braccio resta fuori dalla vista e il polso è dritto
-    const testa = (x: number, y: number, z: number) => sposta(cima, orienta(V(0, 1, 0), V(0.89, 0, -0.45), this.verso(-1, 1, -1), this.verso(-1, 0, 0)), this.viso(x, y, z));
-    const alzata = new THREE.Matrix4().makeTranslation(0.05, 0.10, 0.08);
-    const guarda = () => this.scena.regia.occhiata(V(-2.05, 1.0, 1.55), 1.1);
+    if (!this.pronti || !o || this.mani.r.occupata) { this.scena.cuffieVisibili(!si); return; }
+    const c = V(0.1495, 0.7765, 1.7653), su = V(0.01, 0.07, 0.03); // il padiglione destro
+    // posate di piatto: l'archetto verso il fondo del banco, il davanti in basso
+// b: quanto l'archetto pende indietro; i venti gradi di lato e di piega lasciano dritto il polso
+    const testa = (x: number, y: number, z: number, b: number) => {
+      const gira = (v: THREE.Vector3) => { v.applyAxisAngle(V(0, 1, 0), 0.35).applyAxisAngle(V(0, 0, 1), 0.35); return this.verso(v.x, v.y, v.z); };
+      return sposta(c, orienta(V(0.342, 0, -0.940), V(0, 1, 0), gira(V(0, 1, b)), gira(V(0, -b, 1))), this.viso(x, y, z));
+    };
+    const alzata = new THREE.Matrix4().makeTranslation(-0.06, 0.13, 0.08);
+    const guarda = () => this.scena.regia.occhiata(c, 1.1, 0.6);
     if (si) guarda();
-    if (si) this.mani.fai('l', [
-      { a: () => this.verso_('cuffie', su), sec: 0.62, arco: 0.03, fino: 0.84, dita: [0, 0.7] },
-      { a: () => presa('cuffie'), sec: 0.28, dita: [0.2, 1], dopo: () => this.prende(n, [n], 'l', 'cuffie') },
-      { a: () => presa('cuffie', alzata), sec: 0.36, fino: 0.6 },
-      { a: () => presa('cuffie', testa(-0.10, 0.09, -0.16)), sec: 0.80, giro: V(-0.07, 0, 0), fino: 0.8 },
-      { a: () => presa('cuffie', testa(-0.13, 0.09, 0.02)), sec: 0.40, dopo: () => { this.lascia(n); this.scena.cuffieVisibili(false); this.audio.suona('clic'); } },
-      { a: () => { const p = mescola(this.verso_('cuffie', V(), 1, testa(0, 0, 0)), this.riposo('l'), 0.45); p.p.copy(this.viso(-0.26, 0.02, -0.12)); return p; }, sec: 0.45, fino: 0.6, dita: [0, 0.5] },
+    if (si) this.mani.fai('r', [
+      { a: () => this.verso_('cuffie', su, 0.8), sec: 0.62, arco: 0.03, fino: 0.84, dita: [0, 0.7] },
+      { a: () => presa('cuffie'), sec: 0.28, dita: [0.2, 1], dopo: () => this.prende(n, [n], 'r', 'cuffie') },
+      { a: () => presa('cuffie', alzata), sec: 0.40, fino: 0.6 },
+      { a: () => presa('cuffie', testa(0.13, 0.00, -0.20, 0.5)), sec: 0.80, fino: 0.8 },
+      { a: () => presa('cuffie', testa(0.10, -0.01, 0.03, 0.9)), sec: 0.42, dopo: () => { this.lascia(n); this.scena.cuffieVisibili(false); this.audio.suona('clic'); } },
+      { a: () => { const p = mescola(this.verso_('cuffie', V(), 1, testa(0.10, -0.01, 0.03, 0.9)), this.riposo('r'), 0.35); p.p.copy(this.viso(0.27, -0.12, -0.10)); return p; }, sec: 0.45, fino: 0.6, dita: [0, 0.5] },
     ]);
-    else this.mani.fai('l', [
-      { a: () => presa('cuffie', testa(-0.13, 0.09, 0.02)), sec: 0.55, dita: [0.3, 1], dopo: () => { this.scena.cuffieVisibili(true); this.prende(n, [n], 'l', 'cuffie'); const p = presa('cuffie'); this.preso.get(n)!.da = new THREE.Matrix4().compose(p.p, p.q, UNO).invert(); } },
-      { a: () => presa('cuffie', testa(-0.12, 0.09, -0.16)), sec: 0.42, fino: 0.75, dopo: guarda },
-      // a metà strada la mano si gira dalla parte giusta: per l'altra il polso non ce la farebbe
-      { a: () => { const p = mescola(presa('cuffie', testa(-0.12, 0.09, -0.16)), presa('cuffie', alzata), 0.55); p.p.x -= 0.05; p.q.setFromAxisAngle(V(0, 0.916, 0.401), THREE.MathUtils.degToRad(139.7)); return p; }, sec: 0.70, fino: 0.62 },
-      { a: () => presa('cuffie', alzata), sec: 0.70, fino: 0.84 },
-      { a: () => presa('cuffie'), sec: 0.36, dopo: () => { this.lascia(n); this.audio.suona('clic'); } },
-      { a: () => this.verso_('cuffie', su), sec: 0.32, fino: 0.6, dita: [0, 0.6] },
+    else this.mani.fai('r', [
+      { a: () => presa('cuffie', testa(0.10, -0.01, 0.03, 0.9)), sec: 0.60, dita: [0.3, 1], dopo: () => { this.scena.cuffieVisibili(true); this.prende(n, [n], 'r', 'cuffie'); const p = presa('cuffie'); this.preso.get(n)!.da = new THREE.Matrix4().compose(p.p, p.q, UNO).invert(); } },
+      { a: () => presa('cuffie', testa(0.13, 0.00, -0.20, 0.5)), sec: 0.45, fino: 0.75, dopo: guarda },
+      { a: () => presa('cuffie', alzata), sec: 0.80, fino: 0.84 },
+      { a: () => presa('cuffie'), sec: 0.36, dopo: () => { this.lascia(n); this.audio.suona('urto2'); } },
+      { a: () => this.verso_('cuffie', su, 0.8), sec: 0.32, fino: 0.6, dita: [0, 0.6] },
     ]);
   }
 
@@ -474,7 +479,7 @@ export class Gesti {
     this.mani.gruppo.visible = r.vista !== 'schermo' || r.muove;
     this.mani.banco = o.pausa || r.vista === 'cammino' ? undefined : { y: 0.7405 + 0.038, z: 2.06 };
     this.mani.aggiorna(dt, occhi, guarda, m.giorno);
-    for (const f of this.scena.cavoCuffie) f.visible = !this.preso.has('cuffie_Cuffie') && !!this.scena.nodo('cuffie_Cuffie')?.visible;
+    { const f = this.scena.filoCuffie; if (f) f.visible = !this.preso.has('cuffie_Cuffie') && !!this.scena.nodo('cuffie_Cuffie')?.visible; }
     // oggetti in mano
     for (const [k, p] of this.preso) { const D = this.spostamento(p); if (k === 'tazza') D.multiply(this.tazzaGirata()); for (const n of p.n) this.scena.porta(n, D, n === 'tazza_Liquido' ? (x) => this.liquido(x) : undefined); }
     const c = this.preso.get('cornetta'), capo = this.fili.clone();

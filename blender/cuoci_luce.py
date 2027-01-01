@@ -260,6 +260,9 @@ sc.view_settings.view_transform = "Raw" if "Raw" in [i.identifier for i in sc.vi
 sc.render.image_settings.file_format, sc.render.image_settings.color_depth = "OPEN_EXR", "32"
 
 
+GIRI = 96 if CAMPIONI > 32 else 12
+
+
 def panorama(pos, w, campioni):
     cam.location, cam.rotation_euler = pos, (math.radians(90), 0, 0)
     sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples = w, w // 2, campioni
@@ -284,17 +287,17 @@ def armoniche(a):
 
 
 for c in POSTAZIONI:
-    c["sonda"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduto" else 1.62)), 256, 96))
-SONDE = {"io": (-0.9, 0.98, 1.98), "telefono": (-1.75, 1.02, 1.95), "caffe": (-3.70, 1.22, 3.80), "bagno": (4.30, 1.20, 6.60)}  # dove si muovono le mani
-sonde = {k: {"notte": armoniche(panorama(bl(v), 256, 96))} for k, v in SONDE.items()}
-pa = panorama(OCCHI + Vector((0, 0.1, 0.15)), 2048, max(64, CAMPIONI))
+    c["sonda"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduto" else 1.62)), 256, GIRI))
+SONDE = {"io": (-0.9, 0.98, 1.98), "telefono": (-0.85, 1.00, 1.80), "caffe": (-3.70, 1.22, 3.80), "bagno": (4.30, 1.20, 6.60)}  # dove si muovono le mani
+sonde = {k: {"notte": armoniche(panorama(bl(v), 256, GIRI))} for k, v in SONDE.items()}
+pa = panorama(OCCHI + Vector((0, 0.1, 0.15)), 2048 if CAMPIONI > 32 else 1024, max(8, min(CAMPIONI, 256)))
 scala_a = float(np.percentile(pa.max(2), 99.7))
 salva_webp(srgb(pa / scala_a), "ambiente", 88)
 fa_giorno(True)
 for k, v in SONDE.items():
-    sonde[k]["alba"] = armoniche(panorama(bl(v), 256, 96))
+    sonde[k]["alba"] = armoniche(panorama(bl(v), 256, GIRI))
 for c in POSTAZIONI:
-    c["alba"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduto" else 1.62)), 256, 96))
+    c["alba"] = armoniche(panorama(bl(c["pos"]) + Vector((0, 0, 1.28 if c["posa"] == "seduto" else 1.62)), 256, GIRI))
 print("PANORAMI", round(time.time() - T0), "s", flush=True)
 
 # ------------------------------------------------------------- esportazione: le tinte unite diventano un solo materiale con tavolozza
@@ -341,8 +344,8 @@ bpy.ops.export_scene.gltf(filepath=grezza, export_format="GLB", export_yup=True,
 json.dump({
     "scalaLuce": round(scala_l, 5), "scalaAlba": round(scala_a2, 5), "sonde": sonde, "scalaVertici": round(scala_v, 5), "scalaAmbiente": round(scala_a, 5), "tinte": TINTE,
     "occhi": gl(OCCHI), "scrivania": gl(SCR), "sedia": gl((S.x, S.y - 0.80, 0)), "stanza": {"min": [-A.X, 0, -A.Y], "max": [A.X, A.H, A.Y]},
-    "portatile": gl(su(1.09, -0.17)), "gradiPortatile": GRADI_PORTATILE, "legende": G.LEGENDE, "celle": G.CELLE,
-    "centralino": {"gradi": P.GRADI_CENTRALINO, "inclinazione": round(P.INCL_CENTRALINO, 4)},
+    "portatile": gl(su(*POSTO_PORTATILE)), "gradiPortatile": GRADI_PORTATILE, "legende": G.LEGENDE, "celle": G.CELLE,
+    "centralino": {"gradi": GRADI_CONSOLE, "inclinazione": round(C.INCL_CONSOLE, 4)},
     "schermi": {k: {"c": gl(v["c"]), "n": gl(v["n"]), "w": round(v["w"], 4), "h": round(v["h"], 4)} for k, v in schermi.items()},
     "postazioni": POSTAZIONI, "luoghi": LUOGHI, "versoPorta": 1,
 }, open(os.path.join(USCITA, "luci.json"), "w"), indent=1)

@@ -29,16 +29,22 @@ function lagoPath(citta: Citta): Path2D {
   return laghiPath;
 }
 
+/** Colori dello sfondo: scuri nel pannello di gioco, da carta stradale sul monitor della scrivania. */
+const TINTE = {
+  scura: { terra: '#0c1519', acqua: '#143443', case: '#1b2a31', verde: '#17302a', bordo: '#0a1013', vie: ['#4c5d65', '#8b9ba2', '#c39a4a'], fiume: '#5f9fb8', nomi: '#c6d3d8' },
+  chiara: { terra: '#d9e9cd', acqua: '#8fbfe2', case: '#cbbfb2', verde: '#a9cf97', bordo: '#8d9684', vie: ['#ffffff', '#fbe69a', '#ee9a4e'], fiume: '#22699c', nomi: '#22303a' },
+};
 let fondoCache: { chiave: string; c: HTMLCanvasElement } | null = null;
 
 /** Sfondo statico (laghi, fiumi, isolati, strade): si ridisegna solo se cambia l'inquadratura. Dati OpenStreetMap. */
-function fondo(citta: Citta, w: number, h: number, v: Vista, px: number): HTMLCanvasElement {
-  const chiave = [w, h, v.x.toFixed(1), v.y.toFixed(1), v.k.toFixed(3), px].join();
+function fondo(citta: Citta, w: number, h: number, v: Vista, px: number, chiara = false): HTMLCanvasElement {
+  const C = chiara ? TINTE.chiara : TINTE.scura;
+  const chiave = [w, h, v.x.toFixed(1), v.y.toFixed(1), v.k.toFixed(3), px, chiara].join();
   if (fondoCache?.chiave === chiave) return fondoCache.c;
   const c = document.createElement('canvas');
   c.width = Math.ceil(w); c.height = Math.ceil(h);
   const g = c.getContext('2d')!;
-  g.fillStyle = '#0c1519';
+  g.fillStyle = C.terra;
   g.fillRect(0, 0, w, h);
   g.translate(v.x, v.y);
   g.scale(v.k, v.k);
@@ -46,11 +52,15 @@ function fondo(citta: Citta, w: number, h: number, v: Vista, px: number): HTMLCa
   let s = 5;
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   g.lineJoin = g.lineCap = 'round';
-  g.fillStyle = '#143443';
+  if (chiara) for (let i = 0; i < 260; i++) { // boschi e risaie: macchie a caso, solo per non lasciare la carta vuota
+    const x = (r() * w - v.x) * u, y = (r() * h - v.y) * u, q = (6 + r() * 26) * u;
+    g.fillStyle = r() < 0.6 ? '#c6ddb6' : '#e4eed6'; g.beginPath(); g.ellipse(x, y, q * 1.5, q, r() * 3, 0, 7); g.fill();
+  }
+  g.fillStyle = C.acqua;
   g.beginPath();
   for (const l of citta.laghi) { l.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.closePath(); }
   g.fill();
-  g.strokeStyle = '#143443';
+  g.strokeStyle = C.acqua;
   g.lineWidth = 3.4 * largo;
   g.beginPath();
   for (const f of citta.fiumi) f.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p));
@@ -64,13 +74,13 @@ function fondo(citta: Citta, w: number, h: number, v: Vista, px: number): HTMLCa
       const x = co.pos[0] + gx * Math.cos(ang) - gy * Math.sin(ang), y = co.pos[1] + gx * Math.sin(ang) + gy * Math.cos(ang);
       if (g.isPointInPath(lagoPath(citta), x * v.k + v.x, y * v.k + v.y)) continue;
       g.save(); g.translate(x, y); g.rotate(ang);
-      g.fillStyle = r() < 0.12 ? '#17302a' : '#1b2a31';
+      g.fillStyle = r() < 0.12 ? C.verde : C.case;
       g.fillRect(-passo * 0.4, -passo * 0.4, passo * (0.55 + r() * 0.28), passo * (0.55 + r() * 0.28));
       g.restore();
     }
   }
   for (const giro of [0, 1]) for (const l of [1, 2, 3]) {
-    g.strokeStyle = giro ? (l === 3 ? '#c39a4a' : l === 2 ? '#8b9ba2' : '#4c5d65') : '#0a1013';
+    g.strokeStyle = giro ? C.vie[l - 1] : C.bordo;
     g.lineWidth = (l === 3 ? 3 : l === 2 ? 2 : 1.4) * largo * (giro ? 1 : 1.9);
     g.beginPath();
     for (const [a, b, q] of citta.strade) if (q === l) { g.moveTo(...citta.nodi[a]); g.lineTo(...citta.nodi[b]); }
@@ -79,15 +89,15 @@ function fondo(citta: Citta, w: number, h: number, v: Vista, px: number): HTMLCa
   g.textAlign = 'center';
   if (!daLontano(v.k, px)) for (const [t, x, y, tipo] of citta.scritte) {
     g.font = `${tipo === 'acqua' ? 'italic ' : 'bold '}${px * 0.8 * u}px "B612", sans-serif`;
-    g.lineWidth = 3 * u; g.strokeStyle = '#0c1519'; g.strokeText(t, x, y);
-    g.fillStyle = tipo === 'acqua' ? '#5f9fb8' : '#c39a4a'; g.fillText(t, x, y);
+    g.lineWidth = 3 * u; g.strokeStyle = C.terra; g.strokeText(t, x, y);
+    g.fillStyle = tipo === 'acqua' ? C.fiume : chiara ? '#9a4d12' : C.vie[2]; g.fillText(t, x, y);
   }
   for (const co of nomiVisibili(citta, v.k, px)) {
     const [dx, dy] = nomeComune(co, v.k, px);
     g.font = `bold ${px * (co.raggio > 18 ? 1.1 : 0.95) * u}px "B612", sans-serif`;
     const x = co.pos[0] + dx * u, y = co.pos[1] + dy * u;
-    g.lineWidth = 4 * u; g.strokeStyle = '#0c1519'; g.strokeText(co.nome, x, y);
-    g.fillStyle = '#c6d3d8'; g.fillText(co.nome, x, y);
+    g.lineWidth = 4 * u; g.strokeStyle = C.terra; g.strokeText(co.nome, x, y);
+    g.fillStyle = C.nomi; g.fillText(co.nome, x, y);
   }
   for (const o of citta.ospedali) {
     const p = citta.luoghi[o.nodo], q = px * (daLontano(v.k, px) ? 0.42 : 0.62) * u;
@@ -101,14 +111,14 @@ function fondo(citta: Citta, w: number, h: number, v: Vista, px: number): HTMLCa
 /** Un'etichetta disegnata: serve a capire che cosa si tocca. */
 export interface Targa { tipo: 'mezzo' | 'evento'; id: string; x: number; y: number; w: number; h: number }
 
-export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, t: Turno, o: { v: Vista; px: number; scelta?: string; mezzi?: Set<string>; tempo: number; veloce?: boolean }): Targa[] {
+export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, t: Turno, o: { v: Vista; px: number; scelta?: string; mezzi?: Set<string>; tempo: number; veloce?: boolean; chiara?: boolean }): Targa[] {
   const targhe: Targa[] = [];
   const { v, px } = o;
   g.save();
   g.beginPath(); g.rect(0, 0, w, h); g.clip();
   if (o.veloce) { // schermi 3D: niente cache condivisa con la mappa grande
     const prima = fondoCache;
-    g.drawImage(fondo3D(t.citta, w, h, v, px), 0, 0);
+    g.drawImage(fondo3D(t.citta, w, h, v, px, o.chiara), 0, 0);
     fondoCache = prima;
   } else g.drawImage(fondo(t.citta, w, h, v, px), 0, 0);
   const P = (p: Punto): Punto => [p[0] * v.k + v.x, p[1] * v.k + v.y];
@@ -130,7 +140,7 @@ export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, 
   for (const m of t.s.mezzi) {
     const p = P(m.pos), x = p[0];
     if (x < -px * 4 || x > w + px * 4 || p[1] < -px * 6 || p[1] > h + px * 4) continue;
-    if ((o.veloce || (!t.aperti().length && daLontano(v.k, px))) && m.stato === 'libero') { g.fillStyle = COL_MEZZO[m.tipo]; g.beginPath(); g.arc(x, p[1], px * 0.24, 0, 7); g.fill(); continue; } // sugli schermi della sala i mezzi fermi sono punti
+    if ((o.veloce || (!t.aperti().length && daLontano(v.k, px))) && m.stato === 'libero') { g.fillStyle = COL_MEZZO[m.tipo]; g.beginPath(); g.arc(x, p[1], px * (o.chiara ? 0.3 : 0.24), 0, 7); if (o.chiara) { g.fillStyle = '#1d5fb0'; g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.stroke(); } g.fill(); continue; } // sugli schermi della sala i mezzi fermi sono punti
     let y = p[1] + (m.stato === 'libero' ? px * 1.3 : 0);
     const testo = w < px * 18 || v.k < px / 14 ? m.id[0] + m.id.split(' ')[1] : m.id, scelto = o.mezzi?.has(m.id);
     g.font = `bold ${px * 0.86}px "B612", sans-serif`;
@@ -142,7 +152,7 @@ export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, 
     const attivo = m.stato !== 'libero';
     g.beginPath(); g.roundRect(x - tw / 2, y - px * 0.6, tw, px * 1.2, px * 0.25);
     g.fillStyle = scelto ? '#ffffff' : attivo ? COL_MEZZO[m.tipo] : '#14232a'; g.fill();
-    g.strokeStyle = scelto ? '#ffffff' : COL_MEZZO[m.tipo]; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = o.chiara ? '#22303a' : scelto ? '#ffffff' : COL_MEZZO[m.tipo]; g.lineWidth = 1.5; g.stroke();
     g.fillStyle = scelto || attivo ? '#0b1216' : COL_MEZZO[m.tipo]; g.fillText(testo, x, y + px * 0.04);
   }
   // eventi, sopra a tutto
@@ -166,9 +176,9 @@ export function disegnaMappa(g: CanvasRenderingContext2D, w: number, h: number, 
 }
 
 const cache3D = new Map<string, HTMLCanvasElement>();
-function fondo3D(citta: Citta, w: number, h: number, v: Vista, px: number) {
+function fondo3D(citta: Citta, w: number, h: number, v: Vista, px: number, chiara = false) {
   const k = `${w}x${h}`;
   let c = cache3D.get(k);
-  if (!c) { fondoCache = null; c = fondo(citta, w, h, v, px); cache3D.set(k, c); }
+  if (!c) { fondoCache = null; c = fondo(citta, w, h, v, px, chiara); cache3D.set(k, c); }
   return c;
 }

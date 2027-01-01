@@ -16,7 +16,7 @@ for (const n of r.listNodes()) {
   for (const p of m.listPrimitives()) {
     const nome = n.getName();
     if (nome !== 'FissoL') p.setAttribute('TEXCOORD_1', null);
-    if (/_(Bandiere|Pagina)$/.test(nome)) continue;
+    if (/_(Bandiere|Pagina|Foglio)$/.test(nome)) continue;
     const mat = p.getMaterial()?.getName() ?? '';
     // Le UV servono solo dove c'è una texture
     if (nome !== 'FissoL' && !/schermo|legenda|tinte|rovere|pannello|tessuto_sedia|carta|vernice|piano/.test(mat) && !p.getMaterial()?.getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null);
@@ -25,7 +25,7 @@ for (const n of r.listNodes()) {
 for (const m of r.listMaterials()) { m.setNormalTexture(null); m.setMetallicRoughnessTexture(null); m.setOcclusionTexture(null); m.setEmissiveTexture(null); } // resta solo il colore
 // La quantizzazione porta l'origine del nodo al centro dell'oggetto: a chi si muove serve il perno vero, quindi lo si rimette alla fine.
 const perni = new Map(r.listNodes().filter((n) => /^(caffe|bagno|banco|tazza|fischietto|cuffie)_|_Cornetta$/.test(n.getName())).map((n) => [n, n.getTranslation()]));
-await doc.transform(dedup({ keepUniqueNames: true }), weld(), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 16, quantizationVolume: 'mesh' }), prune({ keepAttributes: true }));
+await doc.transform(dedup({ keepUniqueNames: true }), weld(), quantize({ quantizePosition: 16, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 16, quantizationVolume: 'mesh' }), prune({ keepAttributes: true }));
 for (const [n, t] of perni) {
   const [x, y, z] = n.getTranslation(), s = n.getScale();
   for (const p of n.getMesh().listPrimitives()) {
